@@ -2,6 +2,7 @@
 // Candidates loaded when the Assign modal opens; the alliance / search
 // controls filter this list client-side without re-querying Supabase.
 let legionAssignCandidates = [];
+let legionAssignCanJoinFilter = '';
 
 async function openAddLegionModal() {
     if (!canManageLegion(currentSelection)) {
@@ -37,6 +38,9 @@ async function openAddLegionModal() {
         presentAlliances.map(a => `<option value="${a}">${a} (${legionAssignCandidates.filter(p => p.alliance === a).length})</option>`).join('');
 
     document.getElementById('legion-assign-search').value = '';
+    legionAssignCanJoinFilter = '';
+    const joinFilter = document.getElementById('legion-assign-can-join');
+    if (joinFilter) { joinFilter.value = ''; joinFilter.closest('.form-group')?.classList.toggle('hidden', !frost); }
 
     // Task picker (Frostdragon only: tasks are stored in frostdragon_task)
     const taskGroup = document.getElementById('legion-assign-task-group');
@@ -54,7 +58,12 @@ async function openAddLegionModal() {
     document.getElementById('legion-assign-search').focus();
 }
 
-// Re-render the player dropdown from the alliance + search filters.
+// Re-render the player dropdown from the alliance + Can Join + search filters.
+function handleLegionAssignCanJoinFilter(value) {
+    legionAssignCanJoinFilter = ['yes', 'no'].includes(value) ? value : '';
+    filterLegionAssignPlayers();
+}
+
 function filterLegionAssignPlayers() {
     const alliance = document.getElementById('legion-assign-alliance').value;
     const q = document.getElementById('legion-assign-search').value.trim().toLowerCase();
@@ -63,6 +72,8 @@ function filterLegionAssignPlayers() {
 
     const matches = legionAssignCandidates.filter(p => {
         if (alliance && p.alliance !== alliance) return false;
+        if (legionAssignCanJoinFilter === 'yes' && p.can_join === false) return false;
+        if (legionAssignCanJoinFilter === 'no' && p.can_join !== false) return false;
         // Prefer players marked Can Join; still list others with a tag so staff can override.
         if (!q) return true;
         return String(p.nickname || '').toLowerCase().includes(q)
