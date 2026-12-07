@@ -159,8 +159,10 @@ async function loadLegionSchedules() {
             const el = document.getElementById(id);
             if (!el) return;
             const span = el.querySelector('.schedule-time-val');
+            const caption = el.querySelector('.schedule-label');
+            if (caption) caption.textContent = label ? label + ':' : 'Match Time:';
             if (value) {
-                if (span) span.innerText = label ? label + ': ' + value : value;
+                if (span) span.innerText = value;
                 el.style.display = 'block';
             } else {
                 el.style.display = 'none';
