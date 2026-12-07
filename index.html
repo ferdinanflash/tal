@@ -1284,10 +1284,31 @@
 	<script src="frostdragon.js?v=16"></script>
 	<script src="foundry.js?v=49"></script>
 	<script>
-	  // Register the service worker only on HTTPS or localhost.
+	  // Automatically adopt the newest TAL app shell and static assets.
 	  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-	    window.addEventListener('load', () => {
-	      navigator.serviceWorker.register('./sw.js').catch((error) => console.warn('Service worker registration failed:', error));
+	    let talReloadingForWorker = false;
+	    navigator.serviceWorker.addEventListener('controllerchange', () => {
+	      if (talReloadingForWorker) return;
+	      talReloadingForWorker = true;
+	      window.location.reload();
+	    });
+
+	    window.addEventListener('load', async () => {
+	      try {
+	        const registration = await navigator.serviceWorker.register('./sw.js?v=61', { updateViaCache: 'none' });
+	        // Check immediately on every visit, then again when the tab returns online/visible.
+	        await registration.update();
+	        const refreshWorker = () => {
+	          if (navigator.onLine && document.visibilityState === 'visible') {
+	            registration.update().catch(() => {});
+	          }
+	        };
+	        window.addEventListener('focus', refreshWorker);
+	        window.addEventListener('online', refreshWorker);
+	        document.addEventListener('visibilitychange', refreshWorker);
+	      } catch (error) {
+	        console.warn('Service worker registration/update failed:', error);
+	      }
 	    });
 	  }
 	</script>
