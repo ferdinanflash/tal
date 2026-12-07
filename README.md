@@ -20,6 +20,8 @@ Live: <https://tal.3475.web.id>
 | **FDT roster** | Assign players to the FDT roster with per-player tasks (Rally Captain, Tyrant Candidate, Capital Reinforcer, Capital Defense, Spire Life/Shield/Dragonbane/Blade, Dragonite Collector, Alliance A/B) |
 | **Bulk Assign / Bulk Remove** | Select many players at once to add to or remove from a roster. In FDT, tasks can be added to or replaced on all selected players |
 | **FDT tools** | Auto-assign Dragonite Collectors, roster summary, Battlefield schedule (UTC) with countdown, deadline, roster lock, admin phase checklist, FDT Guide |
+| **Homepage schedule** | In Frostdragon mode, the homepage Set Schedule uses the same Battlefield Open date/time (UTC) setting as the FDT roster; other themes retain the regular legion schedule |
+| **Automatic updates** | Service worker checks for updated app files on page load and when the tab returns online/focus; new worker versions activate and reload the page once, while cached assets remain available offline |
 | **Roster Chart** | Interactive chart and downloadable PNG of the FDT roster, with *Live Edit* directly on the chart |
 | **Export** | CSV export of the roster |
 | **Redeem Code** | Gift code redeem popup (uses a Supabase edge function shared with the 3475.web.id site) |
@@ -68,7 +70,7 @@ fdt_alliance_AB_list.md  FDT roster list for Alliance A and B
 MODULES.md            Module architecture notes
 ```
 
-Script load order is defined in `index.html` (`frostdragon.js` loads last). When you change a JS or CSS file, bump the `?v=` number on its tag so browsers refresh the cache.
+Script load order is defined in `index.html` (`frostdragon.js` loads last). When you change a JS or CSS file, bump the `?v=` number on its tag. The service worker is versioned in `sw.js` and registered from `index.html`; bump both the `SW_VERSION` value and the `sw.js?v=` URL when changing its caching behavior. The worker checks for updates automatically, uses network-first requests for same-origin static assets (with a cache fallback when offline), fetches page navigations from the network first, and removes older TAL service-worker caches after activation.
 
 ## Data model
 
@@ -118,9 +120,9 @@ npx serve .
 python3 -m http.server 8000
 ```
 
-### 4. Deploy
+### 4. Publish
 
-Upload the whole folder to any static host (GitHub Pages, Netlify, Cloudflare Pages, etc.). The `CNAME` file holds the custom domain `tal.3475.web.id`.
+Upload the whole folder to the configured static host. The `CNAME` file holds the custom domain `tal.3475.web.id`. No build step is required. After publishing, open the site while online; the service worker checks for the latest version and refreshes the page when a new worker takes control.
 
 ## FDT workflow (short)
 
@@ -128,7 +130,8 @@ Upload the whole folder to any static host (GitHub Pages, Netlify, Cloudflare Pa
 2. Admins add players to the FDT roster (one at a time with **Assign Player**, or many at once with **Bulk Assign**).
 3. Set each player's group (Alliance A/B) and tasks; use **Auto-assign Dragonite** if needed.
 4. Review the summary and **View as Chart**, then export CSV or download the chart image.
-5. Set the Battlefield schedule and deadline, then **Lock roster** when final.
+5. Set **Battlefield Open** and the roster deadline. The homepage **Set Schedule** in Frostdragon mode shares this same Battlefield Open value, so both locations stay synchronized.
+6. Lock the roster when final.
 
 Roster rules in use: Rally Captain = top 1-6 (including the Tyrant Candidate); Capital Reinforcer/Defense need at least 3,300 power; each Spire has 6 players per alliance including 1 Rally Lead; max 60 players per alliance.
 
