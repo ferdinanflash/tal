@@ -18,10 +18,12 @@ function openScheduleModal(legionName) {
         const existing = typeof fdtSettings !== 'undefined' ? fdtSettings.open : null;
         dateInput.value = existing ? new Date(existing).toISOString().slice(0, 16) : '';
         dateInput.classList.remove('hidden');
+        document.getElementById('schedule-datetime-group')?.classList.remove('hidden');
         dayInput?.closest('.form-group')?.classList.add('hidden');
         timeInput?.closest('.form-group')?.classList.add('hidden');
     } else {
         dateInput.classList.add('hidden');
+        document.getElementById('schedule-datetime-group')?.classList.add('hidden');
         dayInput?.closest('.form-group')?.classList.remove('hidden');
         timeInput?.closest('.form-group')?.classList.remove('hidden');
         dayInput.value = "";
