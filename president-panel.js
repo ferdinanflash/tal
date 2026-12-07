@@ -454,7 +454,20 @@ function applyBattleTheme() {
             dragon.appendChild(use);
             l1.appendChild(dragon);
         }
-        l1.appendChild(document.createTextNode(label));
+        if (frost) {
+            const textWrap = document.createElement('span');
+            textWrap.className = 'legion-btn-title-stack';
+            const heading = document.createElement('span');
+            heading.className = 'legion-btn-title-main';
+            heading.textContent = 'FROSTDRAGON TYRANT';
+            const detail = document.createElement('span');
+            detail.className = 'legion-btn-title-detail';
+            detail.textContent = '60 per alliance';
+            textWrap.append(heading, detail);
+            l1.appendChild(textWrap);
+        } else {
+            l1.appendChild(document.createTextNode(label));
+        }
     }
     if (l2) l2.classList.toggle('hidden', frost);
     if (s2) s2.classList.toggle('hidden', frost);
