@@ -623,7 +623,7 @@ async function openFdtSharedImage(alliance) {
   const old = document.getElementById('fdt-shared-image'); if (old) old.remove();
   const wrap = document.createElement('div');
   wrap.id = 'fdt-shared-image';
-  wrap.innerHTML = `<div class="fdt-shared-bar"><strong>🐉 FDT Roster Chart</strong>
+  wrap.innerHTML = `<div class="fdt-shared-bar"><strong><svg class="frostdragon-svg ".trim() viewBox="0 0 64 64" aria-hidden="true"><use href="#frostdragon-icon"></use></svg> FDT Roster Chart</strong>
     <span class="fdt-shared-actions">
       <button type="button" id="fdt-shared-out" aria-label="Zoom out">−</button>
       <button type="button" id="fdt-shared-level">100%</button>
