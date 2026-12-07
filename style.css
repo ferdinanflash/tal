@@ -3202,3 +3202,23 @@ body.christmas-intro-complete .christmas-lights-decoration {
     margin-right: auto;
     text-align: center !important;
 }
+
+
+/* Frostdragon active roster menu: match the full-width FDT Guide menu card. */
+#alliance-menu-page:has(#fdt-guide-menu-btn:not(.hidden)) #legion-btn-1,
+#alliance-menu-page:has(#fdt-guide-menu-btn:not(.hidden)) #legion-btn-2 {
+  grid-column: 1 / -1 !important;
+  min-height: 64px !important;
+  padding: 16px 20px !important;
+  border-radius: 14px !important;
+  justify-content: center;
+}
+#alliance-menu-page:has(#fdt-guide-menu-btn:not(.hidden)) #legion-btn-1 .legion-btn-label,
+#alliance-menu-page:has(#fdt-guide-menu-btn:not(.hidden)) #legion-btn-2 .legion-btn-label {
+  font-size: 1rem;
+  letter-spacing: .025em;
+}
+@media (max-width: 680px) {
+  #alliance-menu-page:has(#fdt-guide-menu-btn:not(.hidden)) #legion-btn-1,
+  #alliance-menu-page:has(#fdt-guide-menu-btn:not(.hidden)) #legion-btn-2 { min-height: 64px !important; padding: 14px 16px !important; }
+}
