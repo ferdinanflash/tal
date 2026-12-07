@@ -1125,17 +1125,17 @@ body.redeem-modal-open { overflow: hidden; }
 .alliance-name { display: inline-flex; align-items: center; gap: 8px; }
 .alliance-shield { width: 20px; height: 20px; flex: none; color: #f59e0b; }
 
-/* Frostdragon SVG icon next to the battle group label */
-.frostdragon-svg { width: 20px; height: 20px; flex: none; vertical-align: middle; margin-right: 6px; color: #7dd3fc; }
+/* Frostdragon crest used everywhere instead of dragon emoji */
+.frostdragon-svg { width: 1.35em; height: 1.35em; flex: none; vertical-align: -0.28em; margin-right: .28em; overflow: visible; filter: drop-shadow(0 0 3px rgba(56,189,248,.55)); }
 /* Animated Frostdragon crest: icy metallic glow with a subtle breathing pulse. */
 .theme-frostdragon .frostdragon-svg {
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   margin-right: 8px;
   color: #c8f4ff;
   filter: drop-shadow(0 0 3px rgba(83, 211, 255, .75))
           drop-shadow(0 0 8px rgba(28, 139, 255, .35));
-  transform-origin: 50% 55%;
+  transform-origin: 50% 50%;
   animation: frostdragon-crest-pulse 2.8s ease-in-out infinite;
 }
 @keyframes frostdragon-crest-pulse {
@@ -3262,3 +3262,10 @@ body.christmas-intro-complete .christmas-lights-decoration {
   #alliance-menu-page:has(#fdt-guide-menu-btn:not(.hidden)) #legion-btn-1,
   #alliance-menu-page:has(#fdt-guide-menu-btn:not(.hidden)) #legion-btn-2 { min-height: 64px !important; padding: 14px 16px !important; }
 }
+
+
+/* Shared Frostdragon crest treatment for headings, guide links and action buttons. */
+.frostdragon-svg use { transform-box: fill-box; transform-origin: center; }
+.fdt-guide-modal-header .frostdragon-svg,
+#fdt-tools h2 .frostdragon-svg { width: 1.18em; height: 1.18em; }
+#fdt-tools .btn-apply .frostdragon-svg { width: 1.12em; height: 1.12em; vertical-align: -0.2em; }
