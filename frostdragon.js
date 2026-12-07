@@ -842,9 +842,12 @@ async function saveFdtSettings() {
 async function toggleFdtLock() {
   if (!canOpenPresidentPanel() || fdtLockRequestInFlight) return;
   const next = !fdtSettings.locked;
-  // Only locking needs confirmation. Unlocking must be a single, immediate action.
-  if (next && !confirm('Lock the Frostdragon roster? Staff will not be able to change task assignments until unlocked.')) return;
+  // Set the guard before opening confirm: the deadline clock can fire every second.
   fdtLockRequestInFlight = true;
+  if (next && !confirm('Lock the Frostdragon roster? Staff will not be able to change task assignments until unlocked.')) {
+    fdtLockRequestInFlight = false;
+    return;
+  }
   const btn = document.getElementById('fdt-lock-btn');
   if (btn) btn.disabled = true;
   try {
