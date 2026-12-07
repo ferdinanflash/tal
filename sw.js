@@ -6,7 +6,7 @@
  */
 'use strict';
 
-const SW_VERSION = 'tal-foundry-sw-v60';
+const SW_VERSION = 'tal-foundry-sw-v61';
 const STATIC_CACHE = `${SW_VERSION}-static`;
 const PAGE_CACHE = `${SW_VERSION}-pages`;
 const CORE_ASSETS = [
@@ -48,31 +48,25 @@ self.addEventListener('activate', (event) => {
   })());
 });
 
-async function staleWhileRevalidate(request) {
+async function networkFirstAsset(request) {
   const cache = await caches.open(STATIC_CACHE);
-  const cached = await cache.match(request);
-  const refresh = fetch(request).then((response) => {
+  try {
+    // Revalidate with the origin whenever online so a page reload receives the
+    // latest JS/CSS instead of a stale cached copy.
+    const response = await fetch(new Request(request, { cache: 'no-cache' }));
     if (response && (response.ok || response.type === 'opaque')) {
-      // Clone before storing; never cache failed HTTP responses.
-      return cache.put(request, response.clone()).then(() => response);
+      await cache.put(request, response.clone());
     }
     return response;
-  }).catch(() => null);
-
-  // Return cached data quickly, while the refresh repairs the cache in background.
-  if (cached) {
-    // Keep the background refresh alive without delaying the response.
-    refresh.catch(() => {});
-    return cached;
+  } catch (_) {
+    const cached = await cache.match(request);
+    if (cached) return cached;
+    return new Response('Offline: this resource is not cached yet.', {
+      status: 503,
+      statusText: 'Service Unavailable',
+      headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+    });
   }
-
-  const fresh = await refresh;
-  if (fresh) return fresh;
-  return new Response('Offline: this resource is not cached yet.', {
-    status: 503,
-    statusText: 'Service Unavailable',
-    headers: { 'Content-Type': 'text/plain; charset=utf-8' }
-  });
 }
 
 async function networkFirstNavigation(request) {
@@ -109,6 +103,6 @@ self.addEventListener('fetch', (event) => {
   // Only cache assets served by this site. Exclude browser-specific or opaque
   // requests that are not useful to keep in the application cache.
   if (['script', 'style', 'image', 'font', 'worker'].includes(request.destination)) {
-    event.respondWith(staleWhileRevalidate(request));
+    event.respondWith(networkFirstAsset(request));
   }
 });
