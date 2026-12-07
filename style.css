@@ -2967,6 +2967,20 @@ body.state-tracker-modal-open { overflow: hidden; }
   font-size: 1.03rem;
   letter-spacing: .025em;
 }
+#alliance-menu-page .legion-btn-title-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  line-height: 1.12;
+}
+#alliance-menu-page .legion-btn-title-main { font-weight: 800; }
+#alliance-menu-page .legion-btn-title-detail {
+  font-size: .72em;
+  font-weight: 600;
+  letter-spacing: .015em;
+  opacity: .88;
+}
 #alliance-menu-page .legion-btn .clash-svg { width: 34px; height: 34px; flex: none; }
 #alliance-menu-page .legion-sched-row { margin-top: 5px; }
 #alliance-menu-page .schedule-display { font-size: .8rem; }
