@@ -871,36 +871,64 @@ async function toggleFdtLock() {
 }
 
 async function resetFdtRoster() {
-  if (!canOpenPresidentPanel() || !isAdmin || fdtResetRequestInFlight) return;
+  // The command-center visibility already enforces the President Panel permission.
+  // Do not additionally require isAdmin: some full-access staff sessions do not set that legacy flag.
+  if (!canOpenPresidentPanel() || fdtResetRequestInFlight) return;
   if (fdtSettings.locked) {
     showToast('Unlock the Frostdragon roster before resetting it.', 'warning');
     return;
   }
-  const players = loadedTroopsData.filter(p => p.frostdragon_role || p.frostdragon_task);
-  if (!players.length) {
-    showToast('Frostdragon roster is already empty.', 'info');
-    return;
-  }
-  const confirmed = await showCustomConfirmAsync(
-    `Reset the entire Frostdragon roster? This clears Battle roles and task assignments for ${players.length} player(s), but does not delete player records.`,
-    '#dc2626'
-  );
-  if (!confirmed || fdtResetRequestInFlight) return;
+
   fdtResetRequestInFlight = true;
   const btn = document.getElementById('fdt-reset-roster-btn');
-  if (btn) { btn.disabled = true; btn.textContent = 'Resetting...'; }
+  if (btn) { btn.disabled = true; btn.textContent = 'Confirming...'; }
   try {
-    const { error } = await getSupabase().from('troops_power')
-      .update({ frostdragon_role: null, frostdragon_task: null })
+    const confirmed = await showCustomConfirmAsync(
+      'Reset the entire Frostdragon roster? This clears all Battle roles and task assignments, but does not delete player records.',
+      '#dc2626'
+    );
+    if (!confirmed) return;
+
+    if (btn) btn.textContent = 'Resetting...';
+    const client = getSupabase();
+    if (!client) throw new Error('Database connection is unavailable.');
+
+    // Fetch matching IDs first, then update explicit IDs. This avoids relying on
+    // a compound PostgREST OR filter during a bulk update and lets us verify the result.
+    const { data: rows, error: readError } = await client.from('troops_power')
+      .select('id')
       .or('frostdragon_role.not.is.null,frostdragon_task.not.is.null');
-    if (error) throw error;
+    if (readError) throw readError;
+    const ids = (rows || []).map(row => row.id).filter(id => id !== null && id !== undefined);
+    if (!ids.length) {
+      await fetchData();
+      await refreshFdtSummary();
+      showToast('Frostdragon roster is already empty.', 'info');
+      return;
+    }
+
+    let cleared = 0;
+    for (let i = 0; i < ids.length; i += 100) {
+      const batch = ids.slice(i, i + 100);
+      const { data, error } = await client.from('troops_power')
+        .update({ frostdragon_role: null, frostdragon_task: null })
+        .in('id', batch)
+        .select('id');
+      if (error) throw error;
+      cleared += (data || []).length;
+    }
+    if (cleared !== ids.length) {
+      throw new Error(`Only ${cleared} of ${ids.length} player records were reset. Check database permissions (RLS).`);
+    }
+
     fdtAllianceFilter = '';
     const filter = document.getElementById('fdt-alliance-filter');
     if (filter) filter.value = '';
     await fetchData();
     await refreshFdtSummary();
-    showToast(`Frostdragon roster reset. ${players.length} player assignment(s) cleared.`, 'success');
+    showToast(`Frostdragon roster reset. ${cleared} player assignment(s) cleared.`, 'success');
   } catch (e) {
+    console.error('Frostdragon roster reset failed:', e);
     showToast('Unable to reset Frostdragon roster: ' + (e.message || e), 'error');
   } finally {
     fdtResetRequestInFlight = false;
