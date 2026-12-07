@@ -31,6 +31,8 @@ function formatFdtTaskChips(value) {
 }
 let fdtSettings = { open: null, deadline: null, locked: false };
 let fdtClockTimer = null;
+let fdtLockRequestInFlight = false;
+let fdtResetRequestInFlight = false;
 
 async function updateFrostdragonTask(playerId, tasks) {
   if (!isAdmin) return;
@@ -838,20 +840,79 @@ async function saveFdtSettings() {
   await loadFdtSettings(); showToast('Frostdragon schedule saved (UTC).','success');
 }
 async function toggleFdtLock() {
-  if(!canOpenPresidentPanel()) return;
-  const next=!fdtSettings.locked;
-  if(next && !confirm('Lock the Frostdragon roster? Staff will not be able to change task assignments until unlocked.')) return;
-  const {error}=await getSupabase().from('footer_settings').update({frostdragon_roster_locked:next}).eq('id','main');
-  if(error){showToast('Roster lock update failed: '+error.message,'error');return;}
-  fdtSettings.locked=next; await loadFdtSettings(); await refreshFdtSummary(); renderTable();
-  showToast(next?'Frostdragon roster locked.':'Frostdragon roster unlocked.','success');
+  if (!canOpenPresidentPanel() || fdtLockRequestInFlight) return;
+  const next = !fdtSettings.locked;
+  // Set the guard before opening confirm: the deadline clock can fire every second.
+  fdtLockRequestInFlight = true;
+  if (next && !confirm('Lock the Frostdragon roster? Staff will not be able to change task assignments until unlocked.')) {
+    fdtLockRequestInFlight = false;
+    return;
+  }
+  const btn = document.getElementById('fdt-lock-btn');
+  if (btn) btn.disabled = true;
+  try {
+    const { data, error } = await getSupabase().from('footer_settings')
+      .update({ frostdragon_roster_locked: next }).eq('id', 'main')
+      .select('frostdragon_roster_locked').maybeSingle();
+    if (error) throw error;
+    if (!data) throw new Error('No settings row was updated. Check footer_settings permissions and RLS.');
+    fdtSettings.locked = !!data.frostdragon_roster_locked;
+    await loadFdtSettings();
+    await refreshFdtSummary();
+    renderTable();
+    showToast(fdtSettings.locked ? 'Frostdragon roster locked.' : 'Frostdragon roster unlocked.', 'success');
+  } catch (e) {
+    showToast('Roster lock update failed: ' + (e.message || e), 'error');
+    await loadFdtSettings();
+  } finally {
+    fdtLockRequestInFlight = false;
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function resetFdtRoster() {
+  if (!canOpenPresidentPanel() || !isAdmin || fdtResetRequestInFlight) return;
+  if (fdtSettings.locked) {
+    showToast('Unlock the Frostdragon roster before resetting it.', 'warning');
+    return;
+  }
+  const players = loadedTroopsData.filter(p => p.frostdragon_role || p.frostdragon_task);
+  if (!players.length) {
+    showToast('Frostdragon roster is already empty.', 'info');
+    return;
+  }
+  const confirmed = await showCustomConfirmAsync(
+    `Reset the entire Frostdragon roster? This clears Battle roles and task assignments for ${players.length} player(s), but does not delete player records.`,
+    '#dc2626'
+  );
+  if (!confirmed || fdtResetRequestInFlight) return;
+  fdtResetRequestInFlight = true;
+  const btn = document.getElementById('fdt-reset-roster-btn');
+  if (btn) { btn.disabled = true; btn.textContent = 'Resetting...'; }
+  try {
+    const { error } = await getSupabase().from('troops_power')
+      .update({ frostdragon_role: null, frostdragon_task: null })
+      .or('frostdragon_role.not.is.null,frostdragon_task.not.is.null');
+    if (error) throw error;
+    fdtAllianceFilter = '';
+    const filter = document.getElementById('fdt-alliance-filter');
+    if (filter) filter.value = '';
+    await fetchData();
+    await refreshFdtSummary();
+    showToast(`Frostdragon roster reset. ${players.length} player assignment(s) cleared.`, 'success');
+  } catch (e) {
+    showToast('Unable to reset Frostdragon roster: ' + (e.message || e), 'error');
+  } finally {
+    fdtResetRequestInFlight = false;
+    if (btn) { btn.disabled = false; btn.textContent = '↺ Reset Roster'; }
+  }
 }
 function updateFdtClock() {
   updateFdtStatus();
   const el=document.getElementById('fdt-countdown'); if(!el)return;
   if(!fdtSettings.open){el.textContent='Battlefield schedule not set.';return;}
   const now=Date.now(), open=new Date(fdtSettings.open).getTime();
-  if(!fdtSettings.locked && fdtSettings.deadline && now>=new Date(fdtSettings.deadline).getTime() && canOpenPresidentPanel()) {
+  if(!fdtSettings.locked && !fdtLockRequestInFlight && fdtSettings.deadline && now>=new Date(fdtSettings.deadline).getTime() && canOpenPresidentPanel()) {
     toggleFdtLock();
   }
   const MIN=60000;

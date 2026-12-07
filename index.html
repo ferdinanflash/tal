@@ -403,6 +403,7 @@
                       <label>Roster deadline (UTC)<input id="fdt-deadline" type="datetime-local" style="display:block"></label>
                       <button class="btn-apply" onclick="saveFdtSettings()">Save schedule</button>
                       <button class="btn-apply" onclick="toggleFdtLock()" id="fdt-lock-btn">Lock roster</button>
+                      <button class="btn-apply btn-danger" type="button" id="fdt-reset-roster-btn" onclick="resetFdtRoster()">↺ Reset Roster</button>
                       <button class="btn-apply" type="button" onclick="autoAssignDragoniteCollectors()" title="Lowest-power players become Dragonite Collectors and multitask until Dragonite opens">🐲 Auto-assign Dragonite</button>
                     </div>
                     <div id="fdt-countdown" style="margin-top:12px;font-weight:700">Battlefield schedule not set.</div>
@@ -932,6 +933,15 @@
 					<label for="legion-assign-alliance">Alliance Category</label>
 					<select id="legion-assign-alliance" onchange="filterLegionAssignPlayers()">
 						<!-- Populated via JS -->
+					</select>
+				</div>
+
+				<div class="form-group hidden" id="legion-assign-can-join-group">
+					<label for="legion-assign-can-join">Can Join</label>
+					<select id="legion-assign-can-join" onchange="handleLegionAssignCanJoinFilter(this.value)">
+						<option value="">All Players</option>
+						<option value="yes">Can Join</option>
+						<option value="no">Cannot Join</option>
 					</select>
 				</div>
 
