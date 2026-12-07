@@ -15,7 +15,7 @@ function openScheduleModal(legionName) {
     const dayInput = document.getElementById('input-match-day');
     const timeInput = document.getElementById('input-match-time');
     if (frost) {
-        const existing = window.fdtSettings?.open;
+        const existing = typeof fdtSettings !== 'undefined' ? fdtSettings.open : null;
         dateInput.value = existing ? new Date(existing).toISOString().slice(0, 16) : '';
         dateInput.classList.remove('hidden');
         dayInput?.closest('.form-group')?.classList.add('hidden');
