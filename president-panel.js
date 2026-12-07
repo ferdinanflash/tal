@@ -444,7 +444,7 @@ function applyBattleTheme() {
         l1.innerHTML = '';
         if (icon) l1.appendChild(icon);
         if (frost) {
-            // SVG dragon (replaces the old 🐉 emoji); symbol lives in index.html's sprite.
+            // Reuse the shared Frostdragon crest from index.html's SVG sprite.
             const dragon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
             dragon.setAttribute('class', 'frostdragon-svg');
             dragon.setAttribute('viewBox', '0 0 24 24');
