@@ -43,7 +43,7 @@
 					<!-- Modular application scripts: load in dependency order. -->
 					<script src="core.js?v=27" defer></script>
 					<script src="navigation.js?v=25" defer></script>
-					<script src="schedule.js?v=8" defer></script>
+					<script src="schedule.js?v=9" defer></script>
 					<script src="leaderboard.js?v=18" defer></script>
 					<script src="player.js?v=23" defer></script>
 					<script src="legion.js?v=24" defer></script>
@@ -465,9 +465,14 @@
 					Target: <span id="schedule-modal-target" class="modal-target-highlight">-</span>
 				</p>
 
-				<div class="form-group">
-					<label>Match Day</label>
-					<select id="input-match-day">
+                <div class="form-group hidden" id="schedule-datetime-group">
+                    <label for="input-match-datetime">Battlefield Open (UTC)</label>
+                    <input id="input-match-datetime" type="datetime-local" class="hidden">
+                    <small>Use the same UTC date and time format as the Frostdragon roster.</small>
+                </div>
+                <div class="form-group">
+                    <label>Match Day</label>
+                    <select id="input-match-day">
 						<option value="">-- Select Day --</option>
 						<option value="Monday">Monday</option>
 						<option value="Tuesday">Tuesday</option>
