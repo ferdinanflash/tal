@@ -1127,6 +1127,32 @@ body.redeem-modal-open { overflow: hidden; }
 
 /* Frostdragon SVG icon next to the battle group label */
 .frostdragon-svg { width: 20px; height: 20px; flex: none; vertical-align: middle; margin-right: 6px; color: #7dd3fc; }
+/* Animated Frostdragon crest: icy metallic glow with a subtle breathing pulse. */
+.theme-frostdragon .frostdragon-svg {
+  width: 32px;
+  height: 32px;
+  margin-right: 8px;
+  color: #c8f4ff;
+  filter: drop-shadow(0 0 3px rgba(83, 211, 255, .75))
+          drop-shadow(0 0 8px rgba(28, 139, 255, .35));
+  transform-origin: 50% 55%;
+  animation: frostdragon-crest-pulse 2.8s ease-in-out infinite;
+}
+@keyframes frostdragon-crest-pulse {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+    filter: drop-shadow(0 0 3px rgba(83, 211, 255, .65))
+            drop-shadow(0 0 7px rgba(28, 139, 255, .28));
+  }
+  50% {
+    transform: translateY(-1px) scale(1.055);
+    filter: drop-shadow(0 0 5px rgba(132, 235, 255, .95))
+            drop-shadow(0 0 13px rgba(28, 139, 255, .62));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-frostdragon .frostdragon-svg { animation: none; }
+}
 
 .pp-badge-icon { width: 16px; height: 16px; vertical-align: -3px; margin-right: 6px; }
 
