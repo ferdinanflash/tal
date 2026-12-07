@@ -3,14 +3,23 @@ function isFrostdragonScheduleMode() {
     return typeof getBattleTheme === 'function' && getBattleTheme() === 'frostdragon';
 }
 
+function canManageCurrentSchedule(legionName) {
+    return isFrostdragonScheduleMode()
+        ? (typeof canOpenPresidentPanel === 'function' && canOpenPresidentPanel())
+        : canManageLegion(legionName);
+}
+
 function openScheduleModal(legionName) {
-    if (!canManageLegion(legionName)) {
+    if (!canManageCurrentSchedule(legionName)) {
         showToast("You don't have permission to set this legion's schedule.", "warning");
         return;
     }
     editingScheduleLegion = legionName;
     const frost = isFrostdragonScheduleMode();
     document.getElementById('schedule-modal-target').innerText = frost ? 'Battlefield Open' : legionName;
+    document.getElementById('schedule-modal-title').innerText = frost ? 'Set Battlefield Open' : 'Set Match Schedule';
+    const saveButton = document.querySelector('#schedule-modal .btn-apply');
+    if (saveButton) saveButton.innerText = frost ? 'Save Battlefield Open' : 'Save Schedule';
     const dateInput = document.getElementById('input-match-datetime');
     const dayInput = document.getElementById('input-match-day');
     const timeInput = document.getElementById('input-match-time');
@@ -37,7 +46,7 @@ function closeScheduleModal() {
 }
 
 async function submitMatchSchedule() {
-    if (!editingScheduleLegion || !canManageLegion(editingScheduleLegion)) return;
+    if (!editingScheduleLegion || !canManageCurrentSchedule(editingScheduleLegion)) return;
     const client = getSupabase();
     if (!client) return;
 
