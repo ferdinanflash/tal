@@ -430,7 +430,7 @@ function getDisplayData() {
         data = getFdtAllianceScoped(data);
     }
 
-    if (viewMode === 'ALLIANCE' && (allianceRosterSortBy === 'troops_power' || (allianceRosterSortBy === 'personal_power' && canViewSensitive()))) {
+    if ((viewMode === 'ALLIANCE' || viewMode === 'LEGION') && (allianceRosterSortBy === 'troops_power' || (allianceRosterSortBy === 'personal_power' && canViewSensitive()))) {
         data.sort((a, b) => {
             const powerA = allianceRosterSortBy === 'personal_power' ? wosPersonalPowerForGameId(a.game_id) : (Number(a.troops_power) || 0);
             const powerB = allianceRosterSortBy === 'personal_power' ? wosPersonalPowerForGameId(b.game_id) : (Number(b.troops_power) || 0);
@@ -655,7 +655,7 @@ function renderTable() {
     updateResetJoinCheckBtn();
     const allianceSortWrap = document.getElementById('alliance-sort-wrap');
     const allianceSortSelect = document.getElementById('alliance-sort-by');
-    if (allianceSortWrap) allianceSortWrap.classList.toggle('hidden', viewMode !== 'ALLIANCE');
+    if (allianceSortWrap) allianceSortWrap.classList.toggle('hidden', viewMode !== 'ALLIANCE' && viewMode !== 'LEGION');
     if (allianceSortSelect) {
         allianceSortSelect.value = allianceRosterSortBy;
         const personalOption = allianceSortSelect.querySelector('option[value="personal_power"]');
