@@ -96,13 +96,13 @@ function wosFurnaceDisplayLevel(value) {
     const raw = String(value).trim().toUpperCase();
     // FC1–FC10 each represent five Furnace levels after Furnace 30.
     // FC1 = level 35, FC8 = level 70, FC10 = level 80.
-    const fc = raw.match(/(?:FC|FIRE\\s*CRYSTAL)\\s*[-:]?\\s*(\\d+)(?:\\s*[-:]?\\s*(\\d+))?/i);
+    const fc = raw.match(/(?:FC|FIRE\s*CRYSTAL)\s*[-:]?\s*(\d+)(?:\s*[-:]?\s*(\d+))?/i);
     if (fc) {
         const fcLevel = Math.max(1, Math.min(10, Number(fc[1])));
         const step = fc[2] ? Math.max(1, Math.min(5, Number(fc[2]))) : 5;
         return String(30 + ((fcLevel - 1) * 5) + step);
     }
-    const furnace = raw.match(/(?:FURNACE|TUNGKU)\\s*[-:]?\\s*(\\d+)/i);
+    const furnace = raw.match(/(?:FURNACE|TUNGKU)\s*[-:]?\s*(\d+)/i);
     if (furnace) return String(Math.max(1, Math.min(30, Number(furnace[1]))));
     const numeric = Number(raw);
     if (Number.isFinite(numeric) && numeric >= 1 && numeric <= 30) return String(numeric);
