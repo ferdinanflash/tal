@@ -3395,3 +3395,20 @@ body.christmas-intro-complete .christmas-lights-decoration {
 .wos-alliance-power-table th:nth-child(5), .wos-alliance-power-table td:nth-child(5) { width:21%; }
 .wos-alliance-power-table th:nth-child(6), .wos-alliance-power-table td:nth-child(6) { width:12%; }
 .wos-alliance-power-table td:nth-child(3), .wos-alliance-power-table td:nth-child(4) { overflow-wrap:anywhere; }
+
+
+/* Furnace level badges and original FC artwork from the calc asset library. */
+.wos-power-table .wos-furnace-cell { text-align:center; vertical-align:middle; white-space:nowrap; }
+.wos-furnace-level {
+  display:inline-flex; align-items:center; justify-content:center;
+  min-width:30px; height:28px; padding:0 7px; border-radius:8px;
+  border:1px solid rgba(148,163,184,.28); background:rgba(30,41,59,.72);
+  color:#e2e8f0; font-size:.72rem; font-weight:850; font-variant-numeric:tabular-nums;
+}
+.wos-furnace-icon-wrap { display:inline-flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; min-width:38px; }
+.wos-furnace-icon { display:block; width:30px; height:30px; object-fit:contain; filter:drop-shadow(0 2px 4px rgba(0,0,0,.28)); }
+.wos-furnace-icon-level { color:#f8fafc; font-size:.62rem; line-height:1.1; font-weight:850; font-variant-numeric:tabular-nums; }
+@media(max-width:680px) {
+  .wos-furnace-icon { width:28px; height:28px; }
+  .wos-furnace-level { min-width:28px; height:26px; }
+}
