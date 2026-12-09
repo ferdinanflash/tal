@@ -200,7 +200,7 @@ function renderWosPowerBoard() {
             '</strong></td><td>' + wosPowerEscape(a.memberCount || '—') + '</td></tr>';
         }).join('');
         html += '<h4 class="wos-alliance-total-title">Alliance Total Power · State 3475</h4>' +
-            '<div class="table-container wos-power-table-container"><table class="wos-power-table"><thead><tr><th>RANK</th><th>TAG</th><th>ALLIANCE</th><th>LEADER</th><th>TOTAL POWER</th><th>MEMBERS</th></tr></thead><tbody>' +
+            '<div class="table-container wos-power-table-container"><table class="wos-power-table wos-alliance-power-table"><thead><tr><th>RANK</th><th>TAG</th><th>ALLIANCE</th><th>LEADER</th><th>TOTAL POWER</th><th>MEMBERS</th></tr></thead><tbody>' +
             (allianceRows || '<tr><td colspan="6" class="wos-power-empty-cell">Alliance power ranking not available.</td></tr>') +
             '</tbody></table></div>';
     }
