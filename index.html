@@ -20,7 +20,7 @@
 })();
 </script>
 				<title>3475 Battle League</title>
-				<meta name="description" content="3475 Tundra Arm League — Alliance Troops Power and Whiteout Stats player Power leaderboards, alliance totals, legion roster, Foundry battle map, and match scheduling.">
+				<meta name="description" content="3475 Tundra Arm League — Alliance Troops Power leaderboards, alliance roster, legion roster, Foundry battle map, and match scheduling.">
 				<meta name="theme-color" content="#151821">
 				<meta name="mobile-web-app-capable" content="yes">
 				<meta name="apple-mobile-web-app-capable" content="yes">
@@ -463,7 +463,7 @@
 								<th>RANK</th>
 								<th class="sortable" onclick="handleSortClick('alliance')">ALLIANCE <span class="sort-arrow" id="sort-arrow-alliance"></span></th>
 								<th class="sortable" onclick="handleSortClick('nickname')">NICKNAME <span class="sort-arrow" id="sort-arrow-nickname"></span></th>
-								<th class="sortable" title="In-game Chief ID / FID. Whiteout Stats internal UID is a different identifier." onclick="handleSortClick('game_id')">GAME ID <span class="sort-arrow" id="sort-arrow-game_id"></span></th>
+								<th class="sortable" title="In-game Chief ID / FID." onclick="handleSortClick('game_id')">GAME ID <span class="sort-arrow" id="sort-arrow-game_id"></span></th>
                                 <th>EXPEDITION TROOPS</th>
                                 <th id="th-player-power" style="display:none;">PLAYER POWER</th>
                                 <th id="th-furnace" style="display:none;">FURNACE</th>
@@ -1318,7 +1318,7 @@
 	<script src="frostdragon.js?v=17"></script>
 	<script src="foundry.js?v=49"></script>
 	<script>
-	  // Load public State 3475 Whiteout Stats totals for the alliance menu.
+	  // Load public State 3475 alliance totals for the alliance menu.
   document.addEventListener("DOMContentLoaded", () => {
     if (typeof loadWosPowerSnapshot === "function") loadWosPowerSnapshot();
   });
