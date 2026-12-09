@@ -1171,4 +1171,44 @@ IDN Alliance · 2 Legion · 30 Battle + 10 Substitutes per Legion || Aliansi IDN
 Markers show player names assigned to each building for the selected phase. Hover/tap a marker to view slot, role, and target. || Penanda menampilkan nama pemain yang ditugaskan ke setiap bangunan pada fase terpilih. Arahkan atau ketuk penanda untuk melihat slot, peran, dan target. || 标记显示所选阶段分配到各建筑的玩家姓名。悬停或点击标记可查看位置、角色和目标。 || Ipinapakita ng mga marker ang mga pangalan ng player na nakatalaga sa bawat gusali sa napiling yugto. Itapat o i-tap ang marker upang makita ang slot, papel, at target. || Gli indicatori mostrano i nomi dei giocatori assegnati a ogni edificio nella fase selezionata. Passa il mouse o tocca un indicatore per vedere slot, ruolo e obiettivo. || เครื่องหมายแสดงชื่อผู้เล่นที่ได้รับมอบหมายในแต่ละสิ่งปลูกสร้างของช่วงที่เลือก วางเมาส์หรือแตะเครื่องหมายเพื่อดูช่อง บทบาท และเป้าหมาย
 Numbers in circles show assigned players for the selected phase. Small markers show player names; use task filters to show selected roles. || Angka di lingkaran menunjukkan jumlah pemain yang ditugaskan pada fase terpilih. Penanda kecil menampilkan nama pemain; gunakan filter tugas untuk memilih peran. || 圆圈中的数字表示所选阶段已分配的玩家人数。小标记显示玩家姓名；使用任务筛选器显示指定角色。 || Ipinapakita ng mga numero sa bilog ang mga nakatalagang player sa napiling yugto. Ipinapakita ng maliliit na marker ang mga pangalan; gamitin ang mga filter ng gawain upang piliin ang mga papel. || I numeri nei cerchi indicano i giocatori assegnati alla fase selezionata. Gli indicatori mostrano i nomi; usa i filtri per visualizzare i ruoli scelti. || ตัวเลขในวงกลมแสดงจำนวนผู้เล่นที่ได้รับมอบหมายในช่วงที่เลือก เครื่องหมายเล็กแสดงชื่อผู้เล่น ใช้ตัวกรองภารกิจเพื่อเลือกบทบาท
 Read-only · Data loads from Supabase on open. Auto-refreshes every 30 seconds. || Hanya baca · Data dimuat dari Supabase saat halaman dibuka. Diperbarui otomatis setiap 30 detik. || 只读 · 打开页面时从 Supabase 加载数据，每 30 秒自动刷新。 || Read-only · Kinukuha ang data mula sa Supabase kapag binuksan. Awtomatikong nagre-refresh bawat 30 segundo. || Sola lettura · I dati vengono caricati da Supabase all'apertura. Aggiornamento automatico ogni 30 secondi. || อ่านอย่างเดียว · โหลดข้อมูลจาก Supabase เมื่อเปิดหน้า และรีเฟรชอัตโนมัติทุก 30 วินาที
+
+# Final remaining UI and battle-role translations
+Auto-fill || Isi Otomatis || 自动填充 || Auto-fill || Compilazione automatica || เติมอัตโนมัติ
+Legion || Legiun || 军团 || Legion || Legione || กองทัพ
+WoS Tool || Alat WoS || WoS 工具 || WoS Tool || Strumento WoS || เครื่องมือ WoS
+Menu || Menu || 菜单 || Menu || Menu || เมนู
+Error || Kesalahan || 错误 || Error || Errore || ข้อผิดพลาด
+Time slot (UTC+0) || Slot waktu (UTC+0) || 时段（UTC+0） || Time slot (UTC+0) || Fascia oraria (UTC+0) || ช่วงเวลา (UTC+0)
+Checklist || Daftar Periksa || 检查清单 || Checklist || Lista di controllo || รายการตรวจสอบ
+Battle Theme || Tema Battle || 战斗主题 || Tema ng Battle || Tema Battle || ธีมการรบ
+Global Leaderboard || Papan Peringkat Global || 全球排行榜 || Pandaigdigang Leaderboard || Classifica globale || อันดับรวม
+Schedule 1 || Jadwal 1 || 日程 1 || Iskedyul 1 || Programma 1 || กำหนดการ 1
+Schedule 2 || Jadwal 2 || 日程 2 || Iskedyul 2 || Programma 2 || กำหนดการ 2
+6. Personal points || 6. Poin Pribadi || 6. 个人积分 || 6. Mga Personal na Puntos || 6. Punti personali || 6. คะแนนส่วนตัว
+Rally Captain || Kapten Rally || 集结队长 || Kapitan ng Rally || Capitano di rally || หัวหน้ารวมพล
+Capital Reinforcer || Penguat Pertahanan Capital || 首都增援者 || Tagapagpalakas ng depensa sa Capital || Rinforzo della Capitale || กำลังเสริม Capital
+Capital Defense || Pertahanan Capital || 首都防御 || Depensa sa Capital || Difesa della Capitale || ป้องกัน Capital
+Spire Life || Spire Kehidupan || 生命尖塔 || Spire ng Buhay || Guglia della Vita || หอคอยชีวิต
+Spire Shield || Spire Perisai || 护盾尖塔 || Spire ng Kalasag || Guglia dello Scudo || หอคอยโล่
+Spire Dragonbane || Spire Dragonbane || 屠龙尖塔 || Spire Dragonbane || Guglia Dragonbane || หอคอย Dragonbane
+Spire Blade || Spire Pedang || 利刃尖塔 || Spire ng Talim || Guglia della Lama || หอคอยดาบ
+Dragonite Collector || Pengumpul Dragonite || Dragonite 收集者 || Tagakolekta ng Dragonite || Raccoglitore di Dragonite || ผู้เก็บ Dragonite
+Alliance A / Alliance B || Aliansi A / Aliansi B || 联盟 A / 联盟 B || Alliance A / Alliance B || Alleanza A / Alleanza B || พันธมิตร A / พันธมิตร B
+Chart || Grafik || 图表 || Tsart || Grafico || กราฟ
+Min. 6 characters || Minimal 6 karakter || 至少 6 个字符 || Hindi bababa sa 6 na character || Almeno 6 caratteri || อย่างน้อย 6 ตัวอักษร
+Player ID (FID) || ID Pemain (FID) || 玩家 ID（FID） || Player ID (FID) || ID giocatore (FID) || ID ผู้เล่น (FID)
+Gift Code || Kode Hadiah || 礼品码 || Gift Code || Codice regalo || โค้ดของขวัญ
+Threshold || Ambang Batas || 阈值 || Hangganan || Soglia || เกณฑ์
+Power threshold || Ambang Batas Power || 战力阈值 || Hangganan ng Power || Soglia Potenza || เกณฑ์พลัง
+Minimum power || Power Minimum || 最低战力 || Pinakamababang Power || Potenza minima || พลังขั้นต่ำ
+Maximum players || Jumlah Maksimum Pemain || 最多玩家数 || Pinakamaraming player || Numero massimo di giocatori || จำนวนผู้เล่นสูงสุด
+Username: 2-32 chars, letters/numbers/. _ - only. || Username: 2–32 karakter, hanya huruf/angka/titik/garis bawah/tanda hubung. || 用户名：2–32 个字符，仅限字母、数字、点、下划线和连字符。 || Username: 2–32 character, letra/numero/tuldok/underscore/hyphen lang. || Nome utente: 2–32 caratteri, solo lettere/numeri/punto/trattino basso/trattino. || ชื่อผู้ใช้: 2–32 ตัวอักษร ใช้ได้เฉพาะตัวอักษร ตัวเลข จุด ขีดล่าง และขีดกลาง
+Global Battle Theme: {0} || Tema Battle Global: {0} || 全局战斗主题：{0} || Global Battle Theme: {0} || Tema Battle globale: {0} || ธีมการรบส่วนกลาง: {0}
+Target: || Sasaran: || 目标： || Target: || Obiettivo: || เป้าหมาย:
+PANEL || PANEL || 面板 || PANEL || PANNELLO || แผงควบคุม
+Scout || Pengintai || 侦察 || Scout || Esploratore || หน่วยลาดตระเวน
+Read-only || Hanya Baca || 只读 || Read-only || Sola lettura || อ่านอย่างเดียว
+Home || Beranda || 首页 || Home || Pagina iniziale || หน้าแรก
+No || Tidak || 否 || Hindi || No || ไม่
+Slot || Slot || 位置 || Slot || Slot || ช่อง
 `);
