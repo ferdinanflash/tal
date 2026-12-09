@@ -3271,7 +3271,7 @@ body.christmas-intro-complete .christmas-lights-decoration {
 #fdt-tools .btn-apply .frostdragon-svg { width: 1.12em; height: 1.12em; vertical-align: -0.2em; }
 
 
-/* Whiteout Stats Power leaderboard — separate from the existing Troops Power tracker */
+/* Player Power leaderboard styles */
 .wos-power-board{margin:18px 0 20px;padding:15px;border:1px solid rgba(56,189,248,.28);border-radius:14px;background:linear-gradient(145deg,rgba(8,47,73,.24),rgba(15,23,42,.55));}
 .wos-power-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:12px}
 .wos-power-heading h3{margin:3px 0 0;font-size:1.08rem;color:#e2e8f0}
@@ -3320,7 +3320,7 @@ body.christmas-intro-complete .christmas-lights-decoration {
 }
 
 
-/* Whiteout Stats Power board: keep desktop tables inside the viewport. */
+/* Keep leaderboard tables inside the desktop viewport. */
 @media (min-width: 681px) {
   .wos-power-table-container {
     width: 100%;
