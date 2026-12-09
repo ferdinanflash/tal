@@ -1211,4 +1211,17 @@ Read-only || Hanya Baca || 只读 || Read-only || Sola lettura || อ่าน�
 Home || Beranda || 首页 || Home || Pagina iniziale || หน้าแรก
 No || Tidak || 否 || Hindi || No || ไม่
 Slot || Slot || 位置 || Slot || Slot || ช่อง
+
+# Filipino wording refinements
+Auto-fill || || || Awtomatikong punan || || 
+Legion || || || Lehiyon || || 
+WoS Tool || || || Kagamitan ng WoS || || 
+Error || || || Pagkakamali || || 
+Time slot (UTC+0) || || || Takdang oras (UTC+0) || || 
+Checklist || || || Talaan ng pagsusuri || || 
+Spire Dragonbane || || || Spire ng Dragonbane || || 
+Gift Code || || || Kodigo ng Regalo || || 
+Global Battle Theme: {0} || || || Pandaigdigang Tema ng Battle: {0} || || 
+PANEL || || || Panel || || 
+Read-only || || || Para sa pagbasa lamang || || 
 `);
