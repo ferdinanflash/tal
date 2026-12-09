@@ -33,7 +33,7 @@
 				<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 				<link rel="icon" href="icons/favicon.ico" sizes="any">
 				<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-				<link rel="stylesheet" href="style.css?v=83">
+				<link rel="stylesheet" href="style.css?v=84">
 
 
 
@@ -44,7 +44,7 @@
 					<script src="core.js?v=27" defer></script>
 					<script src="navigation.js?v=25" defer></script>
 					<script src="schedule.js?v=9" defer></script>
-					<script src="leaderboard.js?v=29" defer></script>
+					<script src="leaderboard.js?v=30" defer></script>
 					<script src="player.js?v=23" defer></script>
 					<script src="legion.js?v=24" defer></script>
 					<script src="export.js?v=21" defer></script>
@@ -394,6 +394,13 @@
 
 				<!-- SEARCH + LAST UPDATED TOOLBAR -->
 				<div class="table-toolbar">
+                    <div id="alliance-sort-wrap" class="alliance-filter-container hidden">
+                        <label for="alliance-sort-by">Sort By</label>
+                        <select id="alliance-sort-by" class="alliance-filter-select" onchange="handleAllianceRosterSort(this.value)">
+                            <option value="troops_power">Troops Power</option>
+                            <option value="personal_power">Personal Power</option>
+                        </select>
+                    </div>
 					<div class="search-bar-container">
 						<input type="text" id="search-input" class="search-input" placeholder="🔍 Search nickname or Game ID..." oninput="handleSearchInput(this.value)">
 					</div>
