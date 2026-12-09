@@ -266,7 +266,20 @@ async function fetchData() {
             }
             const { data, error } = await query;
             if (error) throw error;
-            loadedTroopsData = data || [];
+
+            // Global mode is exactly the five alliance rosters. Remove duplicate
+            // roster records by alliance + Game ID so one player appears once.
+            const allowedAlliances = new Set(['ARX', 'CAT', 'IDN', 'VNX', 'ZXC']);
+            const seenRosterPlayers = new Set();
+            loadedTroopsData = (data || []).filter(player => {
+                const tag = String(player.alliance || '').trim().toUpperCase();
+                if (currentSelection === 'ALL' && !allowedAlliances.has(tag)) return false;
+                const identity = String(player.game_id || player.uid || player.id || '').trim();
+                const key = tag + ':' + identity;
+                if (seenRosterPlayers.has(key)) return false;
+                seenRosterPlayers.add(key);
+                return true;
+            });
         } else {
             const frost = typeof getBattleTheme === 'function' && getBattleTheme() === 'frostdragon';
             let legionQuery = client.from('troops_power').select('*');
