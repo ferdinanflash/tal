@@ -1,4 +1,4 @@
-// ================= WHITEOUT STATS: PLAYER POWER (NOT TROOPS POWER) =================
+// ================= Player Power source: PLAYER POWER (NOT TROOPS POWER) =================
 let wosPowerSnapshot = null;
 let allianceRosterSortBy = 'troops_power';
 let wosPowerFetchedAt = 0;
@@ -62,7 +62,7 @@ async function loadWosPowerSnapshot(force = false) {
                 cache: 'no-store'
             });
             const result = await response.json();
-            if (!response.ok || !result.ok) throw new Error(result.error || 'Whiteout Stats snapshot unavailable');
+            if (!response.ok || !result.ok) throw new Error(result.error || 'Player Power source snapshot unavailable');
 
             // Do not let a slower request for the previous identity overwrite
             // a newer session's snapshot.
@@ -74,7 +74,7 @@ async function loadWosPowerSnapshot(force = false) {
             if (typeof renderTable === 'function') renderTable();
             return result;
         } catch (error) {
-            console.warn('[TAL] Whiteout Stats Power snapshot:', error);
+            console.warn('[TAL] Player Power source Power snapshot:', error);
             return wosPowerCacheAuthKey === authKey ? wosPowerSnapshot : null;
         } finally {
             if (wosPowerLoadAuthKey === authKey) {
@@ -168,15 +168,14 @@ function wosFurnaceCellHtml(value) {
 function wosPersonalPowerForGameId(gameId) {
     if (!wosPowerSnapshot || !gameId) return 0;
     const id = String(gameId).trim();
-    const globalPlayer = (wosPowerSnapshot.personalPower || []).find(p =>
-        String(p.chiefId || p.chief_id || '').trim() === id);
-    if (globalPlayer) return wosPlayerPowerValue(globalPlayer);
     for (const alliance of (wosPowerSnapshot.alliances || [])) {
         const member = (alliance.members || []).find(p =>
             String(p.chiefId || p.chief_id || '').trim() === id);
         if (member) return wosPlayerPowerValue(member);
     }
-    return 0;
+    const globalPlayer = (wosPowerSnapshot.personalPower || []).find(p =>
+        String(p.chiefId || p.chief_id || '').trim() === id);
+    return globalPlayer ? wosPlayerPowerValue(globalPlayer) : 0;
 }
 function handleAllianceRosterSort(value) {
     const next = value === 'personal_power' ? 'personal_power' : 'troops_power';
@@ -193,10 +192,20 @@ function handleAllianceRosterSort(value) {
 
 function wosAllianceMemberForGameId(gameId) {
     if (!wosPowerSnapshot || !gameId) return null;
-    const alliance = (wosPowerSnapshot.alliances || []).find(a =>
+    const id = String(gameId).trim();
+    const alliances = wosPowerSnapshot.alliances || [];
+    if (currentSelection === 'ALL') {
+        for (const alliance of alliances) {
+            const member = (alliance.members || []).find(p =>
+                String(p.chiefId || p.chief_id || '').trim() === id);
+            if (member) return member;
+        }
+        return null;
+    }
+    const alliance = alliances.find(a =>
         String(a.tag || '').toUpperCase() === String(currentSelection || '').toUpperCase());
     const members = alliance && Array.isArray(alliance.members) ? alliance.members : [];
-    return members.find(p => String(p.chiefId || p.chief_id || '').trim() === String(gameId).trim()) || null;
+    return members.find(p => String(p.chiefId || p.chief_id || '').trim() === id) || null;
 }
 function wosAlliancePowerCell(gameId) {
     const member = wosAllianceMemberForGameId(gameId);
@@ -206,68 +215,10 @@ function wosAlliancePowerCell(gameId) {
 
 function renderWosPowerBoard() {
     const container = document.getElementById('wos-power-board');
-    if (!container) return;
-    if (viewMode !== 'ALLIANCE' || currentSelection !== 'ALL') {
+    if (container) {
         container.innerHTML = '';
         container.classList.add('hidden');
-        return;
     }
-    container.classList.remove('hidden');
-    if (!wosPowerSnapshot) {
-        container.innerHTML = '<div class="wos-power-empty">Whiteout Stats Power data is not loaded yet.</div>';
-        return;
-    }
-    const isGlobal = currentSelection === 'ALL';
-    const alliance = (wosPowerSnapshot.alliances || []).find(a => String(a.tag).toUpperCase() === String(currentSelection).toUpperCase());
-    const rows = isGlobal
-        ? (wosPowerSnapshot.personalPower || [])
-        : (alliance && Array.isArray(alliance.members) ? alliance.members : []);
-    const canSeePower = typeof canViewSensitive === 'function' && canViewSensitive();
-    const heading = isGlobal ? 'State 3475 · All Player Power' : (currentSelection + ' · Player Power');
-    const totalPower = alliance ? alliance.power : 0;
-    const totalCount = alliance ? alliance.memberCount : rows.length;
-    const updatedAt = wosPowerSnapshot.updatedAt ? new Date(wosPowerSnapshot.updatedAt).toLocaleString() : '—';
-    const powerRows = rows.slice().sort((a,b) => wosPlayerPowerValue(b) - wosPlayerPowerValue(a)).map((p, index) => {
-        const rank = p.rank || index + 1;
-        const gameId = p.chiefId || p.chief_id || '';
-        const nick = p.nickname || p.nick_name || 'Unknown';
-        const tag = p.alliance || p.alliance_abbr || currentSelection;
-        const furnace = wosFurnaceDisplayLevel(p.furnaceLevel ?? p.furnace_level);
-        const expedition = wosExpeditionDetailsHtml(p.expeditionTroops, p.troopsCheckedAt);
-        return '<tr><td><strong>#' + wosPowerEscape(rank) + '</strong></td>' +
-            '<td class="wos-power-nickname">' + wosPowerEscape(nick) + '</td>' +
-            '<td>' + wosPowerEscape(tag || '—') + '</td>' +
-            '<td>' + (canSeePower ? wosPowerEscape(gameId || '—') : '<span class="masked-value">••••••</span>') + '</td>' +
-            '<td><strong class="wos-power-value">' + (canSeePower ? wosPowerFormat(wosPlayerPowerValue(p)) : '••••••') + '</strong></td>' +
-            '<td>' + expedition + '</td>' +
-            (isGlobal ? '' : '<td class="wos-furnace-cell">' + wosFurnaceCellHtml(p.furnaceLevel ?? p.furnace_level) + '</td>') + '</tr>';
-    }).join('');
-    let html = '<div class="wos-power-heading"><div><span class="wos-power-kicker">WHITEOUT STATS · STATE 3475</span><h3>' + wosPowerEscape(heading) + '</h3></div>' +
-        '<span class="wos-power-updated">Snapshot · ' + wosPowerEscape(updatedAt) + '</span></div>';
-    if (!isGlobal) {
-        html += '<div class="wos-power-total"><span>Alliance Total Power</span><strong>' +
-            (alliance ? wosPowerFormat(totalPower) : 'Waiting for alliance sync') + '</strong><small>' +
-            (alliance ? wosPowerFormat(totalCount) + ' members · rank #' + wosPowerEscape(alliance.powerRank || '—') : 'Run Whiteout Stats sync to load roster') + '</small></div>';
-    }
-    html += '<div class="table-container wos-power-table-container"><table class="wos-power-table"><thead><tr>' +
-        '<th>RANK</th><th>PLAYER</th><th>ALLIANCE</th><th>GAME ID</th><th>POWER</th><th>EXPEDITION TROOPS</th>' +
-        (isGlobal ? '' : '<th>FURNACE</th>') +
-        '</tr></thead><tbody>' + (powerRows || '<tr><td colspan="' + (isGlobal ? 6 : 7) + '" class="wos-power-empty-cell">No Power entries yet. Sync the five alliance rosters first.</td></tr>') +
-        '</tbody></table></div>';
-    if (isGlobal) {
-        const allianceRows = (wosPowerSnapshot.alliancePower || []).slice().sort((a,b) => wosPowerNumber(b.power) - wosPowerNumber(a.power)).map((a,i) => {
-            const rosterAlliance = (wosPowerSnapshot.alliances || []).find(x => String(x.tag || '').toUpperCase() === String(a.tag || '').toUpperCase());
-            return '<tr><td>#' + wosPowerEscape(a.rank || i+1) + '</td><td>' + wosPowerEscape(a.tag || '—') + '</td><td>' +
-            wosPowerEscape(a.name || '—') + '</td><td>' + wosPowerEscape(rosterAlliance && rosterAlliance.leaderName || '—') +
-            '</td><td><strong class="wos-power-value">' + wosPowerFormat(wosPlayerPowerValue(a)) +
-            '</strong></td><td>' + wosPowerEscape(a.memberCount || '—') + '</td></tr>';
-        }).join('');
-        html += '<h4 class="wos-alliance-total-title">Alliance Total Power · State 3475</h4>' +
-            '<div class="table-container wos-power-table-container"><table class="wos-power-table wos-alliance-power-table"><thead><tr><th>RANK</th><th>TAG</th><th>ALLIANCE</th><th>LEADER</th><th>TOTAL POWER</th><th>MEMBERS</th></tr></thead><tbody>' +
-            (allianceRows || '<tr><td colspan="6" class="wos-power-empty-cell">Alliance power ranking not available.</td></tr>') +
-            '</tbody></table></div>';
-    }
-    container.innerHTML = html;
 }
 
 // ================= LOAD & RENDER DATA =================
@@ -662,7 +613,7 @@ function renderTable() {
         if (personalOption) personalOption.disabled = !canViewSensitive();
     }
     renderWosPowerBoard();
-    const showMergedWosColumns = viewMode === 'ALLIANCE' && currentSelection !== 'ALL';
+    const showMergedWosColumns = viewMode === 'ALLIANCE';
     ['th-player-power', 'th-furnace'].forEach(id => {
         const th = document.getElementById(id);
         if (th) th.style.display = showMergedWosColumns ? 'table-cell' : 'none';
@@ -891,7 +842,7 @@ function renderTable() {
                 ? `<span class="js-copy-gameid" style="cursor:pointer; color:#3b82f6; text-decoration:underline;" data-gameid="${safeGameId}">${safeGameId}</span>`
                 : `<span class="masked-value" title="Login to view">${MASKED_TEXT}</span>`}</td>
             <td data-label="Expedition Troops">${wosExpeditionCellForGameId(player.game_id)}</td>
-            ${viewMode === 'ALLIANCE' && currentSelection !== 'ALL' ? (() => {
+            ${viewMode === 'ALLIANCE' ? (() => {
                 const statsMember = wosAllianceMemberForGameId(player.game_id);
                 return '<td data-label="Player Power">' + wosAlliancePowerCell(player.game_id) + '</td>' +
                     '<td data-label="Furnace" class="wos-furnace-cell">' + wosFurnaceCellHtml(statsMember && (statsMember.furnaceLevel ?? statsMember.furnace_level)) + '</td>';
