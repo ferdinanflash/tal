@@ -33,7 +33,7 @@
 				<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 				<link rel="icon" href="icons/favicon.ico" sizes="any">
 				<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-				<link rel="stylesheet" href="style.css?v=78">
+				<link rel="stylesheet" href="style.css?v=79">
 
 
 
@@ -44,7 +44,7 @@
 					<script src="core.js?v=27" defer></script>
 					<script src="navigation.js?v=25" defer></script>
 					<script src="schedule.js?v=9" defer></script>
-					<script src="leaderboard.js?v=19" defer></script>
+					<script src="leaderboard.js?v=20" defer></script>
 					<script src="player.js?v=23" defer></script>
 					<script src="legion.js?v=24" defer></script>
 					<script src="export.js?v=21" defer></script>
@@ -457,7 +457,8 @@
 								<th>RANK</th>
 								<th class="sortable" onclick="handleSortClick('alliance')">ALLIANCE <span class="sort-arrow" id="sort-arrow-alliance"></span></th>
 								<th class="sortable" onclick="handleSortClick('nickname')">NICKNAME <span class="sort-arrow" id="sort-arrow-nickname"></span></th>
-								<th class="sortable" onclick="handleSortClick('game_id')">GAME ID <span class="sort-arrow" id="sort-arrow-game_id"></span></th>
+								<th class="sortable" title="In-game Chief ID / FID. Whiteout Stats internal UID is a different identifier." onclick="handleSortClick('game_id')">GAME ID <span class="sort-arrow" id="sort-arrow-game_id"></span></th>
+                                <th>EXPEDITION TROOPS</th>
 								<th class="sortable" onclick="handleSortClick('troops_power')">TROOPS POWER <span class="sort-arrow" id="sort-arrow-troops_power"></span></th>
 								<th class="sortable" onclick="handleSortClick('preferred_time')">PREFERRED TIME <span class="sort-arrow" id="sort-arrow-preferred_time"></span></th>
 								<th class="sortable" onclick="handleSortClick('can_join')">CAN JOIN <span class="sort-arrow" id="sort-arrow-can_join"></span></th>
@@ -1325,7 +1326,7 @@
 
 	    window.addEventListener('load', async () => {
 	      try {
-	        const registration = await navigator.serviceWorker.register('./sw.js?v=62', { updateViaCache: 'none' });
+	        const registration = await navigator.serviceWorker.register('./sw.js?v=63', { updateViaCache: 'none' });
 	        // Check immediately on every visit, then again when the tab returns online/visible.
 	        await registration.update();
 	        const refreshWorker = () => {

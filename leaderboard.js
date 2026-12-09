@@ -20,11 +20,21 @@ async function loadWosPowerSnapshot(force = false) {
     if (wosPowerLoadPromise) return wosPowerLoadPromise;
     wosPowerLoadPromise = (async () => {
         try {
+            let readToken = SUPABASE_ANON_KEY;
+            if (typeof supabaseClient !== 'undefined' && supabaseClient && supabaseClient.auth) {
+                try {
+                    const sessionResult = await supabaseClient.auth.getSession();
+                    const accessToken = sessionResult && sessionResult.data && sessionResult.data.session && sessionResult.data.session.access_token;
+                    if (accessToken) readToken = accessToken;
+                } catch (sessionError) {
+                    console.warn('[TAL] Could not read Supabase session for Power snapshot:', sessionError);
+                }
+            }
             const response = await fetch(SUPABASE_URL + '/functions/v1/wos-stats-read', {
                 method: 'GET',
                 headers: {
                     'apikey': SUPABASE_ANON_KEY,
-                    'Authorization': 'Bearer ' + SUPABASE_ANON_KEY
+                    'Authorization': 'Bearer ' + readToken
                 },
                 cache: 'no-store'
             });
@@ -33,6 +43,8 @@ async function loadWosPowerSnapshot(force = false) {
             wosPowerSnapshot = result;
             wosPowerFetchedAt = Date.now();
             renderWosAllianceMenuTotals();
+            if (typeof renderWosPowerBoard === 'function') renderWosPowerBoard();
+            if (typeof renderTable === 'function') renderTable();
             return result;
         } catch (error) {
             console.warn('[TAL] Whiteout Stats Power snapshot:', error);
@@ -57,6 +69,28 @@ function renderWosAllianceMenuTotals() {
         });
     });
 }
+function wosExpeditionDetailsHtml(troops, checkedAt) {
+    const rows = Array.isArray(troops) ? troops : [];
+    if (!rows.length) return '<span class="wos-expedition-missing">Not synced</span>';
+    const labels = { infantry: 'Infantry', lancer: 'Lancer', marksman: 'Marksman' };
+    const body = rows.map(t => {
+        const type = labels[String(t.type || '').toLowerCase()] || String(t.type || 'Unknown');
+        const tier = Number(t.tier) > 0 ? 'T' + Number(t.tier) : '—';
+        const level = Number(t.fireCrystalLevel ?? t.fire_crystal_level);
+        const fc = level > 0 ? 'FC' + level : '—';
+        return '<tr><td>' + wosPowerEscape(type) + '</td><td>' + wosPowerEscape(tier) + '</td><td>' + wosPowerEscape(fc) + '</td></tr>';
+    }).join('');
+    const title = checkedAt ? 'Last checked: ' + new Date(checkedAt).toLocaleString() : 'Expedition Arena defence';
+    return '<details class="wos-expedition-details"><summary title="' + wosPowerEscape(title) + '">View troops (' + rows.length + ')</summary>' +
+        '<table class="wos-expedition-mini"><thead><tr><th>Troop</th><th>Tier</th><th>Fire Crystal</th></tr></thead><tbody>' +
+        body + '</tbody></table></details>';
+}
+function wosExpeditionCellForGameId(gameId) {
+    const map = wosPowerSnapshot && wosPowerSnapshot.expeditionByChiefId;
+    const item = map && map[String(gameId || '').trim()];
+    return wosExpeditionDetailsHtml(item && item.troops, item && item.checkedAt);
+}
+
 function renderWosPowerBoard() {
     const container = document.getElementById('wos-power-board');
     if (!container) return;
@@ -86,11 +120,13 @@ function renderWosPowerBoard() {
         const nick = p.nickname || p.nick_name || 'Unknown';
         const tag = p.alliance || p.alliance_abbr || currentSelection;
         const furnace = p.furnaceLevel || p.furnace_level || '—';
+        const expedition = wosExpeditionDetailsHtml(p.expeditionTroops, p.troopsCheckedAt);
         return '<tr><td><strong>#' + wosPowerEscape(rank) + '</strong></td>' +
             '<td class="wos-power-nickname">' + wosPowerEscape(nick) + '</td>' +
             '<td>' + wosPowerEscape(tag || '—') + '</td>' +
             '<td>' + (canSeePower ? wosPowerEscape(gameId || '—') : '<span class="masked-value">••••••</span>') + '</td>' +
             '<td><strong class="wos-power-value">' + (canSeePower ? wosPowerFormat(p.power) : '••••••') + '</strong></td>' +
+            '<td>' + expedition + '</td>' +
             (isGlobal ? '' : '<td>' + wosPowerEscape(furnace) + '</td>') + '</tr>';
     }).join('');
     let html = '<div class="wos-power-heading"><div><span class="wos-power-kicker">WHITEOUT STATS · STATE 3475</span><h3>' + wosPowerEscape(heading) + '</h3></div>' +
@@ -101,9 +137,9 @@ function renderWosPowerBoard() {
             (alliance ? wosPowerFormat(totalCount) + ' members · rank #' + wosPowerEscape(alliance.powerRank || '—') : 'Run Whiteout Stats sync to load roster') + '</small></div>';
     }
     html += '<div class="table-container wos-power-table-container"><table class="wos-power-table"><thead><tr>' +
-        '<th>RANK</th><th>PLAYER</th><th>ALLIANCE</th><th>GAME ID</th><th>POWER</th>' +
+        '<th>RANK</th><th>PLAYER</th><th>ALLIANCE</th><th>GAME ID</th><th>POWER</th><th>EXPEDITION TROOPS</th>' +
         (isGlobal ? '' : '<th>FURNACE</th>') +
-        '</tr></thead><tbody>' + (powerRows || '<tr><td colspan="' + (isGlobal ? 5 : 6) + '" class="wos-power-empty-cell">No Power entries yet. Sync the five alliance rosters first.</td></tr>') +
+        '</tr></thead><tbody>' + (powerRows || '<tr><td colspan="' + (isGlobal ? 6 : 7) + '" class="wos-power-empty-cell">No Power entries yet. Sync the five alliance rosters first.</td></tr>') +
         '</tbody></table></div>';
     if (isGlobal) {
         const allianceRows = (wosPowerSnapshot.alliancePower || []).slice().sort((a,b) => wosPowerNumber(b.power) - wosPowerNumber(a.power)).map((a,i) =>
@@ -221,8 +257,8 @@ function showTableError(message = "Unable to load data right now.") {
     if (pagination) pagination.style.display = "none";
     if (!tbody) return;
 
-    // RANK…PREF + CAN JOIN (+ STATUS if legion) (+ FDT task if frost) (+ ACTION if admin)
-    let totalColumns = 7;
+    // RANK…GAME ID + POWER + EXPEDITION TROOPS + PREF + CAN JOIN (+ STATUS if legion) (+ FDT task if frost) (+ ACTION if admin)
+    let totalColumns = 8;
     if (viewMode === 'LEGION') totalColumns++;
     if (viewMode === 'LEGION' && typeof getBattleTheme === 'function' && getBattleTheme() === 'frostdragon') totalColumns++;
     if (isAdmin) totalColumns++;
@@ -600,8 +636,8 @@ function renderTable() {
     }
     // =========================================================
 
-    // RANK + ALLIANCE + NICKNAME + GAME ID + POWER + PREF TIME + CAN JOIN = 7 base
-    let totalColumns = 7;
+    // RANK + ALLIANCE + NICKNAME + GAME ID + POWER + EXPEDITION TROOPS + PREF TIME + CAN JOIN = 8 base
+    let totalColumns = 8;
     if (viewMode === 'LEGION') totalColumns++;
     if (viewMode === 'LEGION' && typeof getBattleTheme === 'function' && getBattleTheme() === 'frostdragon') totalColumns++; // FDT task
     if (isAdmin) totalColumns++;
@@ -718,6 +754,7 @@ function renderTable() {
             <td data-label="Game ID">${canViewSensitive()
                 ? `<span class="js-copy-gameid" style="cursor:pointer; color:#3b82f6; text-decoration:underline;" data-gameid="${safeGameId}">${safeGameId}</span>`
                 : `<span class="masked-value" title="Login to view">${MASKED_TEXT}</span>`}</td>
+            <td data-label="Expedition Troops">${wosExpeditionCellForGameId(player.game_id)}</td>
             <td data-label="Troops Power">${canViewSensitive()
                 ? `<strong style="color: #22c55e;">${formattedPower}</strong>`
                 : `<span class="masked-value" title="Login to view">${MASKED_TEXT}</span>`}</td>
