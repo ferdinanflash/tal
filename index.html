@@ -20,7 +20,7 @@
 })();
 </script>
 				<title>3475 Battle League</title>
-				<meta name="description" content="3475 Tundra Arm League — Alliance troops power leaderboard, legion roster, Foundry battle map, and match scheduling.">
+				<meta name="description" content="3475 Tundra Arm League — Alliance Troops Power and Whiteout Stats player Power leaderboards, alliance totals, legion roster, Foundry battle map, and match scheduling.">
 				<meta name="theme-color" content="#151821">
 				<meta name="mobile-web-app-capable" content="yes">
 				<meta name="apple-mobile-web-app-capable" content="yes">
@@ -33,7 +33,7 @@
 				<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 				<link rel="icon" href="icons/favicon.ico" sizes="any">
 				<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-				<link rel="stylesheet" href="style.css?v=77">
+				<link rel="stylesheet" href="style.css?v=78">
 
 
 
@@ -299,7 +299,7 @@
 					</div>
 
 					<!-- ALL TROOPS POWER BUTTON -->
-					<div class="list-item all-troops-btn" onclick="selectAlliance('ALL')" role="button" tabindex="0" aria-label="All troops power global rank">
+					<div class="list-item all-troops-btn" onclick="selectAlliance('ALL')" role="button" tabindex="0" aria-label="All leaderboard for Troops Power and player Power">
 						<span class="all-troops-label">
 							<span class="all-troops-icon">🏆</span>
 							ALL LEADERBOARD · TROOPS + PLAYER POWER
@@ -1309,7 +1309,12 @@
 	<script src="frostdragon.js?v=17"></script>
 	<script src="foundry.js?v=49"></script>
 	<script>
-	  // Automatically adopt the newest TAL app shell and static assets.
+	  // Load public State 3475 Whiteout Stats totals for the alliance menu.
+  document.addEventListener("DOMContentLoaded", () => {
+    if (typeof loadWosPowerSnapshot === "function") loadWosPowerSnapshot();
+  });
+
+  // Automatically adopt the newest TAL app shell and static assets.
 	  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
 	    let talReloadingForWorker = false;
 	    navigator.serviceWorker.addEventListener('controllerchange', () => {
