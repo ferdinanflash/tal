@@ -103,7 +103,17 @@ function renderWosAllianceMenuTotals() {
 }
 function wosExpeditionDetailsHtml(troops, checkedAt) {
     const rows = Array.isArray(troops) ? troops : [];
-    if (!rows.length) return '<span class="wos-expedition-missing">Not synced</span>';
+    const checkedNumber = Number(checkedAt);
+    const checkedDate = checkedAt
+        ? new Date(Number.isFinite(checkedNumber) && checkedNumber > 0 && checkedNumber < 1e12 ? checkedNumber * 1000 : checkedAt)
+        : null;
+    const checkedLabel = checkedDate && !Number.isNaN(checkedDate.getTime())
+        ? 'Last checked: ' + checkedDate.toLocaleString()
+        : 'Expedition Arena defence';
+    if (!rows.length) {
+        const label = checkedAt ? 'No troop data' : 'Not synced';
+        return '<span class="wos-expedition-missing" title="' + wosPowerEscape(checkedLabel) + '">' + label + '</span>';
+    }
     const labels = { infantry: 'Infantry', lancer: 'Lancer', marksman: 'Marksman' };
     const body = rows.map(t => {
         const type = labels[String(t.type || '').toLowerCase()] || String(t.type || 'Unknown');
@@ -112,8 +122,7 @@ function wosExpeditionDetailsHtml(troops, checkedAt) {
         const fc = level > 0 ? 'FC' + level : '—';
         return '<tr><td>' + wosPowerEscape(type) + '</td><td>' + wosPowerEscape(tier) + '</td><td>' + wosPowerEscape(fc) + '</td></tr>';
     }).join('');
-    const title = checkedAt ? 'Last checked: ' + new Date(checkedAt).toLocaleString() : 'Expedition Arena defence';
-    return '<details class="wos-expedition-details"><summary title="' + wosPowerEscape(title) + '">View troops (' + rows.length + ')</summary>' +
+    return '<details class="wos-expedition-details"><summary title="' + wosPowerEscape(checkedLabel) + '">View troops (' + rows.length + ')</summary>' +
         '<table class="wos-expedition-mini"><thead><tr><th>Troop</th><th>Tier</th><th>Fire Crystal</th></tr></thead><tbody>' +
         body + '</tbody></table></details>';
 }
