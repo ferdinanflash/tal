@@ -43,7 +43,12 @@
             patterns.sort((a, b) => b.weight - a.weight);
         } else {
             const prev = exact.get(key) || {};
-            exact.set(key, Object.fromEntries(['id','zh','tl','it','th'].map(k => [k, tr[k] || prev[k] || null])));
+            // A value identical to the English source is a fallback, not a completed translation.
+            exact.set(key, Object.fromEntries(['id','zh','tl','it','th'].map(k => {
+                const candidate = tr[k] && tr[k] !== en ? tr[k] : null;
+                const existing = prev[k] && prev[k] !== en ? prev[k] : null;
+                return [k, candidate || existing || tr[k] || prev[k] || null];
+            })));
         }
     }
     // Format baris: English || Indonesia || 中文 || Filipino || Italiano || ไทย. Kolom bahasa baru opsional.
