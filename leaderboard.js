@@ -247,8 +247,8 @@ function showTableError(message = "Unable to load data right now.") {
     if (pagination) pagination.style.display = "none";
     if (!tbody) return;
 
-    // RANK…PREF + CAN JOIN (+ STATUS if legion) (+ FDT task if frost) (+ ACTION if admin)
-    let totalColumns = 7;
+    // RANK…GAME ID + POWER + EXPEDITION TROOPS + PREF + CAN JOIN (+ STATUS if legion) (+ FDT task if frost) (+ ACTION if admin)
+    let totalColumns = 8;
     if (viewMode === 'LEGION') totalColumns++;
     if (viewMode === 'LEGION' && typeof getBattleTheme === 'function' && getBattleTheme() === 'frostdragon') totalColumns++;
     if (isAdmin) totalColumns++;
