@@ -3463,3 +3463,10 @@ body.christmas-intro-complete .christmas-lights-decoration {
     max-width: 100%; white-space: normal; padding: 4px; font-size: .6rem;
   }
 }
+
+/* Alliance rank label added to the merged roster table */
+.wos-alliance-rank { display:inline-flex; align-items:center; justify-content:center; min-width:28px; padding:3px 7px; border-radius:6px; background:rgba(148,163,184,.12); border:1px solid rgba(148,163,184,.24); color:var(--text-primary,#e2e8f0); font-size:.72rem; font-weight:700; white-space:nowrap; }
+@media (min-width: 769px) {
+  main .table-container:has(> table > tbody#troops-table-body) table { table-layout:fixed; }
+  main .table-container:has(> table > tbody#troops-table-body) th:nth-child(8), main .table-container:has(> table > tbody#troops-table-body) td:nth-child(8) { width:6%; }
+}
