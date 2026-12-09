@@ -157,14 +157,24 @@ function wosFurnaceCellHtml(value) {
         return '<span class="wos-furnace-level" title="Furnace level unavailable">—</span>';
     }
     if (numericLevel <= 30) {
-        return '<span class="wos-furnace-level" title="Furnace ' + numericLevel + '">' + numericLevel + '</span>';
+        return '<span class="wos-furnace-base-icon" title="Furnace ' + numericLevel + '" aria-label="Furnace level ' + numericLevel + '">♨</span>';
     }
-    // FC icons in calc represent five Furnace levels each: FC1 = 31–35 ... FC10 = 76–80.
     const fcLevel = Math.max(1, Math.min(10, Math.ceil((numericLevel - 30) / 5)));
     const iconUrl = 'https://raw.githubusercontent.com/ferdinanflash/calc/main/images/furnace/fc-' + fcLevel + '.webp';
     return '<span class="wos-furnace-icon-wrap" title="Furnace ' + numericLevel + ' · FC' + fcLevel + '">' +
-        '<img class="wos-furnace-icon" src="' + iconUrl + '" alt="FC' + fcLevel + '" width="30" height="30" loading="lazy" decoding="async">' +
-        '<span class="wos-furnace-icon-level">' + numericLevel + '</span></span>';
+        '<img class="wos-furnace-icon" src="' + iconUrl + '" alt="FC' + fcLevel + '" width="30" height="30" loading="lazy" decoding="async"></span>';
+}
+function wosAllianceMemberForGameId(gameId) {
+    if (!wosPowerSnapshot || !gameId) return null;
+    const alliance = (wosPowerSnapshot.alliances || []).find(a =>
+        String(a.tag || '').toUpperCase() === String(currentSelection || '').toUpperCase());
+    const members = alliance && Array.isArray(alliance.members) ? alliance.members : [];
+    return members.find(p => String(p.chiefId || p.chief_id || '').trim() === String(gameId).trim()) || null;
+}
+function wosAlliancePowerCell(gameId) {
+    const member = wosAllianceMemberForGameId(gameId);
+    if (!member) return '<span class="wos-expedition-missing">—</span>';
+    return '<strong class="wos-power-value">' + wosPowerFormat(wosPlayerPowerValue(member)) + '</strong>';
 }
 
 function renderWosPowerBoard() {
@@ -611,6 +621,11 @@ function renderTable() {
     updateSensitiveUiState();
     updateResetJoinCheckBtn();
     renderWosPowerBoard();
+    const showMergedWosColumns = viewMode === 'ALLIANCE' && currentSelection !== 'ALL';
+    ['th-player-power', 'th-furnace'].forEach(id => {
+        const th = document.getElementById(id);
+        if (th) th.style.display = showMergedWosColumns ? 'table-cell' : 'none';
+    });
 
     const taskHeader = document.getElementById('th-frostdragon-task');
     if (taskHeader) taskHeader.style.display = (viewMode === 'LEGION' && typeof getBattleTheme === 'function' && getBattleTheme() === 'frostdragon') ? 'table-cell' : 'none';
@@ -717,6 +732,7 @@ function renderTable() {
 
     // RANK + ALLIANCE + NICKNAME + GAME ID + POWER + EXPEDITION TROOPS + PREF TIME + CAN JOIN = 8 base
     let totalColumns = 8;
+    if (viewMode === 'ALLIANCE' && currentSelection !== 'ALL') totalColumns += 2;
     if (viewMode === 'LEGION') totalColumns++;
     if (viewMode === 'LEGION' && typeof getBattleTheme === 'function' && getBattleTheme() === 'frostdragon') totalColumns++; // FDT task
     if (isAdmin) totalColumns++;
@@ -834,6 +850,11 @@ function renderTable() {
                 ? `<span class="js-copy-gameid" style="cursor:pointer; color:#3b82f6; text-decoration:underline;" data-gameid="${safeGameId}">${safeGameId}</span>`
                 : `<span class="masked-value" title="Login to view">${MASKED_TEXT}</span>`}</td>
             <td data-label="Expedition Troops">${wosExpeditionCellForGameId(player.game_id)}</td>
+            ${viewMode === 'ALLIANCE' && currentSelection !== 'ALL' ? (() => {
+                const statsMember = wosAllianceMemberForGameId(player.game_id);
+                return '<td data-label="Player Power">' + wosAlliancePowerCell(player.game_id) + '</td>' +
+                    '<td data-label="Furnace" class="wos-furnace-cell">' + wosFurnaceCellHtml(statsMember && (statsMember.furnaceLevel ?? statsMember.furnace_level)) + '</td>';
+            })() : ''}
             <td data-label="Troops Power">${canViewSensitive()
                 ? `<strong style="color: #22c55e;">${formattedPower}</strong>`
                 : `<span class="masked-value" title="Login to view">${MASKED_TEXT}</span>`}</td>
