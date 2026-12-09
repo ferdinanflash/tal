@@ -3470,3 +3470,9 @@ body.christmas-intro-complete .christmas-lights-decoration {
   main .table-container:has(> table > tbody#troops-table-body) table { table-layout:fixed; }
   main .table-container:has(> table > tbody#troops-table-body) th:nth-child(8), main .table-container:has(> table > tbody#troops-table-body) td:nth-child(8) { width:6%; }
 }
+
+/* Alliance menu tag artwork and animated power values */
+.alliance-item .alliance-name { display:flex; align-items:center; gap:10px; }
+.alliance-menu-tag-icon { width:28px; height:28px; flex:0 0 28px; object-fit:contain; }
+.alliance-menu-tag { font-weight:900; letter-spacing:.08em; }
+.wos-alliance-power-value { font-variant-numeric:tabular-nums; }
