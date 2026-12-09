@@ -144,9 +144,9 @@ function wosFurnaceDisplayLevel(value) {
         return String(30 + ((fcLevel - 1) * 5) + step);
     }
     const furnace = raw.match(/(?:FURNACE|TUNGKU)\s*[-:]?\s*(\d+)/i);
-    if (furnace) return String(Math.max(1, Math.min(30, Number(furnace[1]))));
+    if (furnace) return String(Math.max(1, Math.min(80, Number(furnace[1]))));
     const numeric = Number(raw);
-    if (Number.isFinite(numeric) && numeric >= 1 && numeric <= 30) return String(numeric);
+    if (Number.isFinite(numeric) && numeric >= 1 && numeric <= 80) return String(numeric);
     return raw;
 }
 
