@@ -1070,4 +1070,67 @@ Legion to copy || Legion untuk disalin || Legion to copy || Legion to copy || Le
 Phase to copy || Fase untuk disalin || Phase to copy || Phase to copy || Phase to copy || Phase to copy
 Selected players fill the next free slots, ordered from highest Power. || Pemain yang dipilih mengisi slot kosong berikutnya, urut dari Power tertinggi. || Selected players fill the next free slots, ordered from highest Power. || Selected players fill the next free slots, ordered from highest Power. || Selected players fill the next free slots, ordered from highest Power. || Selected players fill the next free slots, ordered from highest Power.
 0 selected || 0 dipilih || 0 selected || 0 selected || 0 selected || 0 selected
+
+# Audited Foundry labels and guide translations
+Substitute Players || Pemain Cadangan || 替补玩家 || Mga Reserve Player || Giocatori di riserva || ผู้เล่นสำรอง
+🗺️ Map || 🗺️ Peta || 🗺️ 地图 || 🗺️ Mapa || 🗺️ Mappa || 🗺️ แผนที่
+Strategy || Strategi || 战略 || Estratehiya || Strategia || กลยุทธ์
+📖 Strategy || 📖 Strategi || 📖 战略 || 📖 Estratehiya || 📖 Strategia || 📖 กลยุทธ์
+⚡ Auto-fill (by Power) || ⚡ Isi Otomatis (berdasarkan Power) || ⚡ 自动填充（按战力） || ⚡ Auto-fill (ayon sa Power) || ⚡ Compilazione automatica (per Potenza) || ⚡ เติมอัตโนมัติ (ตามพลัง)
+📋 Copy for Discord || 📋 Salin untuk Discord || 📋 复制到 Discord || 📋 Kopyahin para sa Discord || 📋 Copia per Discord || 📋 คัดลอกไปยัง Discord
+— empty — || — kosong — || — 空 — || — walang laman — || — vuoto — || — ว่าง —
+empty || kosong || 空 || walang laman || vuoto || ว่าง
+none assigned || belum ditetapkan || 未分配 || walang nakatalaga || non assegnato || ยังไม่ได้กำหนด
+Event overview || Ringkasan Acara || 活动概览 || Buod ng Kaganapan || Panoramica evento || ภาพรวมกิจกรรม
+Roster roles || Peran Roster || 名单职责 || Mga Papel sa Roster || Ruoli del roster || บทบาทในรายชื่อ
+Timeline & phase plan || Linimasa & Rencana Fase || 时间线与阶段计划 || Timeline at Plano ng Yugto || Cronologia e piano delle fasi || ไทม์ไลน์และแผนแต่ละช่วง
+Core tactics || Taktik Utama || 核心战术 || Pangunahing Taktika || Tattiche principali || กลยุทธ์หลัก
+Building || Bangunan || 建筑 || Gusali || Edificio || สิ่งปลูกสร้าง
+Opens || Dibuka || 开放时间 || Magbubukas || Apertura || เปิด
+First capture || Penguasaan Pertama || 首次占领 || Unang pagsakop || Prima conquista || ยึดครองครั้งแรก
+Points/min || Poin/menit || 分/分钟 || Puntos/min || Punti/min || คะแนน/นาที
+Minute 0 || Menit 0 || 第 0 分钟 || Minuto 0 || Minuto 0 || นาทีที่ 0
+Minute 15 || Menit 15 || 第 15 分钟 || Minuto 15 || Minuto 15 || นาทีที่ 15
+Player task markers || Penanda Tugas Pemain || 玩家任务标记 || Mga Marker ng Gawain ng Manlalaro || Indicatori attività giocatori || เครื่องหมายภารกิจผู้เล่น
+Markers: ON || Penanda: AKTIF || 标记：开 || Mga Marker: NAKA-ON || Indicatori: ATTIVI || เครื่องหมาย: เปิด
+Markers: OFF || Penanda: NONAKTIF || 标记：关 || Mga Marker: NAKA-OFF || Indicatori: DISATTIVATI || เครื่องหมาย: ปิด
+Names: ON || Nama: AKTIF || 名称：开 || Mga Pangalan: NAKA-ON || Nomi: ATTIVI || ชื่อ: เปิด
+Names: OFF || Nama: NONAKTIF || 名称：关 || Mga Pangalan: NAKA-OFF || Nomi: DISATTIVATI || ชื่อ: ปิด
+Counts: ON || Jumlah: AKTIF || 数量：开 || Bilang: NAKA-ON || Conteggi: ATTIVI || จำนวน: เปิด
+Counts: OFF || Jumlah: NONAKTIF || 数量：关 || Bilang: NAKA-OFF || Conteggi: DISATTIVATI || จำนวน: ปิด
+The Counts button toggles the large numbers in the circles. || Tombol Jumlah menampilkan atau menyembunyikan angka besar di dalam lingkaran. || “数量”按钮可显示或隐藏圆圈中的大数字。 || Ipinapakita o itinatago ng button na Counts ang malalaking numero sa mga bilog. || Il pulsante Conteggi mostra o nasconde i numeri grandi nei cerchi. || ปุ่มจำนวนใช้แสดงหรือซ่อนตัวเลขขนาดใหญ่ในวงกลม
+Players & assigned tasks || Pemain & Tugas yang Ditugaskan || 玩家与已分配任务 || Mga Manlalaro at Nakatalagang Gawain || Giocatori e compiti assegnati || ผู้เล่นและภารกิจที่ได้รับมอบหมาย
+Task / Role || Tugas / Peran || 任务 / 角色 || Gawain / Papel || Compito / Ruolo || ภารกิจ / บทบาท
+No battle players assigned for this phase. || Belum ada pemain Battle yang ditugaskan pada fase ini. || 此阶段尚未分配战斗玩家。 || Walang Battle player na nakatalaga sa yugtong ito. || Nessun giocatore Battle assegnato a questa fase. || ยังไม่มีผู้เล่น Battle ที่ได้รับมอบหมายในช่วงนี้
+Small markers show player names. || Penanda kecil menampilkan nama pemain. || 小标记显示玩家名称。 || Ipinapakita ng maliliit na marker ang mga pangalan ng player. || I piccoli indicatori mostrano i nomi dei giocatori. || เครื่องหมายขนาดเล็กแสดงชื่อผู้เล่น
+Foundry Battle Map || Peta Pertempuran Foundry || 铸造厂战场地图 || Mapa ng Foundry Battle || Mappa della battaglia Foundry || แผนที่การรบ Foundry
+Supplies || Perbekalan || 补给 || Mga Suplay || Rifornimenti || เสบียง
+SUPPLIES || PERBEKALAN || 补给 || MGA SUPLAY || RIFORNIMENTI || เสบียง
+Scout || Pengintai || 侦察 || Scout || Esploratore || หน่วยลาดตระเวน
+Read-only || Hanya Baca || 只读 || Read-only || Sola lettura || อ่านอย่างเดียว
+Open site || Buka Situs || 打开网站 || Buksan ang site || Apri il sito || เปิดเว็บไซต์
+Failed to load IDN player data || Gagal memuat data pemain IDN || 无法加载 IDN 玩家数据 || Nabigong i-load ang data ng player ng IDN || Impossibile caricare i dati dei giocatori IDN || โหลดข้อมูลผู้เล่น IDN ไม่สำเร็จ
+You do not have permission to edit the IDN roster. || Anda tidak memiliki izin untuk mengubah roster IDN. || 你没有权限编辑 IDN 名单。 || Wala kang pahintulot na i-edit ang roster ng IDN. || Non hai i permessi per modificare il roster IDN. || คุณไม่มีสิทธิ์แก้ไขรายชื่อ IDN
+Foundry Live Share link copied. || Tautan Live Share Foundry berhasil disalin. || Foundry 实时分享链接已复制。 || Nakopya ang link ng Foundry Live Share. || Link Live Share Foundry copiato. || คัดลอกลิงก์ Foundry Live Share แล้ว
+Replaces slot || Menggantikan slot || 替换位置 || Papalit sa slot || Sostituisce lo slot || แทนที่ช่อง
+Ready || Siap || 就绪 || Handa na || Pronto || พร้อม
+Fully ready || Sepenuhnya Siap || 完全就绪 || Ganap nang Handa || Completamente pronto || พร้อมเต็มที่
+Export PNG || Ekspor PNG || 导出 PNG || I-export ang PNG || Esporta PNG || ส่งออก PNG
+🖼️ Export PNG || 🖼️ Ekspor PNG || 🖼️ 导出 PNG || 🖼️ I-export ang PNG || 🖼️ Esporta PNG || 🖼️ ส่งออก PNG
+📊 Chart || 📊 Grafik || 📊 图表 || 📊 Tsart || 📊 Grafico || 📊 กราฟ
+Live Share Chart link copied. || Tautan Live Share Chart berhasil disalin. || 实时分享图表链接已复制。 || Nakopya ang link ng Live Share Chart. || Link Live Share Chart copiato. || คัดลอกลิงก์ Live Share Chart แล้ว
+< Back to Menu || < Kembali ke Menu || < 返回菜单 || < Bumalik sa Menu || < Torna al menu || < กลับเมนู
+➕ Bulk Assign || ➕ Penugasan Massal || ➕ 批量分配 || ➕ Maramihang Pagtatalaga || ➕ Assegnazione multipla || ➕ มอบหมายหลายรายการ
+All phases (per slot) || Semua fase (per slot) || 所有阶段（按位置） || Lahat ng yugto (ayon sa slot) || Tutte le fasi (per slot) || ทุกช่วง (แยกตามช่อง)
+Phase 1 (per building) || Fase 1 (per bangunan) || 阶段 1（按建筑） || Yugto 1 (ayon sa gusali) || Fase 1 (per edificio) || ช่วงที่ 1 (แยกตามสิ่งปลูกสร้าง)
+Phase 2 (per building) || Fase 2 (per bangunan) || 阶段 2（按建筑） || Yugto 2 (ayon sa gusali) || Fase 2 (per edificio) || ช่วงที่ 2 (แยกตามสิ่งปลูกสร้าง)
+Phase 3 (per building) || Fase 3 (per bangunan) || 阶段 3（按建筑） || Yugto 3 (ayon sa gusali) || Fase 3 (per edificio) || ช่วงที่ 3 (แยกตามสิ่งปลูกสร้าง)
+Legion to copy || Legiun yang Disalin || 要复制的军团 || Legion na kokopyahin || Legione da copiare || กองทัพที่จะคัดลอก
+Phase to copy || Fase yang Disalin || 要复制的阶段 || Yugto na kokopyahin || Fase da copiare || ช่วงที่จะคัดลอก
+Selected players fill the next free slots, ordered from highest Power. || Pemain yang dipilih mengisi slot kosong berikutnya, diurutkan dari Power tertinggi. || 所选玩家按战力从高到低填入下一个空位。 || Pupunuin ng mga napiling player ang susunod na bakanteng slot, mula sa may pinakamataas na Power. || I giocatori selezionati riempiono i successivi slot liberi, in ordine di Potenza decrescente. || ผู้เล่นที่เลือกจะเติมช่องว่างถัดไป โดยเรียงจากพลังสูงสุด
+0 selected || 0 dipilih || 已选 0 项 || 0 ang napili || 0 selezionati || เลือกแล้ว 0 รายการ
+Every Battle player has one group task (Alliance A or B) plus one or more role tasks. Check your tasks in the roster. || Setiap pemain Battle memiliki satu tugas kelompok (Aliansi A atau B) serta satu atau lebih tugas peran. Periksa tugas Anda di roster. || 每位 Battle 玩家都有一个小组任务（联盟 A 或 B）以及一个或多个角色任务。请在名单中查看自己的任务。 || Bawat Battle player ay may isang group task (Alliance A o B) at isa o higit pang role task. Tingnan ang iyong mga gawain sa roster. || Ogni giocatore Battle ha un compito di gruppo (Alleanza A o B) e uno o più compiti di ruolo. Controlla i tuoi compiti nel roster. || ผู้เล่น Battle ทุกคนมีภารกิจกลุ่มหนึ่งอย่าง (Alliance A หรือ B) และภารกิจตามบทบาทอีกอย่างน้อยหนึ่งอย่าง ตรวจสอบภารกิจของคุณในรายชื่อ
+Only the Rally Captain accumulates occupation time, reinforcers do not, so pick one candidate and avoid rotating captains. || Hanya Rally Captain yang mengumpulkan waktu pendudukan; pemain penguat tidak. Pilih satu kandidat dan hindari pergantian kapten. || 只有集结队长会累计占领时间，增援者不会。因此应选定一名候选人，避免频繁更换队长。 || Tanging Rally Captain lang ang nag-iipon ng oras ng pananakop; hindi ang mga reinforcer. Pumili ng isang kandidato at iwasang magpalit-palit ng captain. || Solo il Rally Captain accumula il tempo di occupazione, non i rinforzi. Scegli un candidato ed evita di alternare i capitani. || เฉพาะ Rally Captain เท่านั้นที่สะสมเวลาครอบครอง ผู้เสริมกำลังจะไม่สะสม ดังนั้นเลือกผู้สมัครเพียงคนเดียวและหลีกเลี่ยงการสลับกัปตัน
+Personal Points come from Carnage Points (severely injuring enemy troops) and Casualty Points (your troops severely injured). || Poin Pribadi berasal dari Carnage Points (melukai parah pasukan musuh) dan Casualty Points (pasukan Anda yang terluka parah). || 个人积分来自杀伤积分（重创敌方部队）和伤亡积分（己方部队重伤）。 || Nakukuha ang Personal Points mula sa Carnage Points (malubhang pinsala sa tropa ng kalaban) at Casualty Points (malubhang pinsala sa sarili mong tropa). || I punti personali derivano dai Carnage Points (ferimento grave delle truppe nemiche) e dai Casualty Points (ferimento grave delle proprie truppe). || คะแนนส่วนตัวมาจาก Carnage Points (ทำให้กองทัพศัตรูบาดเจ็บสาหัส) และ Casualty Points (กองทัพของคุณบาดเจ็บสาหัส)
+starts and leads the Capital rallies and is the only one who accumulates occupation time. Stay on the Capital. || memulai dan memimpin rally ke Capital serta menjadi satu-satunya yang mengumpulkan waktu pendudukan. Tetaplah berada di Capital. || 发起并指挥首都集结，也是唯一能累计占领时间的人。请留在首都。 || nagsisimula at namumuno sa mga rally sa Capital at siya lamang ang nag-iipon ng oras ng pananakop. Manatili sa Capital. || avvia e guida le marce di rally verso la Capitale ed è l'unico ad accumulare tempo di occupazione. Resta nella Capitale. || เริ่มและนำการรวมพลโจมตี Capital และเป็นผู้เดียวที่สะสมเวลาครอบครอง ให้อยู่ที่ Capital
 `);
