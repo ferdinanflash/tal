@@ -1133,4 +1133,42 @@ Every Battle player has one group task (Alliance A or B) plus one or more role t
 Only the Rally Captain accumulates occupation time, reinforcers do not, so pick one candidate and avoid rotating captains. || Hanya Rally Captain yang mengumpulkan waktu pendudukan; pemain penguat tidak. Pilih satu kandidat dan hindari pergantian kapten. || 只有集结队长会累计占领时间，增援者不会。因此应选定一名候选人，避免频繁更换队长。 || Tanging Rally Captain lang ang nag-iipon ng oras ng pananakop; hindi ang mga reinforcer. Pumili ng isang kandidato at iwasang magpalit-palit ng captain. || Solo il Rally Captain accumula il tempo di occupazione, non i rinforzi. Scegli un candidato ed evita di alternare i capitani. || เฉพาะ Rally Captain เท่านั้นที่สะสมเวลาครอบครอง ผู้เสริมกำลังจะไม่สะสม ดังนั้นเลือกผู้สมัครเพียงคนเดียวและหลีกเลี่ยงการสลับกัปตัน
 Personal Points come from Carnage Points (severely injuring enemy troops) and Casualty Points (your troops severely injured). || Poin Pribadi berasal dari Carnage Points (melukai parah pasukan musuh) dan Casualty Points (pasukan Anda yang terluka parah). || 个人积分来自杀伤积分（重创敌方部队）和伤亡积分（己方部队重伤）。 || Nakukuha ang Personal Points mula sa Carnage Points (malubhang pinsala sa tropa ng kalaban) at Casualty Points (malubhang pinsala sa sarili mong tropa). || I punti personali derivano dai Carnage Points (ferimento grave delle truppe nemiche) e dai Casualty Points (ferimento grave delle proprie truppe). || คะแนนส่วนตัวมาจาก Carnage Points (ทำให้กองทัพศัตรูบาดเจ็บสาหัส) และ Casualty Points (กองทัพของคุณบาดเจ็บสาหัส)
 starts and leads the Capital rallies and is the only one who accumulates occupation time. Stay on the Capital. || memulai dan memimpin rally ke Capital serta menjadi satu-satunya yang mengumpulkan waktu pendudukan. Tetaplah berada di Capital. || 发起并指挥首都集结，也是唯一能累计占领时间的人。请留在首都。 || nagsisimula at namumuno sa mga rally sa Capital at siya lamang ang nag-iipon ng oras ng pananakop. Manatili sa Capital. || avvia e guida le marce di rally verso la Capitale ed è l'unico ad accumulare tempo di occupazione. Resta nella Capitale. || เริ่มและนำการรวมพลโจมตี Capital และเป็นผู้เดียวที่สะสมเวลาครอบครอง ให้อยู่ที่ Capital
+
+# Remaining audited labels and language fallbacks
+STATUS || STATUS || 状态 || KATAYUAN || STATO || สถานะ
+Menu || Menu || 菜单 || Menu || Menu || เมนู
+Slot || Slot || 位置 || Slot || Slot || ช่อง
+Frostdragon Tyrant || Frostdragon Tyrant || 冰霜巨龙暴君 || Frostdragon Tyrant || Tiranno del Drago di Ghiaccio || จอมทรราชมังกรน้ำแข็ง
+Filter || Saring || 筛选 || Salain || Filtro || ตัวกรอง
+Status || Status || 状态 || Katayuan || Stato || สถานะ
+Target: || Target: || 目标： || Target: || Obiettivo: || เป้าหมาย:
+PANEL || PANEL || 面板 || PANEL || PANNELLO || แผงควบคุม
+Imperial Foundry || Tanur Imperial || 帝国铸造厂 || Pandayang Imperyal || Fonderia Imperiale || โรงหล่อจักรวรรดิ
+Auto-fill || Isi Otomatis || 自动填充 || Auto-fill || Compilazione automatica || เติมอัตโนมัติ
+Legion || Legiun || 军团 || Legion || Legione || กองทัพ
+Snow || Salju || 雪景 || Ni yebe || Neve || หิมะ
+FDT Roster Chart || Grafik Roster FDT || FDT 名单图表 || Tsart ng Roster FDT || Grafico roster FDT || กราฟรายชื่อ FDT
+Transfer Portal || Portal Transfer || 转服门户 || Portal ng Paglipat || Portale trasferimento || พอร์ทัลย้ายเซิร์ฟเวอร์
+WoS Tool || Alat WoS || WoS 工具 || WoS Tool || Strumento WoS || เครื่องมือ WoS
+Error || Kesalahan || 错误 || Error || Errore || ข้อผิดพลาด
+Time slot (UTC+0) || Slot waktu (UTC+0) || 时段（UTC+0） || Time slot (UTC+0) || Fascia oraria (UTC+0) || ช่วงเวลา (UTC+0)
+Rank || Peringkat || 排名 || Ranggo || Classifica || อันดับ
+Troops Power || Kekuatan Pasukan || 部队战力 || Lakas ng Tropa || Potenza truppe || พลังทหาร
+Hero Power || Kekuatan Hero || 英雄战力 || Lakas ng Hero || Potenza eroi || พลังฮีโร่
+Battle Power || Kekuatan Battle || 战斗战力 || Lakas sa Battle || Potenza Battle || พลังการรบ
+Checklist || Daftar Periksa || 检查清单 || Checklist || Lista di controllo || รายการตรวจสอบ
+FULL ACCESS STAFF || STAF AKSES PENUH || 完全权限工作人员 || STAFF NA MAY BUONG ACCESS || STAFF CON ACCESSO COMPLETO || เจ้าหน้าที่ที่มีสิทธิ์เต็มรูปแบบ
+UTC-0: || UTC-0: || UTC-0： || UTC-0: || UTC-0: || UTC-0:
+Snow ON || Salju AKTIF || 雪景开启 || Naka-ON ang Ni yebe || Neve ATTIVA || เปิดหิมะ
+Snow OFF || Salju NONAKTIF || 雪景关闭 || Naka-OFF ang Ni yebe || Neve DISATTIVATA || ปิดหิมะ
+President Panel || Panel Presiden || 总统面板 || Panel ng Pangulo || Pannello presidente || แผงประธาน
+FULL ACCESS CONTROL CENTER || PUSAT KENDALI AKSES PENUH || 完全权限控制中心 || SENTRO NG KONTROL NA MAY BUONG ACCESS || CENTRO DI CONTROLLO CON ACCESSO COMPLETO || ศูนย์ควบคุมสิทธิ์เต็มรูปแบบ
+Active Theme || Tema Aktif || 当前主题 || Aktibong Tema || Tema attivo || ธีมที่ใช้งาน
+ACTIVE || AKTIF || 启用 || AKTIBO || ATTIVO || เปิดใช้งาน
+Battle Schedule || Jadwal Battle || 战斗日程 || Iskedyul ng Battle || Programma Battle || กำหนดการ Battle
+Spire Dragonbane || Spire Dragonbane || 屠龙尖塔 || Spire Dragonbane || Guglia Dragonbane || หอคอย Dragonbane
+IDN Alliance · 2 Legion · 30 Battle + 10 Substitutes per Legion || Aliansi IDN · 2 Legiun · 30 Battle + 10 Cadangan per Legiun || IDN 联盟 · 2 个军团 · 每个军团 30 名战斗成员 + 10 名替补 || Alyansang IDN · 2 Legion · 30 Battle + 10 Reserve bawat Legion || Alleanza IDN · 2 legioni · 30 Battle + 10 riserve per legione || พันธมิตร IDN · 2 กองทัพ · Battle 30 คน + สำรอง 10 คนต่อกองทัพ
+Markers show player names assigned to each building for the selected phase. Hover/tap a marker to view slot, role, and target. || Penanda menampilkan nama pemain yang ditugaskan ke setiap bangunan pada fase terpilih. Arahkan atau ketuk penanda untuk melihat slot, peran, dan target. || 标记显示所选阶段分配到各建筑的玩家姓名。悬停或点击标记可查看位置、角色和目标。 || Ipinapakita ng mga marker ang mga pangalan ng player na nakatalaga sa bawat gusali sa napiling yugto. Itapat o i-tap ang marker upang makita ang slot, papel, at target. || Gli indicatori mostrano i nomi dei giocatori assegnati a ogni edificio nella fase selezionata. Passa il mouse o tocca un indicatore per vedere slot, ruolo e obiettivo. || เครื่องหมายแสดงชื่อผู้เล่นที่ได้รับมอบหมายในแต่ละสิ่งปลูกสร้างของช่วงที่เลือก วางเมาส์หรือแตะเครื่องหมายเพื่อดูช่อง บทบาท และเป้าหมาย
+Numbers in circles show assigned players for the selected phase. Small markers show player names; use task filters to show selected roles. || Angka di lingkaran menunjukkan jumlah pemain yang ditugaskan pada fase terpilih. Penanda kecil menampilkan nama pemain; gunakan filter tugas untuk memilih peran. || 圆圈中的数字表示所选阶段已分配的玩家人数。小标记显示玩家姓名；使用任务筛选器显示指定角色。 || Ipinapakita ng mga numero sa bilog ang mga nakatalagang player sa napiling yugto. Ipinapakita ng maliliit na marker ang mga pangalan; gamitin ang mga filter ng gawain upang piliin ang mga papel. || I numeri nei cerchi indicano i giocatori assegnati alla fase selezionata. Gli indicatori mostrano i nomi; usa i filtri per visualizzare i ruoli scelti. || ตัวเลขในวงกลมแสดงจำนวนผู้เล่นที่ได้รับมอบหมายในช่วงที่เลือก เครื่องหมายเล็กแสดงชื่อผู้เล่น ใช้ตัวกรองภารกิจเพื่อเลือกบทบาท
+Read-only · Data loads from Supabase on open. Auto-refreshes every 30 seconds. || Hanya baca · Data dimuat dari Supabase saat halaman dibuka. Diperbarui otomatis setiap 30 detik. || 只读 · 打开页面时从 Supabase 加载数据，每 30 秒自动刷新。 || Read-only · Kinukuha ang data mula sa Supabase kapag binuksan. Awtomatikong nagre-refresh bawat 30 segundo. || Sola lettura · I dati vengono caricati da Supabase all'apertura. Aggiornamento automatico ogni 30 secondi. || อ่านอย่างเดียว · โหลดข้อมูลจาก Supabase เมื่อเปิดหน้า และรีเฟรชอัตโนมัติทุก 30 วินาที
 `);
