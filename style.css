@@ -3379,3 +3379,9 @@ body.christmas-intro-complete .christmas-lights-decoration {
     table-layout: auto;
   }
 }
+
+
+/* Alliance menu leadership metadata */
+.wos-menu-power .wos-alliance-menu-power,
+.wos-menu-power .wos-alliance-menu-leader { display:block; line-height:1.35; }
+.wos-menu-power .wos-alliance-menu-leader { margin-top:2px; opacity:.88; font-weight:600; overflow-wrap:anywhere; }
