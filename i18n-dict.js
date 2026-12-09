@@ -1224,4 +1224,17 @@ Gift Code || || || Kodigo ng Regalo || ||
 Global Battle Theme: {0} || || || Pandaigdigang Tema ng Battle: {0} || || 
 PANEL || || || Panel || || 
 Read-only || || || Para sa pagbasa lamang || || 
+
+# Corrected Filipino translations with all locale columns
+Auto-fill || Isi Otomatis || 自动填充 || Awtomatikong punan || Compilazione automatica || เติมอัตโนมัติ
+Legion || Legiun || 军团 || Lehiyon || Legione || กองทัพ
+WoS Tool || Alat WoS || WoS 工具 || Kagamitan ng WoS || Strumento WoS || เครื่องมือ WoS
+Error || Kesalahan || 错误 || Pagkakamali || Errore || ข้อผิดพลาด
+Time slot (UTC+0) || Slot waktu (UTC+0) || 时段（UTC+0） || Takdang oras (UTC+0) || Fascia oraria (UTC+0) || ช่วงเวลา (UTC+0)
+Checklist || Daftar Periksa || 检查清单 || Talaan ng pagsusuri || Lista di controllo || รายการตรวจสอบ
+Spire Dragonbane || Spire Dragonbane || 屠龙尖塔 || Spire ng Dragonbane || Guglia Dragonbane || หอคอย Dragonbane
+Gift Code || Kode Hadiah || 礼品码 || Kodigo ng Regalo || Codice regalo || โค้ดของขวัญ
+Global Battle Theme: {0} || Tema Battle Global: {0} || 全局战斗主题：{0} || Pandaigdigang Tema ng Battle: {0} || Tema Battle globale: {0} || ธีมการรบส่วนกลาง: {0}
+PANEL || PANEL || 面板 || Panel || PANNELLO || แผงควบคุม
+Read-only || Hanya Baca || 只读 || Para sa pagbasa lamang || Sola lettura || อ่านอย่างเดียว
 `);
