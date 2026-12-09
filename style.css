@@ -3412,3 +3412,8 @@ body.christmas-intro-complete .christmas-lights-decoration {
   .wos-furnace-icon { width:28px; height:28px; }
   .wos-furnace-level { min-width:28px; height:26px; }
 }
+
+/* Merged alliance leaderboard: compact icon-only Furnace cell. */
+.wos-furnace-base-icon{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;font-size:25px;line-height:1;color:#f59e0b;filter:drop-shadow(0 2px 4px rgba(0,0,0,.28));}
+.wos-furnace-icon-wrap{display:inline-flex;align-items:center;justify-content:center;min-width:32px;min-height:32px;}
+.wos-furnace-cell{vertical-align:middle;text-align:center;}
