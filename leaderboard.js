@@ -1,3 +1,123 @@
+// ================= WHITEOUT STATS: PLAYER POWER (NOT TROOPS POWER) =================
+let wosPowerSnapshot = null;
+let wosPowerFetchedAt = 0;
+let wosPowerLoadPromise = null;
+
+function wosPowerEscape(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({
+        '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+    })[ch]);
+}
+function wosPowerNumber(value) {
+    const n = Number(value);
+    return Number.isFinite(n) ? n : 0;
+}
+function wosPowerFormat(value) {
+    return wosPowerNumber(value).toLocaleString('en-US');
+}
+async function loadWosPowerSnapshot(force = false) {
+    if (!force && wosPowerSnapshot && Date.now() - wosPowerFetchedAt < 5 * 60 * 1000) return wosPowerSnapshot;
+    if (wosPowerLoadPromise) return wosPowerLoadPromise;
+    wosPowerLoadPromise = (async () => {
+        try {
+            const response = await fetch(SUPABASE_URL + '/functions/v1/wos-stats-read', {
+                method: 'GET',
+                headers: {
+                    'apikey': SUPABASE_ANON_KEY,
+                    'Authorization': 'Bearer ' + SUPABASE_ANON_KEY
+                },
+                cache: 'no-store'
+            });
+            const result = await response.json();
+            if (!response.ok || !result.ok) throw new Error(result.error || 'Whiteout Stats snapshot unavailable');
+            wosPowerSnapshot = result;
+            wosPowerFetchedAt = Date.now();
+            renderWosAllianceMenuTotals();
+            return result;
+        } catch (error) {
+            console.warn('[TAL] Whiteout Stats Power snapshot:', error);
+            return wosPowerSnapshot;
+        } finally {
+            wosPowerLoadPromise = null;
+        }
+    })();
+    return wosPowerLoadPromise;
+}
+function renderWosAllianceMenuTotals() {
+    if (!wosPowerSnapshot) return;
+    const byTag = new Map((wosPowerSnapshot.alliances || []).map(a => [String(a.tag).toUpperCase(), a]));
+    (wosPowerSnapshot.alliancePower || []).forEach(a => {
+        const tag = String(a.tag || '').toUpperCase();
+        if (!byTag.has(tag)) byTag.set(tag, { tag, power: a.power, memberCount: a.memberCount });
+    });
+    ['ARX','CAT','IDN','VNX','ZXC'].forEach(tag => {
+        const item = byTag.get(tag);
+        const target = document.querySelector('[data-wos-alliance-power="' + tag + '"]');
+        if (!target) return;
+        target.textContent = item ? 'Total Power · ' + wosPowerFormat(item.power) : 'Total Power · Pending sync';
+    });
+}
+function renderWosPowerBoard() {
+    const container = document.getElementById('wos-power-board');
+    if (!container) return;
+    if (viewMode !== 'ALLIANCE') {
+        container.innerHTML = '';
+        container.classList.add('hidden');
+        return;
+    }
+    container.classList.remove('hidden');
+    if (!wosPowerSnapshot) {
+        container.innerHTML = '<div class="wos-power-empty">Whiteout Stats Power data is not loaded yet.</div>';
+        return;
+    }
+    const isGlobal = currentSelection === 'ALL';
+    const alliance = (wosPowerSnapshot.alliances || []).find(a => String(a.tag).toUpperCase() === String(currentSelection).toUpperCase());
+    const rows = isGlobal
+        ? (wosPowerSnapshot.personalPower || [])
+        : (alliance && Array.isArray(alliance.members) ? alliance.members : []);
+    const canSeePower = typeof canViewSensitive === 'function' && canViewSensitive();
+    const heading = isGlobal ? 'State 3475 · All Player Power' : (currentSelection + ' · Player Power');
+    const totalPower = alliance ? alliance.power : 0;
+    const totalCount = alliance ? alliance.memberCount : rows.length;
+    const updatedAt = wosPowerSnapshot.updatedAt ? new Date(wosPowerSnapshot.updatedAt).toLocaleString() : '—';
+    const powerRows = rows.slice().sort((a,b) => wosPowerNumber(b.power) - wosPowerNumber(a.power)).map((p, index) => {
+        const rank = p.rank || index + 1;
+        const gameId = p.chiefId || p.chief_id || '';
+        const nick = p.nickname || p.nick_name || 'Unknown';
+        const tag = p.alliance || p.alliance_abbr || currentSelection;
+        const furnace = p.furnaceLevel || p.furnace_level || '—';
+        return '<tr><td><strong>#' + wosPowerEscape(rank) + '</strong></td>' +
+            '<td class="wos-power-nickname">' + wosPowerEscape(nick) + '</td>' +
+            '<td>' + wosPowerEscape(tag || '—') + '</td>' +
+            '<td>' + (canSeePower ? wosPowerEscape(gameId || '—') : '<span class="masked-value">••••••</span>') + '</td>' +
+            '<td><strong class="wos-power-value">' + (canSeePower ? wosPowerFormat(p.power) : '••••••') + '</strong></td>' +
+            (isGlobal ? '' : '<td>' + wosPowerEscape(furnace) + '</td>') + '</tr>';
+    }).join('');
+    let html = '<div class="wos-power-heading"><div><span class="wos-power-kicker">WHITEOUT STATS · STATE 3475</span><h3>' + wosPowerEscape(heading) + '</h3></div>' +
+        '<span class="wos-power-updated">Snapshot · ' + wosPowerEscape(updatedAt) + '</span></div>';
+    if (!isGlobal) {
+        html += '<div class="wos-power-total"><span>Alliance Total Power</span><strong>' +
+            (alliance ? wosPowerFormat(totalPower) : 'Waiting for alliance sync') + '</strong><small>' +
+            (alliance ? wosPowerFormat(totalCount) + ' members · rank #' + wosPowerEscape(alliance.powerRank || '—') : 'Run Whiteout Stats sync to load roster') + '</small></div>';
+    }
+    html += '<div class="table-container wos-power-table-container"><table class="wos-power-table"><thead><tr>' +
+        '<th>RANK</th><th>PLAYER</th><th>ALLIANCE</th><th>GAME ID</th><th>POWER</th>' +
+        (isGlobal ? '' : '<th>FURNACE</th>') +
+        '</tr></thead><tbody>' + (powerRows || '<tr><td colspan="' + (isGlobal ? 5 : 6) + '" class="wos-power-empty-cell">No Power entries yet. Sync the five alliance rosters first.</td></tr>') +
+        '</tbody></table></div>';
+    if (isGlobal) {
+        const allianceRows = (wosPowerSnapshot.alliancePower || []).slice().sort((a,b) => wosPowerNumber(b.power) - wosPowerNumber(a.power)).map((a,i) =>
+            '<tr><td>#' + wosPowerEscape(a.rank || i+1) + '</td><td>' + wosPowerEscape(a.tag || '—') + '</td><td>' +
+            wosPowerEscape(a.name || '—') + '</td><td><strong class="wos-power-value">' + wosPowerFormat(a.power) +
+            '</strong></td><td>' + wosPowerEscape(a.memberCount || '—') + '</td></tr>').join('');
+        html += '<h4 class="wos-alliance-total-title">Alliance Total Power · State 3475</h4>' +
+            '<div class="table-container wos-power-table-container"><table class="wos-power-table"><thead><tr><th>RANK</th><th>TAG</th><th>ALLIANCE</th><th>TOTAL POWER</th><th>MEMBERS</th></tr></thead><tbody>' +
+            (allianceRows || '<tr><td colspan="5" class="wos-power-empty-cell">Alliance power ranking not available.</td></tr>') +
+            '</tbody></table></div>';
+    }
+    container.innerHTML = html;
+}
+
 // ================= LOAD & RENDER DATA =================
 function showTableLoadingSkeleton() {
     isTableLoading = true;
@@ -72,6 +192,8 @@ async function fetchData() {
                 return b.troops_power - a.troops_power;
             });
         }
+
+        await loadWosPowerSnapshot();
 
         // Capture the original rank (based on the sorted fetch order) so it stays
         // stable even when the user later searches, sorts, or paginates the table.
@@ -373,6 +495,7 @@ function renderTable() {
     }
     updateSensitiveUiState();
     updateResetJoinCheckBtn();
+    renderWosPowerBoard();
 
     const taskHeader = document.getElementById('th-frostdragon-task');
     if (taskHeader) taskHeader.style.display = (viewMode === 'LEGION' && typeof getBattleTheme === 'function' && getBattleTheme() === 'frostdragon') ? 'table-cell' : 'none';
