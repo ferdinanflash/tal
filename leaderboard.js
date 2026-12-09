@@ -20,11 +20,21 @@ async function loadWosPowerSnapshot(force = false) {
     if (wosPowerLoadPromise) return wosPowerLoadPromise;
     wosPowerLoadPromise = (async () => {
         try {
+            let readToken = SUPABASE_ANON_KEY;
+            if (typeof supabaseClient !== 'undefined' && supabaseClient && supabaseClient.auth) {
+                try {
+                    const sessionResult = await supabaseClient.auth.getSession();
+                    const accessToken = sessionResult && sessionResult.data && sessionResult.data.session && sessionResult.data.session.access_token;
+                    if (accessToken) readToken = accessToken;
+                } catch (sessionError) {
+                    console.warn('[TAL] Could not read Supabase session for Power snapshot:', sessionError);
+                }
+            }
             const response = await fetch(SUPABASE_URL + '/functions/v1/wos-stats-read', {
                 method: 'GET',
                 headers: {
                     'apikey': SUPABASE_ANON_KEY,
-                    'Authorization': 'Bearer ' + SUPABASE_ANON_KEY
+                    'Authorization': 'Bearer ' + readToken
                 },
                 cache: 'no-store'
             });
