@@ -91,6 +91,24 @@ function wosExpeditionCellForGameId(gameId) {
     return wosExpeditionDetailsHtml(item && item.troops, item && item.checkedAt);
 }
 
+function wosFurnaceDisplayLevel(value) {
+    if (value === null || value === undefined || value === '') return '—';
+    const raw = String(value).trim().toUpperCase();
+    // FC1–FC10 each represent five Furnace levels after Furnace 30.
+    // FC1 = level 35, FC8 = level 70, FC10 = level 80.
+    const fc = raw.match(/(?:FC|FIRE\\s*CRYSTAL)\\s*[-:]?\\s*(\\d+)(?:\\s*[-:]?\\s*(\\d+))?/i);
+    if (fc) {
+        const fcLevel = Math.max(1, Math.min(10, Number(fc[1])));
+        const step = fc[2] ? Math.max(1, Math.min(5, Number(fc[2]))) : 5;
+        return String(30 + ((fcLevel - 1) * 5) + step);
+    }
+    const furnace = raw.match(/(?:FURNACE|TUNGKU)\\s*[-:]?\\s*(\\d+)/i);
+    if (furnace) return String(Math.max(1, Math.min(30, Number(furnace[1]))));
+    const numeric = Number(raw);
+    if (Number.isFinite(numeric) && numeric >= 1 && numeric <= 30) return String(numeric);
+    return raw;
+}
+
 function renderWosPowerBoard() {
     const container = document.getElementById('wos-power-board');
     if (!container) return;
@@ -119,7 +137,7 @@ function renderWosPowerBoard() {
         const gameId = p.chiefId || p.chief_id || '';
         const nick = p.nickname || p.nick_name || 'Unknown';
         const tag = p.alliance || p.alliance_abbr || currentSelection;
-        const furnace = p.furnaceLevel || p.furnace_level || '—';
+        const furnace = wosFurnaceDisplayLevel(p.furnaceLevel ?? p.furnace_level);
         const expedition = wosExpeditionDetailsHtml(p.expeditionTroops, p.troopsCheckedAt);
         return '<tr><td><strong>#' + wosPowerEscape(rank) + '</strong></td>' +
             '<td class="wos-power-nickname">' + wosPowerEscape(nick) + '</td>' +
