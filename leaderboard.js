@@ -1,5 +1,6 @@
 // ================= Player Power source: PLAYER POWER (NOT TROOPS POWER) =================
 let wosPowerSnapshot = null;
+const wosAllianceAnimatedValues = new Map();
 let allianceRosterSortBy = 'troops_power';
 let wosPowerFetchedAt = 0;
 let wosPowerLoadPromise = null;
@@ -12,11 +13,17 @@ function wosPowerEscape(value) {
     })[ch]);
 }
 function wosPowerNumber(value) {
-    const n = Number(value);
+    // Power is an integer. Normalize API strings that may arrive with either
+    // comma or dot thousands separators before converting them.
+    const normalized = typeof value === 'string'
+        ? value.trim().replace(/[.,\s]/g, '')
+        : value;
+    const n = Number(normalized);
     return Number.isFinite(n) ? n : 0;
 }
 function wosPowerFormat(value) {
-    return wosPowerNumber(value).toLocaleString('de-DE');
+    // Indonesian grouping uses dots: 1.234.567 (not 1,234,567).
+    return new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(wosPowerNumber(value));
 }
 function wosPlayerPowerValue(player) {
     if (!player) return 0;
@@ -88,7 +95,9 @@ async function loadWosPowerSnapshot(force = false) {
 
 function animateWosAlliancePower(target, finalValue) {
     const end = Math.max(0, Number(finalValue) || 0);
-    const start = Math.min(Number(target.dataset.animatedPower || 0), end);
+    const key = target.closest('[data-wos-alliance-power]')?.getAttribute('data-wos-alliance-power') || target;
+    const start = Math.min(Number(wosAllianceAnimatedValues.get(key) ?? target.dataset.animatedPower ?? 0), end);
+    wosAllianceAnimatedValues.set(key, end);
     target.dataset.animatedPower = String(end);
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
         target.textContent = wosPowerFormat(end);
