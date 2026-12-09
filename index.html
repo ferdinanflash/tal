@@ -20,7 +20,7 @@
 })();
 </script>
 				<title>3475 Battle League</title>
-				<meta name="description" content="3475 Tundra Arm League — Alliance troops power leaderboard, legion roster, Foundry battle map, and match scheduling.">
+				<meta name="description" content="3475 Tundra Arm League — Alliance Troops Power and Whiteout Stats player Power leaderboards, alliance totals, legion roster, Foundry battle map, and match scheduling.">
 				<meta name="theme-color" content="#151821">
 				<meta name="mobile-web-app-capable" content="yes">
 				<meta name="apple-mobile-web-app-capable" content="yes">
@@ -33,7 +33,7 @@
 				<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 				<link rel="icon" href="icons/favicon.ico" sizes="any">
 				<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-				<link rel="stylesheet" href="style.css?v=77">
+				<link rel="stylesheet" href="style.css?v=78">
 
 
 
@@ -44,7 +44,7 @@
 					<script src="core.js?v=27" defer></script>
 					<script src="navigation.js?v=25" defer></script>
 					<script src="schedule.js?v=9" defer></script>
-					<script src="leaderboard.js?v=18" defer></script>
+					<script src="leaderboard.js?v=19" defer></script>
 					<script src="player.js?v=23" defer></script>
 					<script src="legion.js?v=24" defer></script>
 					<script src="export.js?v=21" defer></script>
@@ -278,31 +278,31 @@
 
 					<!-- ALLIANCE & GLOBAL BUTTONS -->
 					<div class="list-item alliance-item" onclick="selectAlliance('ARX')" role="button" tabindex="0" aria-label="ARX Alliance">
-						<span class="alliance-name"><span class="alliance-crest crest-arx" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#emb-arx"></use></svg></span>ARX Alliance</span>
+						<span class="alliance-name"><span class="alliance-crest crest-arx" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#emb-arx"></use></svg></span>ARX Alliance<small class="wos-menu-power" data-wos-alliance-power="ARX">Total Power · Loading</small></span>
 						<span class="arrow">&gt;</span>
 					</div>
 					<div class="list-item alliance-item" onclick="selectAlliance('CAT')" role="button" tabindex="0" aria-label="CAT Alliance">
-						<span class="alliance-name"><span class="alliance-crest crest-cat" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#emb-cat"></use></svg></span>CAT Alliance</span>
+						<span class="alliance-name"><span class="alliance-crest crest-cat" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#emb-cat"></use></svg></span>CAT Alliance<small class="wos-menu-power" data-wos-alliance-power="CAT">Total Power · Loading</small></span>
 						<span class="arrow">&gt;</span>
 					</div>
 					<div class="list-item alliance-item" onclick="showIdnAllianceMenu()" role="button" tabindex="0" aria-label="IDN Alliance" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showIdnAllianceMenu()}">
-						<span class="alliance-name"><span class="alliance-crest crest-idn" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#emb-idn"></use></svg></span>IDN Alliance</span>
+						<span class="alliance-name"><span class="alliance-crest crest-idn" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#emb-idn"></use></svg></span>IDN Alliance<small class="wos-menu-power" data-wos-alliance-power="IDN">Total Power · Loading</small></span>
 						<span class="arrow">&gt;</span>
 					</div>
 					<div class="list-item alliance-item" onclick="selectAlliance('VNX')" role="button" tabindex="0" aria-label="VNX Alliance">
-						<span class="alliance-name"><span class="alliance-crest crest-vnx" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#emb-vnx"></use></svg></span>VNX Alliance</span>
+						<span class="alliance-name"><span class="alliance-crest crest-vnx" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#emb-vnx"></use></svg></span>VNX Alliance<small class="wos-menu-power" data-wos-alliance-power="VNX">Total Power · Loading</small></span>
 						<span class="arrow">&gt;</span>
 					</div>
 					<div class="list-item alliance-item" onclick="selectAlliance('ZXC')" role="button" tabindex="0" aria-label="ZXC Alliance">
-						<span class="alliance-name"><span class="alliance-crest crest-zxc" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#emb-zxc"></use></svg></span>ZXC Alliance</span>
+						<span class="alliance-name"><span class="alliance-crest crest-zxc" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#emb-zxc"></use></svg></span>ZXC Alliance<small class="wos-menu-power" data-wos-alliance-power="ZXC">Total Power · Loading</small></span>
 						<span class="arrow">&gt;</span>
 					</div>
 
 					<!-- ALL TROOPS POWER BUTTON -->
-					<div class="list-item all-troops-btn" onclick="selectAlliance('ALL')" role="button" tabindex="0" aria-label="All troops power global rank">
+					<div class="list-item all-troops-btn" onclick="selectAlliance('ALL')" role="button" tabindex="0" aria-label="All leaderboard for Troops Power and player Power">
 						<span class="all-troops-label">
 							<span class="all-troops-icon">🏆</span>
-							ALL TROOPS POWER (GLOBAL RANK)
+							ALL LEADERBOARD · TROOPS + PLAYER POWER
 						</span>
 						<span class="arrow legion-btn-arrow">&gt;</span>
 					</div>
@@ -319,7 +319,7 @@
 				<p class="page-subtitle">Select IDN Troops Power or Foundry Battle Roster</p>
 				<div class="list-container idn-alliance-menu-list">
 					<div class="list-item idn-submenu-card" onclick="selectAlliance('IDN')" role="button" tabindex="0" aria-label="IDN Alliance Troops Power" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectAlliance('IDN')}">
-						<span class="alliance-name">📊 IDN Troops Power</span><span class="arrow">&gt;</span>
+						<span class="alliance-name">📊 IDN Troops Power<small class="wos-menu-power" data-wos-alliance-power="IDN">Total Power · Loading</small></span><span class="arrow">&gt;</span>
 					</div>
 					<div class="list-item idn-submenu-card idn-foundry-card" onclick="openFoundry()" role="button" tabindex="0" aria-label="Foundry Battle Roster IDN" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openFoundry()}">
 						<span class="alliance-name">🏭 Foundry Battle Roster</span><span class="arrow">&gt;</span>
@@ -390,6 +390,7 @@
 				<div id="dynamic-summary-cards" class="dynamic-summary-cards">
 					<!-- Dinamis diisi via leaderboard.js -->
 				</div>
+                <section id="wos-power-board" class="wos-power-board hidden" aria-live="polite"></section>
 
 				<!-- SEARCH + LAST UPDATED TOOLBAR -->
 				<div class="table-toolbar">
@@ -1308,7 +1309,12 @@
 	<script src="frostdragon.js?v=17"></script>
 	<script src="foundry.js?v=49"></script>
 	<script>
-	  // Automatically adopt the newest TAL app shell and static assets.
+	  // Load public State 3475 Whiteout Stats totals for the alliance menu.
+  document.addEventListener("DOMContentLoaded", () => {
+    if (typeof loadWosPowerSnapshot === "function") loadWosPowerSnapshot();
+  });
+
+  // Automatically adopt the newest TAL app shell and static assets.
 	  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
 	    let talReloadingForWorker = false;
 	    navigator.serviceWorker.addEventListener('controllerchange', () => {
@@ -1319,7 +1325,7 @@
 
 	    window.addEventListener('load', async () => {
 	      try {
-	        const registration = await navigator.serviceWorker.register('./sw.js?v=61', { updateViaCache: 'none' });
+	        const registration = await navigator.serviceWorker.register('./sw.js?v=62', { updateViaCache: 'none' });
 	        // Check immediately on every visit, then again when the tab returns online/visible.
 	        await registration.update();
 	        const refreshWorker = () => {
