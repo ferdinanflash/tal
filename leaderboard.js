@@ -95,7 +95,9 @@ function renderWosAllianceMenuTotals() {
     ['ARX','CAT','IDN','VNX','ZXC'].forEach(tag => {
         const item = byTag.get(tag);
         document.querySelectorAll('[data-wos-alliance-power="' + tag + '"]').forEach(target => {
-            target.textContent = item ? 'Total Power · ' + wosPowerFormat(item.power) : 'Total Power · Pending sync';
+            const power = item ? 'Total Power · ' + wosPowerFormat(item.power) : 'Total Power · Pending sync';
+            const leader = item && item.leaderName ? 'Leader · ' + wosPowerEscape(item.leaderName) : 'Leader · Pending sync';
+            target.innerHTML = '<span class="wos-alliance-menu-power">' + power + '</span><span class="wos-alliance-menu-leader">' + leader + '</span>';
         });
     });
 }
@@ -190,13 +192,16 @@ function renderWosPowerBoard() {
         '</tr></thead><tbody>' + (powerRows || '<tr><td colspan="' + (isGlobal ? 6 : 7) + '" class="wos-power-empty-cell">No Power entries yet. Sync the five alliance rosters first.</td></tr>') +
         '</tbody></table></div>';
     if (isGlobal) {
-        const allianceRows = (wosPowerSnapshot.alliancePower || []).slice().sort((a,b) => wosPowerNumber(b.power) - wosPowerNumber(a.power)).map((a,i) =>
-            '<tr><td>#' + wosPowerEscape(a.rank || i+1) + '</td><td>' + wosPowerEscape(a.tag || '—') + '</td><td>' +
-            wosPowerEscape(a.name || '—') + '</td><td><strong class="wos-power-value">' + wosPowerFormat(wosPlayerPowerValue(a)) +
-            '</strong></td><td>' + wosPowerEscape(a.memberCount || '—') + '</td></tr>').join('');
+        const allianceRows = (wosPowerSnapshot.alliancePower || []).slice().sort((a,b) => wosPowerNumber(b.power) - wosPowerNumber(a.power)).map((a,i) => {
+            const rosterAlliance = (wosPowerSnapshot.alliances || []).find(x => String(x.tag || '').toUpperCase() === String(a.tag || '').toUpperCase());
+            return '<tr><td>#' + wosPowerEscape(a.rank || i+1) + '</td><td>' + wosPowerEscape(a.tag || '—') + '</td><td>' +
+            wosPowerEscape(a.name || '—') + '</td><td>' + wosPowerEscape(rosterAlliance && rosterAlliance.leaderName || '—') +
+            '</td><td><strong class="wos-power-value">' + wosPowerFormat(wosPlayerPowerValue(a)) +
+            '</strong></td><td>' + wosPowerEscape(a.memberCount || '—') + '</td></tr>';
+        }).join('');
         html += '<h4 class="wos-alliance-total-title">Alliance Total Power · State 3475</h4>' +
-            '<div class="table-container wos-power-table-container"><table class="wos-power-table"><thead><tr><th>RANK</th><th>TAG</th><th>ALLIANCE</th><th>TOTAL POWER</th><th>MEMBERS</th></tr></thead><tbody>' +
-            (allianceRows || '<tr><td colspan="5" class="wos-power-empty-cell">Alliance power ranking not available.</td></tr>') +
+            '<div class="table-container wos-power-table-container"><table class="wos-power-table"><thead><tr><th>RANK</th><th>TAG</th><th>ALLIANCE</th><th>LEADER</th><th>TOTAL POWER</th><th>MEMBERS</th></tr></thead><tbody>' +
+            (allianceRows || '<tr><td colspan="6" class="wos-power-empty-cell">Alliance power ranking not available.</td></tr>') +
             '</tbody></table></div>';
     }
     container.innerHTML = html;
