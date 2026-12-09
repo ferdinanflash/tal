@@ -633,7 +633,7 @@ function renderTable() {
     }
     renderWosPowerBoard();
     const showMergedWosColumns = viewMode === 'ALLIANCE';
-    ['th-player-power', 'th-furnace'].forEach(id => {
+    ['th-player-power', 'th-furnace', 'th-alliance-rank'].forEach(id => {
         const th = document.getElementById(id);
         if (th) th.style.display = showMergedWosColumns ? 'table-cell' : 'none';
     });
