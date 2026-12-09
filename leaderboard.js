@@ -230,7 +230,7 @@ function showTableLoadingSkeleton() {
     if (tableContainer) tableContainer.setAttribute('aria-busy', 'true');
     const updatedEl = document.getElementById('last-updated-text');
     if (updatedEl) updatedEl.innerText = 'Loading latest data...';
-    const skeletonColumns = (viewMode === 'LEGION' ? (isAdmin ? 8 : 7) : (isAdmin ? 7 : 6)) + (viewMode === 'ALLIANCE' && currentSelection !== 'ALL' ? 2 : 0);
+    const skeletonColumns = (viewMode === 'LEGION' ? (isAdmin ? 8 : 7) : (isAdmin ? 7 : 6)) + (viewMode === 'ALLIANCE' ? 2 : 0);
     let rows = '';
     for (let i = 0; i < 6; i++) {
         rows += `<tr class="skeleton-row"><td colspan="${skeletonColumns}"><div class="skeleton-bar"></div></td></tr>`;
@@ -326,7 +326,7 @@ function showTableError(message = "Unable to load data right now.") {
 
     // RANK…GAME ID + POWER + EXPEDITION TROOPS + PREF + CAN JOIN (+ STATUS if legion) (+ FDT task if frost) (+ ACTION if admin)
     let totalColumns = 8;
-    if (viewMode === 'ALLIANCE' && currentSelection !== 'ALL') totalColumns += 2;
+    if (viewMode === 'ALLIANCE') totalColumns += 2;
     if (viewMode === 'LEGION') totalColumns++;
     if (viewMode === 'LEGION' && typeof getBattleTheme === 'function' && getBattleTheme() === 'frostdragon') totalColumns++;
     if (isAdmin) totalColumns++;
@@ -724,7 +724,7 @@ function renderTable() {
 
     // RANK + ALLIANCE + NICKNAME + GAME ID + POWER + EXPEDITION TROOPS + PREF TIME + CAN JOIN = 8 base
     let totalColumns = 8;
-    if (viewMode === 'ALLIANCE' && currentSelection !== 'ALL') totalColumns += 2;
+    if (viewMode === 'ALLIANCE') totalColumns += 2;
     if (viewMode === 'LEGION') totalColumns++;
     if (viewMode === 'LEGION' && typeof getBattleTheme === 'function' && getBattleTheme() === 'frostdragon') totalColumns++; // FDT task
     if (isAdmin) totalColumns++;
