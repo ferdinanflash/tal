@@ -16,7 +16,7 @@ function wosPowerNumber(value) {
     return Number.isFinite(n) ? n : 0;
 }
 function wosPowerFormat(value) {
-    return wosPowerNumber(value).toLocaleString('en-US');
+    return wosPowerNumber(value).toLocaleString('de-DE');
 }
 function wosPlayerPowerValue(player) {
     if (!player) return 0;
@@ -86,6 +86,25 @@ async function loadWosPowerSnapshot(force = false) {
     return wosPowerLoadPromise;
 }
 
+function animateWosAlliancePower(target, finalValue) {
+    const end = Math.max(0, Number(finalValue) || 0);
+    const start = Math.min(Number(target.dataset.animatedPower || 0), end);
+    target.dataset.animatedPower = String(end);
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+        target.textContent = wosPowerFormat(end);
+        return;
+    }
+    const startedAt = performance.now();
+    const duration = 1150;
+    const tick = now => {
+        const progress = Math.min(1, (now - startedAt) / duration);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        target.textContent = wosPowerFormat(Math.round(start + (end - start) * eased));
+        if (progress < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+}
+
 function renderWosAllianceMenuTotals() {
     if (!wosPowerSnapshot) return;
     const byTag = new Map((wosPowerSnapshot.alliances || []).map(a => [String(a.tag).toUpperCase(), a]));
@@ -96,9 +115,12 @@ function renderWosAllianceMenuTotals() {
     ['ARX','CAT','IDN','VNX','ZXC'].forEach(tag => {
         const item = byTag.get(tag);
         document.querySelectorAll('[data-wos-alliance-power="' + tag + '"]').forEach(target => {
-            const power = item ? 'Total Power · ' + wosPowerFormat(item.power) : 'Total Power · Pending sync';
-            const leader = item && item.leaderName ? 'Leader · ' + wosPowerEscape(item.leaderName) : 'Leader · Pending sync';
-            target.innerHTML = '<span class="wos-alliance-menu-power">' + power + '</span><span class="wos-alliance-menu-leader">' + leader + '</span>';
+            target.innerHTML = '<span class="wos-alliance-menu-power">Total Power · <strong class="wos-alliance-power-value">0</strong></span><span class="wos-alliance-menu-leader">' + (item && item.leaderName ? 'Leader · ' + wosPowerEscape(item.leaderName) : 'Leader · Pending sync') + '</span>';
+            const valueEl = target.querySelector('.wos-alliance-power-value');
+            if (valueEl) {
+                if (item) animateWosAlliancePower(valueEl, item.power);
+                else valueEl.textContent = 'Pending sync';
+            }
         });
     });
 
@@ -675,16 +697,16 @@ function renderTable() {
         summaryBoxContainer.innerHTML = `
             <div style="padding: 10px; background: linear-gradient(135deg, #1e2230 0%, #111827 100%); border: 1px solid rgba(245, 158, 11, 0.4); border-radius: 10px; text-align: center;">
                 <div style="font-size: 0.7rem; color: #8a8d98; font-weight: 600; text-transform: uppercase; margin-bottom: 3px;">Top 20 Troops Power</div>
-                <div style="font-size: 1.1rem; font-weight: 900; color: #f59e0b;">${top20.toLocaleString('en-US')}</div>
+                <div style="font-size: 1.1rem; font-weight: 900; color: #f59e0b;">${top20.toLocaleString('de-DE')}</div>
             </div>
             <div style="padding: 10px; background: linear-gradient(135deg, #1e2230 0%, #111827 100%); border: 1px solid rgba(34, 197, 94, 0.4); border-radius: 10px; text-align: center;">
                 <div style="font-size: 0.7rem; color: #8a8d98; font-weight: 600; text-transform: uppercase; margin-bottom: 3px;">Battle Troops Power</div>
-                <div style="font-size: 1.1rem; font-weight: 900; color: #4ade80;">${battle.toLocaleString('en-US')}</div>
+                <div style="font-size: 1.1rem; font-weight: 900; color: #4ade80;">${battle.toLocaleString('de-DE')}</div>
             </div>
             ${isFdtSummary ? '' : `
             <div style="padding: 10px; background: linear-gradient(135deg, #1e2230 0%, #111827 100%); border: 1px solid rgba(59, 130, 246, 0.4); border-radius: 10px; text-align: center;">
                 <div style="font-size: 0.7rem; color: #8a8d98; font-weight: 600; text-transform: uppercase; margin-bottom: 3px;">Substitute Troops Power</div>
-                <div style="font-size: 1.1rem; font-weight: 900; color: #3b82f6;">${sub.toLocaleString('en-US')}</div>
+                <div style="font-size: 1.1rem; font-weight: 900; color: #3b82f6;">${sub.toLocaleString('de-DE')}</div>
             </div>
             `}
         `;
@@ -697,11 +719,11 @@ function renderTable() {
         summaryBoxContainer.innerHTML = `
             <div style="padding: 12px; background: linear-gradient(135deg, #1e2230 0%, #111827 100%); border: 1px solid rgba(245, 158, 11, 0.4); border-radius: 10px; text-align: center;">
                 <div style="font-size: 0.75rem; color: #8a8d98; font-weight: 600; text-transform: uppercase; margin-bottom: 4px;">Top 20 Troops Power</div>
-                <div style="font-size: 1.25rem; font-weight: 900; color: #f59e0b;">${top20.toLocaleString('en-US')}</div>
+                <div style="font-size: 1.25rem; font-weight: 900; color: #f59e0b;">${top20.toLocaleString('de-DE')}</div>
             </div>
             <div style="padding: 12px; background: linear-gradient(135deg, #1e2230 0%, #111827 100%); border: 1px solid rgba(59, 130, 246, 0.4); border-radius: 10px; text-align: center;">
                 <div style="font-size: 0.75rem; color: #8a8d98; font-weight: 600; text-transform: uppercase; margin-bottom: 4px;">Total Troops Power</div>
-                <div style="font-size: 1.25rem; font-weight: 900; color: #3b82f6;">${total.toLocaleString('en-US')}</div>
+                <div style="font-size: 1.25rem; font-weight: 900; color: #3b82f6;">${total.toLocaleString('de-DE')}</div>
             </div>
             <div style="padding: 12px; background: linear-gradient(135deg, #1e2230 0%, #111827 100%); border: 1px solid rgba(244, 114, 182, 0.45); border-radius: 10px; text-align: center;">
                 <div style="font-size: 0.75rem; color: #8a8d98; font-weight: 600; text-transform: uppercase; margin-bottom: 4px;">Total Players</div>
@@ -719,19 +741,19 @@ function renderTable() {
         summaryBoxContainer.innerHTML = `
             <div style="padding: 10px; background: linear-gradient(135deg, #1e2230 0%, #111827 100%); border: 1px solid rgba(245, 158, 11, 0.4); border-radius: 10px; text-align: center;">
                 <div style="font-size: 0.7rem; color: #8a8d98; font-weight: 600; text-transform: uppercase; margin-bottom: 3px;">Top 20 Troops Power</div>
-                <div style="font-size: 1.1rem; font-weight: 900; color: #f59e0b;">${top20.toLocaleString('en-US')}</div>
+                <div style="font-size: 1.1rem; font-weight: 900; color: #f59e0b;">${top20.toLocaleString('de-DE')}</div>
             </div>
             <div style="padding: 10px; background: linear-gradient(135deg, #1e2230 0%, #111827 100%); border: 1px solid rgba(59, 130, 246, 0.4); border-radius: 10px; text-align: center;">
                 <div style="font-size: 0.7rem; color: #8a8d98; font-weight: 600; text-transform: uppercase; margin-bottom: 3px;">Top 50 Troops Power</div>
-                <div style="font-size: 1.1rem; font-weight: 900; color: #3b82f6;">${top50.toLocaleString('en-US')}</div>
+                <div style="font-size: 1.1rem; font-weight: 900; color: #3b82f6;">${top50.toLocaleString('de-DE')}</div>
             </div>
             <div style="padding: 10px; background: linear-gradient(135deg, #1e2230 0%, #111827 100%); border: 1px solid rgba(168, 85, 247, 0.4); border-radius: 10px; text-align: center;">
                 <div style="font-size: 0.7rem; color: #8a8d98; font-weight: 600; text-transform: uppercase; margin-bottom: 3px;">Top 100 Troops Power</div>
-                <div style="font-size: 1.1rem; font-weight: 900; color: #a855f7;">${top100.toLocaleString('en-US')}</div>
+                <div style="font-size: 1.1rem; font-weight: 900; color: #a855f7;">${top100.toLocaleString('de-DE')}</div>
             </div>
             <div style="padding: 10px; background: linear-gradient(135deg, #1e2230 0%, #111827 100%); border: 1px solid rgba(34, 197, 94, 0.4); border-radius: 10px; text-align: center;">
                 <div style="font-size: 0.7rem; color: #8a8d98; font-weight: 600; text-transform: uppercase; margin-bottom: 3px;">All Troops Power in this State</div>
-                <div style="font-size: 1.1rem; font-weight: 900; color: #4ade80;">${allState.toLocaleString('en-US')}</div>
+                <div style="font-size: 1.1rem; font-weight: 900; color: #4ade80;">${allState.toLocaleString('de-DE')}</div>
             </div>
             <div style="padding: 10px; background: linear-gradient(135deg, #1e2230 0%, #111827 100%); border: 1px solid rgba(244, 114, 182, 0.45); border-radius: 10px; text-align: center; grid-column: 1 / -1;">
                 <div style="font-size: 0.7rem; color: #8a8d98; font-weight: 600; text-transform: uppercase; margin-bottom: 3px;">Total Players</div>
@@ -771,7 +793,7 @@ function renderTable() {
 
     pageData.forEach((player) => {
         const row = document.createElement('tr');
-        const formattedPower = (Number(player.troops_power) > 0 ? Number(player.troops_power) : 1).toLocaleString('en-US');
+        const formattedPower = (Number(player.troops_power) > 0 ? Number(player.troops_power) : 1).toLocaleString('de-DE');
         const rank = player.__rank || '-';
         const playerId = Number(player.id); // numeric, safe to inline into onclick
 
