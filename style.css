@@ -3505,3 +3505,27 @@ body.christmas-intro-complete .christmas-lights-decoration {
 @media (prefers-reduced-motion:reduce){
   .wos-menu-power .wos-leader-crown{animation:none}
 }
+
+
+/* Alliance text tags — matching Reservation's Recently Accepted styling */
+#alliance-menu-page .alliance-item .alliance-text-tag{
+  display:inline-block; flex:0 0 auto; margin:0;
+  font-family:'Orbitron','Segoe UI',sans-serif;
+  font-size:.78rem; line-height:1.15; font-weight:800;
+  letter-spacing:.075em; white-space:nowrap; vertical-align:1px;
+  animation:allianceTagArrive 560ms cubic-bezier(.2,.8,.2,1) both,
+            allianceTagGlow 3.8s ease-in-out 560ms infinite;
+}
+#alliance-menu-page .alliance-tag-arx{color:#ff747b;text-shadow:0 0 5px rgba(255,72,82,.8),0 0 12px rgba(255,72,82,.42)}
+#alliance-menu-page .alliance-tag-idn{color:#8bdfff;text-shadow:0 0 5px rgba(77,196,255,.8),0 0 12px rgba(77,196,255,.42)}
+#alliance-menu-page .alliance-tag-zxc{color:#c5a0ff;text-shadow:0 0 5px rgba(166,112,255,.8),0 0 12px rgba(166,112,255,.42)}
+#alliance-menu-page .alliance-tag-vnx{color:#8ee6aa;text-shadow:0 0 5px rgba(72,218,132,.8),0 0 12px rgba(72,218,132,.42)}
+#alliance-menu-page .alliance-tag-cat{color:#ffbd70;text-shadow:0 0 5px rgba(255,157,63,.8),0 0 12px rgba(255,157,63,.42)}
+@keyframes allianceTagArrive{
+  from{opacity:0;transform:translateX(-5px);filter:blur(2px)}
+  to{opacity:1;transform:translateX(0);filter:blur(0)}
+}
+@keyframes allianceTagGlow{0%,100%{opacity:.92}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){
+  #alliance-menu-page .alliance-item .alliance-text-tag{animation:none}
+}
