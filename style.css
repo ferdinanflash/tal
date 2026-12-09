@@ -3385,3 +3385,13 @@ body.christmas-intro-complete .christmas-lights-decoration {
 .wos-menu-power .wos-alliance-menu-power,
 .wos-menu-power .wos-alliance-menu-leader { display:block; line-height:1.35; }
 .wos-menu-power .wos-alliance-menu-leader { margin-top:2px; opacity:.88; font-weight:600; overflow-wrap:anywhere; }
+
+
+/* Global alliance ranking now includes a dedicated Leader column. */
+.wos-alliance-power-table th:nth-child(1), .wos-alliance-power-table td:nth-child(1) { width:8%; }
+.wos-alliance-power-table th:nth-child(2), .wos-alliance-power-table td:nth-child(2) { width:10%; }
+.wos-alliance-power-table th:nth-child(3), .wos-alliance-power-table td:nth-child(3) { width:24%; }
+.wos-alliance-power-table th:nth-child(4), .wos-alliance-power-table td:nth-child(4) { width:25%; }
+.wos-alliance-power-table th:nth-child(5), .wos-alliance-power-table td:nth-child(5) { width:21%; }
+.wos-alliance-power-table th:nth-child(6), .wos-alliance-power-table td:nth-child(6) { width:12%; }
+.wos-alliance-power-table td:nth-child(3), .wos-alliance-power-table td:nth-child(4) { overflow-wrap:anywhere; }
