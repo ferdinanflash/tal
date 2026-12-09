@@ -52,9 +52,9 @@ function renderWosAllianceMenuTotals() {
     });
     ['ARX','CAT','IDN','VNX','ZXC'].forEach(tag => {
         const item = byTag.get(tag);
-        const target = document.querySelector('[data-wos-alliance-power="' + tag + '"]');
-        if (!target) return;
-        target.textContent = item ? 'Total Power · ' + wosPowerFormat(item.power) : 'Total Power · Pending sync';
+        document.querySelectorAll('[data-wos-alliance-power="' + tag + '"]').forEach(target => {
+            target.textContent = item ? 'Total Power · ' + wosPowerFormat(item.power) : 'Total Power · Pending sync';
+        });
     });
 }
 function renderWosPowerBoard() {
