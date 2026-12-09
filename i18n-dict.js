@@ -1226,4 +1226,5 @@ Gift Code || Kode Hadiah || 礼品码 || Kodigo ng Regalo || Codice regalo || �
 Global Battle Theme: {0} || Tema Battle Global: {0} || 全局战斗主题：{0} || Pandaigdigang Tema ng Battle: {0} || Tema Battle globale: {0} || ธีมการรบส่วนกลาง: {0}
 PANEL || PANEL || 面板 || Panel || PANNELLO || แผงควบคุม
 Read-only || Hanya Baca || 只读 || Para sa pagbasa lamang || Sola lettura || อ่านอย่างเดียว
+PANEL || Panel || 面板 || Panel || PANNELLO || แผงควบคุม
 `);
