@@ -3299,3 +3299,22 @@ body.christmas-intro-complete .christmas-lights-decoration {
  .wos-power-total small{width:100%;margin-left:0}
  .wos-menu-power{font-size:.58rem}
 }
+
+/* Per-player Expedition Arena troop details */
+.wos-expedition-details{display:inline-block;min-width:116px;text-align:left}
+.wos-expedition-details summary{cursor:pointer;display:inline-flex;align-items:center;gap:5px;padding:5px 8px;border:1px solid rgba(56,189,248,.28);border-radius:7px;background:rgba(8,47,73,.3);color:#bae6fd;font-size:.68rem;font-weight:800;white-space:nowrap;list-style:none}
+.wos-expedition-details summary::-webkit-details-marker{display:none}
+.wos-expedition-details summary::after{content:"▾";font-size:.7rem;color:#7dd3fc}
+.wos-expedition-details[open] summary::after{content:"▴"}
+.wos-expedition-mini{width:100%;min-width:0!important;margin-top:6px;border-collapse:collapse;font-size:.68rem;background:rgba(15,23,42,.96);border:1px solid rgba(56,189,248,.2);border-radius:7px;overflow:hidden}
+.wos-expedition-mini th,.wos-expedition-mini td{padding:5px 7px;text-align:left;border-bottom:1px solid rgba(148,163,184,.12);white-space:nowrap}
+.wos-expedition-mini th{color:#7dd3fc;font-size:.6rem;text-transform:uppercase;letter-spacing:.04em}
+.wos-expedition-mini td{color:#e2e8f0;font-weight:700}
+.wos-expedition-mini tr:last-child td{border-bottom:0}
+.wos-expedition-missing{font-size:.66rem;color:#94a3b8;white-space:nowrap}
+.wos-power-table .wos-expedition-details{min-width:100px}
+@media(max-width:680px){
+ .wos-expedition-details{min-width:0}
+ .wos-expedition-mini{min-width:0!important}
+ .wos-expedition-mini th,.wos-expedition-mini td{padding:4px 5px;font-size:.62rem}
+}
