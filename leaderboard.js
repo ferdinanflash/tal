@@ -101,6 +101,12 @@ function renderWosAllianceMenuTotals() {
             target.innerHTML = '<span class="wos-alliance-menu-power">' + power + '</span><span class="wos-alliance-menu-leader">' + leader + '</span>';
         });
     });
+
+    const gainEl = document.getElementById('state-power-gain-7d-value');
+    if (gainEl) {
+        const gain = Number(wosPowerSnapshot.statePowerGain7d);
+        gainEl.textContent = Number.isFinite(gain) && gain > 0 ? '+' + wosPowerFormat(gain) : 'Pending sync';
+    }
 }
 function wosExpeditionDetailsHtml(troops, checkedAt) {
     const rows = Array.isArray(troops) ? troops : [];
@@ -230,7 +236,7 @@ function showTableLoadingSkeleton() {
     if (tableContainer) tableContainer.setAttribute('aria-busy', 'true');
     const updatedEl = document.getElementById('last-updated-text');
     if (updatedEl) updatedEl.innerText = 'Loading latest data...';
-    const skeletonColumns = (viewMode === 'LEGION' ? (isAdmin ? 8 : 7) : (isAdmin ? 7 : 6)) + (viewMode === 'ALLIANCE' ? 2 : 0);
+    const skeletonColumns = (viewMode === 'LEGION' ? (isAdmin ? 8 : 7) : (isAdmin ? 7 : 6)) + (viewMode === 'ALLIANCE' ? 3 : 0);
     let rows = '';
     for (let i = 0; i < 6; i++) {
         rows += `<tr class="skeleton-row"><td colspan="${skeletonColumns}"><div class="skeleton-bar"></div></td></tr>`;
@@ -339,7 +345,7 @@ function showTableError(message = "Unable to load data right now.") {
 
     // RANK…GAME ID + POWER + EXPEDITION TROOPS + PREF + CAN JOIN (+ STATUS if legion) (+ FDT task if frost) (+ ACTION if admin)
     let totalColumns = 8;
-    if (viewMode === 'ALLIANCE') totalColumns += 2;
+    if (viewMode === 'ALLIANCE') totalColumns += 3;
     if (viewMode === 'LEGION') totalColumns++;
     if (viewMode === 'LEGION' && typeof getBattleTheme === 'function' && getBattleTheme() === 'frostdragon') totalColumns++;
     if (isAdmin) totalColumns++;
@@ -857,8 +863,10 @@ function renderTable() {
             <td data-label="Expedition Troops">${wosExpeditionCellForGameId(player.game_id)}</td>
             ${viewMode === 'ALLIANCE' ? (() => {
                 const statsMember = wosAllianceMemberForGameId(player.game_id);
+                const rankLabel = statsMember && statsMember.allianceRank ? String(statsMember.allianceRank) : '—';
                 return '<td data-label="Player Power">' + wosAlliancePowerCell(player.game_id) + '</td>' +
-                    '<td data-label="Furnace" class="wos-furnace-cell">' + wosFurnaceCellHtml(statsMember && (statsMember.furnaceLevel ?? statsMember.furnace_level)) + '</td>';
+                    '<td data-label="Furnace" class="wos-furnace-cell">' + wosFurnaceCellHtml(statsMember && (statsMember.furnaceLevel ?? statsMember.furnace_level)) + '</td>' +
+                    '<td data-label="Alliance Rank"><span class="wos-alliance-rank">' + escapeHtml(rankLabel) + '</span></td>';
             })() : ''}
             <td data-label="Troops Power">${canViewSensitive()
                 ? `<strong style="color: #22c55e;">${formattedPower}</strong>`
