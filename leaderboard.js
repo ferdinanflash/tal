@@ -856,7 +856,9 @@ function renderTable() {
                 return '<td data-label="Player Power">' + wosAlliancePowerCell(player.game_id) + '</td>' +
                     '<td data-label="Furnace" class="wos-furnace-cell">' + wosFurnaceCellHtml(statsMember && (statsMember.furnaceLevel ?? statsMember.furnace_level)) + '</td>';
             })() : ''}
-            <td data-label="Troops Power"><strong style="color: #22c55e;">${formattedPower}</strong></td>
+            <td data-label="Troops Power">${canViewSensitive()
+                ? `<strong style="color: #22c55e;">${formattedPower}</strong>`
+                : `<span class="masked-value" title="Login to view">${MASKED_TEXT}</span>`}</td>
             <td data-label="Pref. Time"><span style="color: #f59e0b; font-weight: 600;">${safePrefTime}</span></td>
             ${canJoinCell}
             ${taskCellHtml}
