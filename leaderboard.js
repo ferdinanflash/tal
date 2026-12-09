@@ -727,7 +727,7 @@ function renderTable() {
             </div>
             <div style="padding: 12px; background: linear-gradient(135deg, #1e2230 0%, #111827 100%); border: 1px solid rgba(244, 114, 182, 0.45); border-radius: 10px; text-align: center;">
                 <div style="font-size: 0.75rem; color: #8a8d98; font-weight: 600; text-transform: uppercase; margin-bottom: 4px;">Total Players</div>
-                <div style="font-size: 1.25rem; font-weight: 900; color: #f472b6;">${totalPlayers.toLocaleString('de-DE')}</div>
+                <div style="font-size: 1.25rem; font-weight: 900; color: #f472b6;">${totalPlayers.toLocaleString('en-US')}</div>
             </div>
         `;
     } else {
@@ -757,7 +757,7 @@ function renderTable() {
             </div>
             <div style="padding: 10px; background: linear-gradient(135deg, #1e2230 0%, #111827 100%); border: 1px solid rgba(244, 114, 182, 0.45); border-radius: 10px; text-align: center; grid-column: 1 / -1;">
                 <div style="font-size: 0.7rem; color: #8a8d98; font-weight: 600; text-transform: uppercase; margin-bottom: 3px;">Total Players</div>
-                <div style="font-size: 1.1rem; font-weight: 900; color: #f472b6;">${totalPlayers.toLocaleString('de-DE')}</div>
+                <div style="font-size: 1.1rem; font-weight: 900; color: #f472b6;">${totalPlayers.toLocaleString('en-US')}</div>
             </div>
         `;
     }
