@@ -2,6 +2,8 @@
 let wosPowerSnapshot = null;
 let wosPowerFetchedAt = 0;
 let wosPowerLoadPromise = null;
+let wosPowerCacheAuthKey = null;
+let wosPowerLoadAuthKey = null;
 
 function wosPowerEscape(value) {
     return String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({
@@ -20,20 +22,36 @@ function wosPlayerPowerValue(player) {
     return wosPowerNumber(player.power ?? player.score ?? player.total_power ?? player.totalPower);
 }
 async function loadWosPowerSnapshot(force = false) {
+    // Resolve the active Supabase identity BEFORE consulting the cache.
+    // Otherwise an anonymous snapshot (Power=null) can remain cached after
+    // a staff member signs in, while the UI already reveals Game IDs.
+    let readToken = SUPABASE_ANON_KEY;
+    let authKey = 'anonymous';
+    if (typeof supabaseClient !== 'undefined' && supabaseClient && supabaseClient.auth) {
+        try {
+            const sessionResult = await supabaseClient.auth.getSession();
+            const session = sessionResult && sessionResult.data && sessionResult.data.session;
+            const accessToken = session && session.access_token;
+            if (accessToken) {
+                readToken = accessToken;
+                authKey = session.user && session.user.id ? String(session.user.id) : 'authenticated-session';
+            }
+        } catch (sessionError) {
+            console.warn('[TAL] Could not read Supabase session for Power snapshot:', sessionError);
+        }
+    }
+
+    if (wosPowerCacheAuthKey !== authKey) {
+        wosPowerSnapshot = null;
+        wosPowerFetchedAt = 0;
+        wosPowerCacheAuthKey = authKey;
+    }
     if (!force && wosPowerSnapshot && Date.now() - wosPowerFetchedAt < 5 * 60 * 1000) return wosPowerSnapshot;
-    if (wosPowerLoadPromise) return wosPowerLoadPromise;
+    if (wosPowerLoadPromise && wosPowerLoadAuthKey === authKey) return wosPowerLoadPromise;
+
+    wosPowerLoadAuthKey = authKey;
     wosPowerLoadPromise = (async () => {
         try {
-            let readToken = SUPABASE_ANON_KEY;
-            if (typeof supabaseClient !== 'undefined' && supabaseClient && supabaseClient.auth) {
-                try {
-                    const sessionResult = await supabaseClient.auth.getSession();
-                    const accessToken = sessionResult && sessionResult.data && sessionResult.data.session && sessionResult.data.session.access_token;
-                    if (accessToken) readToken = accessToken;
-                } catch (sessionError) {
-                    console.warn('[TAL] Could not read Supabase session for Power snapshot:', sessionError);
-                }
-            }
             const response = await fetch(SUPABASE_URL + '/functions/v1/wos-stats-read', {
                 method: 'GET',
                 headers: {
@@ -44,6 +62,10 @@ async function loadWosPowerSnapshot(force = false) {
             });
             const result = await response.json();
             if (!response.ok || !result.ok) throw new Error(result.error || 'Whiteout Stats snapshot unavailable');
+
+            // Do not let a slower request for the previous identity overwrite
+            // a newer session's snapshot.
+            if (wosPowerCacheAuthKey !== authKey) return wosPowerSnapshot;
             wosPowerSnapshot = result;
             wosPowerFetchedAt = Date.now();
             renderWosAllianceMenuTotals();
@@ -52,13 +74,17 @@ async function loadWosPowerSnapshot(force = false) {
             return result;
         } catch (error) {
             console.warn('[TAL] Whiteout Stats Power snapshot:', error);
-            return wosPowerSnapshot;
+            return wosPowerCacheAuthKey === authKey ? wosPowerSnapshot : null;
         } finally {
-            wosPowerLoadPromise = null;
+            if (wosPowerLoadAuthKey === authKey) {
+                wosPowerLoadPromise = null;
+                wosPowerLoadAuthKey = null;
+            }
         }
     })();
     return wosPowerLoadPromise;
 }
+
 function renderWosAllianceMenuTotals() {
     if (!wosPowerSnapshot) return;
     const byTag = new Map((wosPowerSnapshot.alliances || []).map(a => [String(a.tag).toUpperCase(), a]));
