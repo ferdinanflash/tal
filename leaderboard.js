@@ -15,6 +15,10 @@ function wosPowerNumber(value) {
 function wosPowerFormat(value) {
     return wosPowerNumber(value).toLocaleString('en-US');
 }
+function wosPlayerPowerValue(player) {
+    if (!player) return 0;
+    return wosPowerNumber(player.power ?? player.score ?? player.total_power ?? player.totalPower);
+}
 async function loadWosPowerSnapshot(force = false) {
     if (!force && wosPowerSnapshot && Date.now() - wosPowerFetchedAt < 5 * 60 * 1000) return wosPowerSnapshot;
     if (wosPowerLoadPromise) return wosPowerLoadPromise;
@@ -132,7 +136,7 @@ function renderWosPowerBoard() {
     const totalPower = alliance ? alliance.power : 0;
     const totalCount = alliance ? alliance.memberCount : rows.length;
     const updatedAt = wosPowerSnapshot.updatedAt ? new Date(wosPowerSnapshot.updatedAt).toLocaleString() : '—';
-    const powerRows = rows.slice().sort((a,b) => wosPowerNumber(b.power) - wosPowerNumber(a.power)).map((p, index) => {
+    const powerRows = rows.slice().sort((a,b) => wosPlayerPowerValue(b) - wosPlayerPowerValue(a)).map((p, index) => {
         const rank = p.rank || index + 1;
         const gameId = p.chiefId || p.chief_id || '';
         const nick = p.nickname || p.nick_name || 'Unknown';
@@ -143,7 +147,7 @@ function renderWosPowerBoard() {
             '<td class="wos-power-nickname">' + wosPowerEscape(nick) + '</td>' +
             '<td>' + wosPowerEscape(tag || '—') + '</td>' +
             '<td>' + (canSeePower ? wosPowerEscape(gameId || '—') : '<span class="masked-value">••••••</span>') + '</td>' +
-            '<td><strong class="wos-power-value">' + (canSeePower ? wosPowerFormat(p.power) : '••••••') + '</strong></td>' +
+            '<td><strong class="wos-power-value">' + (canSeePower ? wosPowerFormat(wosPlayerPowerValue(p)) : '••••••') + '</strong></td>' +
             '<td>' + expedition + '</td>' +
             (isGlobal ? '' : '<td>' + wosPowerEscape(furnace) + '</td>') + '</tr>';
     }).join('');
@@ -162,7 +166,7 @@ function renderWosPowerBoard() {
     if (isGlobal) {
         const allianceRows = (wosPowerSnapshot.alliancePower || []).slice().sort((a,b) => wosPowerNumber(b.power) - wosPowerNumber(a.power)).map((a,i) =>
             '<tr><td>#' + wosPowerEscape(a.rank || i+1) + '</td><td>' + wosPowerEscape(a.tag || '—') + '</td><td>' +
-            wosPowerEscape(a.name || '—') + '</td><td><strong class="wos-power-value">' + wosPowerFormat(a.power) +
+            wosPowerEscape(a.name || '—') + '</td><td><strong class="wos-power-value">' + wosPowerFormat(wosPlayerPowerValue(a)) +
             '</strong></td><td>' + wosPowerEscape(a.memberCount || '—') + '</td></tr>').join('');
         html += '<h4 class="wos-alliance-total-title">Alliance Total Power · State 3475</h4>' +
             '<div class="table-container wos-power-table-container"><table class="wos-power-table"><thead><tr><th>RANK</th><th>TAG</th><th>ALLIANCE</th><th>TOTAL POWER</th><th>MEMBERS</th></tr></thead><tbody>' +
