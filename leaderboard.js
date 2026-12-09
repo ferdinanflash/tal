@@ -86,6 +86,25 @@ async function loadWosPowerSnapshot(force = false) {
     return wosPowerLoadPromise;
 }
 
+function animateWosAlliancePower(target, finalValue) {
+    const end = Math.max(0, Number(finalValue) || 0);
+    const start = Math.min(Number(target.dataset.animatedPower || 0), end);
+    target.dataset.animatedPower = String(end);
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+        target.textContent = wosPowerFormat(end);
+        return;
+    }
+    const startedAt = performance.now();
+    const duration = 1150;
+    const tick = now => {
+        const progress = Math.min(1, (now - startedAt) / duration);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        target.textContent = wosPowerFormat(Math.round(start + (end - start) * eased));
+        if (progress < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+}
+
 function renderWosAllianceMenuTotals() {
     if (!wosPowerSnapshot) return;
     const byTag = new Map((wosPowerSnapshot.alliances || []).map(a => [String(a.tag).toUpperCase(), a]));
@@ -96,9 +115,12 @@ function renderWosAllianceMenuTotals() {
     ['ARX','CAT','IDN','VNX','ZXC'].forEach(tag => {
         const item = byTag.get(tag);
         document.querySelectorAll('[data-wos-alliance-power="' + tag + '"]').forEach(target => {
-            const power = item ? 'Total Power · ' + wosPowerFormat(item.power) : 'Total Power · Pending sync';
-            const leader = item && item.leaderName ? 'Leader · ' + wosPowerEscape(item.leaderName) : 'Leader · Pending sync';
-            target.innerHTML = '<span class="wos-alliance-menu-power">' + power + '</span><span class="wos-alliance-menu-leader">' + leader + '</span>';
+            target.innerHTML = '<span class="wos-alliance-menu-power">Total Power · <strong class="wos-alliance-power-value">0</strong></span><span class="wos-alliance-menu-leader">' + (item && item.leaderName ? 'Leader · ' + wosPowerEscape(item.leaderName) : 'Leader · Pending sync') + '</span>';
+            const valueEl = target.querySelector('.wos-alliance-power-value');
+            if (valueEl) {
+                if (item) animateWosAlliancePower(valueEl, item.power);
+                else valueEl.textContent = 'Pending sync';
+            }
         });
     });
 
