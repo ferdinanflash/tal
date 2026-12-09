@@ -1,5 +1,6 @@
 // ================= WHITEOUT STATS: PLAYER POWER (NOT TROOPS POWER) =================
 let wosPowerSnapshot = null;
+let allianceRosterSortBy = 'troops_power';
 let wosPowerFetchedAt = 0;
 let wosPowerLoadPromise = null;
 let wosPowerCacheAuthKey = null;
@@ -164,6 +165,32 @@ function wosFurnaceCellHtml(value) {
     return '<span class="wos-furnace-icon-wrap" title="Furnace ' + numericLevel + ' · FC' + fcLevel + '">' +
         '<img class="wos-furnace-icon" src="' + iconUrl + '" alt="FC' + fcLevel + '" width="30" height="30" loading="lazy" decoding="async"></span>';
 }
+function wosPersonalPowerForGameId(gameId) {
+    if (!wosPowerSnapshot || !gameId) return 0;
+    const id = String(gameId).trim();
+    const globalPlayer = (wosPowerSnapshot.personalPower || []).find(p =>
+        String(p.chiefId || p.chief_id || '').trim() === id);
+    if (globalPlayer) return wosPlayerPowerValue(globalPlayer);
+    for (const alliance of (wosPowerSnapshot.alliances || [])) {
+        const member = (alliance.members || []).find(p =>
+            String(p.chiefId || p.chief_id || '').trim() === id);
+        if (member) return wosPlayerPowerValue(member);
+    }
+    return 0;
+}
+function handleAllianceRosterSort(value) {
+    const next = value === 'personal_power' ? 'personal_power' : 'troops_power';
+    if (next === 'personal_power' && !canViewSensitive()) {
+        const select = document.getElementById('alliance-sort-by');
+        if (select) select.value = 'troops_power';
+        showToast('Login to sort by Personal Power.', 'warning');
+        return;
+    }
+    allianceRosterSortBy = next;
+    currentPage = 1;
+    renderTable();
+}
+
 function wosAllianceMemberForGameId(gameId) {
     if (!wosPowerSnapshot || !gameId) return null;
     const alliance = (wosPowerSnapshot.alliances || []).find(a =>
@@ -403,28 +430,33 @@ function getDisplayData() {
         data = getFdtAllianceScoped(data);
     }
 
-    const sortLocked = !canViewSensitive() && (currentSortField === 'game_id' || currentSortField === 'troops_power');
-    if (currentSortField && !sortLocked) {
+    if (viewMode === 'ALLIANCE' && (allianceRosterSortBy === 'troops_power' || (allianceRosterSortBy === 'personal_power' && canViewSensitive()))) {
         data.sort((a, b) => {
-            let valA = a[currentSortField];
-            let valB = b[currentSortField];
-
-            if (currentSortField === 'troops_power') {
-                valA = Number(valA) || 0;
-                valB = Number(valB) || 0;
-            } else if (currentSortField === 'can_join') {
-                // true first when asc
-                valA = a.can_join === false ? 0 : 1;
-                valB = b.can_join === false ? 0 : 1;
-            } else {
-                valA = (valA || '').toString().toLowerCase();
-                valB = (valB || '').toString().toLowerCase();
-            }
-
-            if (valA < valB) return currentSortDirection === 'asc' ? -1 : 1;
-            if (valA > valB) return currentSortDirection === 'asc' ? 1 : -1;
-            return 0;
+            const powerA = allianceRosterSortBy === 'personal_power' ? wosPersonalPowerForGameId(a.game_id) : (Number(a.troops_power) || 0);
+            const powerB = allianceRosterSortBy === 'personal_power' ? wosPersonalPowerForGameId(b.game_id) : (Number(b.troops_power) || 0);
+            return powerB - powerA || String(a.nickname || '').localeCompare(String(b.nickname || ''));
         });
+    } else {
+        const sortLocked = !canViewSensitive() && (currentSortField === 'game_id' || currentSortField === 'troops_power');
+        if (currentSortField && !sortLocked) {
+            data.sort((a, b) => {
+                let valA = a[currentSortField];
+                let valB = b[currentSortField];
+                if (currentSortField === 'troops_power') {
+                    valA = Number(valA) || 0;
+                    valB = Number(valB) || 0;
+                } else if (currentSortField === 'can_join') {
+                    valA = a.can_join === false ? 0 : 1;
+                    valB = b.can_join === false ? 0 : 1;
+                } else {
+                    valA = (valA || '').toString().toLowerCase();
+                    valB = (valB || '').toString().toLowerCase();
+                }
+                if (valA < valB) return currentSortDirection === 'asc' ? -1 : 1;
+                if (valA > valB) return currentSortDirection === 'asc' ? 1 : -1;
+                return 0;
+            });
+        }
     }
 
     return data;
@@ -621,6 +653,14 @@ function renderTable() {
     }
     updateSensitiveUiState();
     updateResetJoinCheckBtn();
+    const allianceSortWrap = document.getElementById('alliance-sort-wrap');
+    const allianceSortSelect = document.getElementById('alliance-sort-by');
+    if (allianceSortWrap) allianceSortWrap.classList.toggle('hidden', viewMode !== 'ALLIANCE');
+    if (allianceSortSelect) {
+        allianceSortSelect.value = allianceRosterSortBy;
+        const personalOption = allianceSortSelect.querySelector('option[value="personal_power"]');
+        if (personalOption) personalOption.disabled = !canViewSensitive();
+    }
     renderWosPowerBoard();
     const showMergedWosColumns = viewMode === 'ALLIANCE' && currentSelection !== 'ALL';
     ['th-player-power', 'th-furnace'].forEach(id => {
