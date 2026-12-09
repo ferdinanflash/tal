@@ -150,6 +150,23 @@ function wosFurnaceDisplayLevel(value) {
     return raw;
 }
 
+function wosFurnaceCellHtml(value) {
+    const level = wosFurnaceDisplayLevel(value);
+    const numericLevel = Number(level);
+    if (!Number.isFinite(numericLevel) || numericLevel < 1) {
+        return '<span class="wos-furnace-level" title="Furnace level unavailable">—</span>';
+    }
+    if (numericLevel <= 30) {
+        return '<span class="wos-furnace-level" title="Furnace ' + numericLevel + '">' + numericLevel + '</span>';
+    }
+    // FC icons in calc represent five Furnace levels each: FC1 = 31–35 ... FC10 = 76–80.
+    const fcLevel = Math.max(1, Math.min(10, Math.ceil((numericLevel - 30) / 5)));
+    const iconUrl = 'https://raw.githubusercontent.com/ferdinanflash/calc/main/images/furnace/fc-' + fcLevel + '.webp';
+    return '<span class="wos-furnace-icon-wrap" title="Furnace ' + numericLevel + ' · FC' + fcLevel + '">' +
+        '<img class="wos-furnace-icon" src="' + iconUrl + '" alt="FC' + fcLevel + '" width="30" height="30" loading="lazy" decoding="async">' +
+        '<span class="wos-furnace-icon-level">' + numericLevel + '</span></span>';
+}
+
 function renderWosPowerBoard() {
     const container = document.getElementById('wos-power-board');
     if (!container) return;
@@ -186,7 +203,7 @@ function renderWosPowerBoard() {
             '<td>' + (canSeePower ? wosPowerEscape(gameId || '—') : '<span class="masked-value">••••••</span>') + '</td>' +
             '<td><strong class="wos-power-value">' + (canSeePower ? wosPowerFormat(wosPlayerPowerValue(p)) : '••••••') + '</strong></td>' +
             '<td>' + expedition + '</td>' +
-            (isGlobal ? '' : '<td>' + wosPowerEscape(furnace) + '</td>') + '</tr>';
+            (isGlobal ? '' : '<td class="wos-furnace-cell">' + wosFurnaceCellHtml(p.furnaceLevel ?? p.furnace_level) + '</td>') + '</tr>';
     }).join('');
     let html = '<div class="wos-power-heading"><div><span class="wos-power-kicker">WHITEOUT STATS · STATE 3475</span><h3>' + wosPowerEscape(heading) + '</h3></div>' +
         '<span class="wos-power-updated">Snapshot · ' + wosPowerEscape(updatedAt) + '</span></div>';
