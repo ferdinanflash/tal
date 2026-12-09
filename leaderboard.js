@@ -124,7 +124,7 @@ function renderWosAllianceMenuTotals() {
     ['ARX','CAT','IDN','VNX','ZXC'].forEach(tag => {
         const item = byTag.get(tag);
         document.querySelectorAll('[data-wos-alliance-power="' + tag + '"]').forEach(target => {
-            target.innerHTML = '<span class="wos-alliance-menu-power">Total Power · <strong class="wos-alliance-power-value">0</strong></span><span class="wos-alliance-menu-leader">' + (item && item.leaderName ? 'Leader · ' + wosPowerEscape(item.leaderName) : 'Leader · Pending sync') + '</span>';
+            target.innerHTML = '<span class="wos-alliance-menu-power">Total Power · <strong class="wos-alliance-power-value">0</strong></span><span class="wos-alliance-menu-leader"><span class="wos-leader-crown" aria-hidden="true">👑</span><span class="wos-leader-name">' + (item && item.leaderName ? wosPowerEscape(item.leaderName) : 'Pending sync') + '</span></span>';
             const valueEl = target.querySelector('.wos-alliance-power-value');
             if (valueEl) {
                 if (item) animateWosAlliancePower(valueEl, item.power);
