@@ -234,9 +234,10 @@ document.addEventListener("DOMContentLoaded", () => {
         // public data. After 4s, continue as Guest; if the real session arrives
         // later, apply it and refresh the personalized data in the background.
         (async () => {
-            const sessionRequest = client.auth.getSession();
+            let sessionRequest;
             let timeoutId;
             try {
+                sessionRequest = client.auth.getSession();
                 const outcome = await Promise.race([
                     sessionRequest.then(value => ({ value })),
                     new Promise(resolve => {
@@ -267,7 +268,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (typeof loadWosPowerSnapshot === 'function') loadWosPowerSnapshot();
 
                 if (typeof loadGlobalBattleTheme === 'function') {
-                    loadGlobalBattleTheme({ silent: true, forceApply: true })
+                    Promise.resolve(loadGlobalBattleTheme({ silent: true, forceApply: true }))
                         .catch(error => console.warn('[TAL] Battle theme load failed:', error));
                 }
             } catch (error) {
