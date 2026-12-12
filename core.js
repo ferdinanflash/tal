@@ -216,11 +216,13 @@ document.addEventListener("DOMContentLoaded", () => {
         // the page bootstrap. Session restoration can be slow on mobile/cold start.
         try {
             client.auth.onAuthStateChange((_event, session) => {
+                // Keep this callback synchronous and local-only. Supabase holds
+                // its auth lock while notifying listeners; database requests
+                // started here can wait on that same lock on mobile browsers.
                 try {
                     applyAuthSession(session);
-                    fetchData();
                 } catch (error) {
-                    console.warn('Unable to apply restored staff session:', error);
+                    console.warn('Unable to apply staff session:', error);
                 }
             });
         } catch (error) {
@@ -236,6 +238,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 applyAuthSession(session);
                 if (authReadyResolve) authReadyResolve();
 
+                // Start public roster data only after Supabase finishes restoring
+                // its session and releases the auth lock.
+                if (typeof fetchData === 'function') fetchData();
+                if (typeof loadWosPowerSnapshot === 'function') loadWosPowerSnapshot();
+
                 // President-selected Battle Theme remains Supabase-owned.
                 if (typeof loadGlobalBattleTheme === 'function') {
                     await loadGlobalBattleTheme({ silent: true, forceApply: true });
@@ -243,6 +250,8 @@ document.addEventListener("DOMContentLoaded", () => {
             } catch (error) {
                 console.warn('Staff session restore failed; continuing in guest mode:', error);
                 try { applyAuthSession(null); } catch (_) {}
+                if (typeof fetchData === 'function') fetchData();
+                if (typeof loadWosPowerSnapshot === 'function') loadWosPowerSnapshot();
             } finally {
                 if (authReadyResolve) authReadyResolve();
             }
