@@ -90,14 +90,15 @@ function startLiveClock() {
     const utcClockEl = document.getElementById('utc-clock');
     if (!localClockEl || !utcClockEl) return;
 
-    setInterval(() => {
+    const updateClock = () => {
         const now = new Date();
         const utcHours = String(now.getUTCHours()).padStart(2, '0');
         const utcMinutes = String(now.getUTCMinutes()).padStart(2, '0');
         const utcSeconds = String(now.getUTCSeconds()).padStart(2, '0');
         utcClockEl.innerText = `${utcHours}:${utcMinutes}:${utcSeconds}`;
-
         localClockEl.innerText = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
-    }, 1000);
+    };
+    updateClock();
+    setInterval(updateClock, 1000);
 }
 
