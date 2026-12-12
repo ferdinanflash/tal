@@ -185,15 +185,26 @@ async function exportFdtCanJoinRoster() {
   try {
     // The roster UI treats NULL as checked/default Can Join, so include TRUE + NULL.
     // Fetch the full table row to preserve every current and future FDT-relevant field.
-    const { data, error } = await client.from('troops_power').select('*')
-      .or('can_join.eq.true,can_join.is.null')
-      .order('alliance', { ascending: true })
-      .order('nickname', { ascending: true });
-    if (error) throw error;
-    const players = Array.isArray(data) ? data : [];
+    const players = [];
+    const pageSize = 1000;
+    for (let offset = 0; ; offset += pageSize) {
+      const { data, error } = await client.from('troops_power').select('*')
+        .or('can_join.eq.true,can_join.is.null')
+        .order('alliance', { ascending: true })
+        .order('nickname', { ascending: true })
+        .range(offset, offset + pageSize - 1);
+      if (error) throw error;
+      const page = Array.isArray(data) ? data : [];
+      players.push(...page);
+      if (page.length < pageSize) break;
+    }
     if (!players.length) {
       showToast('No players are currently marked Can Join.', 'info'); return;
     }
+    const exportPlayers = players.map(p => {
+      const group = FDT_ALLIANCE_TASKS.find(g => parseFdtTasks(p.frostdragon_task).includes(g)) || '';
+      return { ...p, fdt_group: group, fdt_group_tag: group ? fdtAllianceTag(group) : '' };
+    });
     const now = new Date();
     const stamp = now.toISOString().replace(/[:.]/g, '-').slice(0, 19);
     const filename = 'FDT_Can_Join_All_Alliances_' + stamp;
@@ -201,11 +212,11 @@ async function exportFdtCanJoinRoster() {
       'alliance','nickname','game_id','troops_power','personal_power','furnace_level',
       'alliance_rank_label','power_gain_7d','preferred_time','can_join',
       'expedition_troops','expedition_infantry','expedition_lancer','expedition_marksman',
-      'frostdragon_role','frostdragon_task','legion','legion_role'
+      'frostdragon_role','frostdragon_task','fdt_group','fdt_group_tag','legion','legion_role'
     ];
     const keys = [...new Set([...preferred.filter(k => players.some(p => Object.prototype.hasOwnProperty.call(p,k))),
-      ...players.flatMap(p => Object.keys(p)).sort()])];
-    const csv = '\uFEFF' + [keys.map(fdtExportCell).join(','), ...players.map(p => keys.map(k => fdtExportCell(p[k])).join(','))].join('\r\n');
+      ...exportPlayers.flatMap(p => Object.keys(p)).sort()])];
+    const csv = '\uFEFF' + [keys.map(fdtExportCell).join(','), ...exportPlayers.map(p => keys.map(k => fdtExportCell(p[k])).join(','))].join('\r\n');
     const counts = {};
     players.forEach(p => { const a = String(p.alliance || 'No Alliance'); counts[a] = (counts[a] || 0) + 1; });
     const json = {
@@ -215,7 +226,7 @@ async function exportFdtCanJoinRoster() {
       total_players: players.length,
       alliance_counts: counts,
       fields: keys,
-      players
+      players: exportPlayers
     };
     fdtDownloadBlob(filename + '.csv', csv, 'text/csv;charset=utf-8');
     fdtDownloadBlob(filename + '.json', JSON.stringify(json, null, 2), 'application/json;charset=utf-8');
