@@ -245,7 +245,9 @@ async function refreshPresidentPanel() {
 
     if (!canOpenPresidentPanel()) return;
     const frost = getBattleTheme() === 'frostdragon';
-    if (frost && typeof loadFdtAllianceConfig === 'function') await loadFdtAllianceConfig();
+    if (typeof loadFdtAllianceConfig === 'function') await loadFdtAllianceConfig();
+    const fdtAllianceCard = document.getElementById('pp-fdt-alliances-card');
+    if (fdtAllianceCard) fdtAllianceCard.classList.toggle('hidden', !frost);
     let players = Array.isArray(loadedTroopsData) ? loadedTroopsData : [];
 
     // President Dashboard always represents the whole shared player database
