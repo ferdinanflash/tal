@@ -245,6 +245,7 @@ async function refreshPresidentPanel() {
 
     if (!canOpenPresidentPanel()) return;
     const frost = getBattleTheme() === 'frostdragon';
+    if (frost && typeof loadFdtAllianceConfig === 'function') await loadFdtAllianceConfig();
     let players = Array.isArray(loadedTroopsData) ? loadedTroopsData : [];
 
     // President Dashboard always represents the whole shared player database
@@ -275,7 +276,7 @@ async function refreshPresidentPanel() {
 
     const desc = document.getElementById('pp-battle-description');
     if (desc) desc.innerText = frost
-        ? 'One Battle Group. Each alliance can dispatch up to 60 combatants (Alliance A and B). No Substitute/Reserve.'
+        ? 'One Battle Group. Each enabled alliance can dispatch up to 60 combatants (Alliance A, B and optional C). No Substitute/Reserve.'
         : 'Two Legion rosters. Each Legion supports 30 Battle + 20 Substitute.';
 
     const l2 = document.getElementById('pp-legion2-btn');
