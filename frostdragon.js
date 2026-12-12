@@ -50,7 +50,7 @@ async function saveFdtAllianceConfig(next, successMessage) {
   const client = getSupabase(); if (!client) return;
   const normalized = normalizeFdtAllianceConfig(next);
   const { error } = await client.from('footer_settings').update({ frostdragon_alliance_config: normalized }).eq('id', 'main');
-  if (error) { showToast(/frostdragon_alliance_config|column|42703/i.test(String(error.message || error)) ? 'Run supabase_frostdragon_alliances.sql in Supabase SQL Editor first.' : 'Unable to save Frostdragon alliance settings: ' + error.message, 'error'); return; }
+  if (error) { applyFdtAllianceConfigUi(); showToast(/frostdragon_alliance_config|column|42703/i.test(String(error.message || error)) ? 'Run supabase_frostdragon_alliances.sql in Supabase SQL Editor first.' : 'Unable to save Frostdragon alliance settings: ' + error.message, 'error'); return; }
   fdtAllianceConfig = normalized;
   applyFdtAllianceConfigUi();
   refreshFdtSummary();
