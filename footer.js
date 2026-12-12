@@ -54,8 +54,8 @@ async function submitPresidentInfo() {
 }
 
 async function loadFooterInfo() {
-    const cachedPresident = localStorage.getItem('cached_president_name');
-    const cachedGuild = localStorage.getItem('cached_guild_name');
+    const cachedPresident = safeStorageGet('cached_president_name');
+    const cachedGuild = safeStorageGet('cached_guild_name');
     
     if (cachedPresident) {
         const elPres = document.getElementById('display-president-name');
@@ -74,12 +74,12 @@ async function loadFooterInfo() {
             if (data.president_name) {
                 const elPres = document.getElementById('display-president-name');
                 if (elPres) elPres.innerText = data.president_name;
-                localStorage.setItem('cached_president_name', data.president_name);
+                safeStorageSet('cached_president_name', data.president_name);
             }
             if (data.guild_name) {
                 const elGuild = document.getElementById('display-guild-name');
                 if (elGuild) elGuild.innerText = data.guild_name;
-                localStorage.setItem('cached_guild_name', data.guild_name);
+                safeStorageSet('cached_guild_name', data.guild_name);
             }
         }
     } catch (err) {}
