@@ -234,7 +234,7 @@ function toggleFdtChartEdit() {
   renderFdtCharts();
   if (fdtChartEdit) toggleFdtTaskDetails(true);
 }
-// Group = Alliance A / B (mutually exclusive); '' clears the group. Other tasks are kept.
+// Group = Alliance A / B / C (mutually exclusive); '' clears the group. Other tasks are kept.
 async function setFdtPlayerGroup(playerId, group) {
   const p = loadedTroopsData.find(x => Number(x.id) === Number(playerId));
   if (!p) return;
@@ -440,7 +440,7 @@ function renderFdtCharts() {
     return `<td class="fdt-edit-cell">${groupSel}${picker}<button type="button" class="fdt-mini-btn fdt-edit-remove" title="Remove from Frostdragon roster" onclick="removeFdtPlayerFromChart(${Number(p.id)})">🗑</button></td>`;
   };
   const playerList = (list, label) => list.length ? `<table class="fdt-task-players${edit ? ' fdt-task-players--edit' : ''}"><thead><tr><th>#</th><th>Nickname</th><th>Alliance</th><th>Game ID</th><th>Group</th><th>Troops Power</th>${edit ? '<th>Edit</th>' : ''}</tr></thead><tbody>${
-    list.map((p, i) => { const g = groupOf(p); return `<tr><td>${i + 1}</td><td>${escapeHtml(p.nickname || '-')}${d.isRallyLead(p, label) ? ' <span class="fdt-rally-crown" title="Rally Lead">👑</span>' : ''}</td><td>${escapeHtml(p.alliance || '-')}</td><td>${escapeHtml(p.game_id || '-')}</td><td><span class="fdt-group-dot" style="background:${fdtColorOf(g)}"></span>${escapeHtml(g ? fdtAllianceLabel(g) : '—')</td><td>${power(p).toLocaleString('en-US')}</td>${edit ? editCell(p) : ''}</tr>`; }).join('')
+    list.map((p, i) => { const g = groupOf(p); return `<tr><td>${i + 1}</td><td>${escapeHtml(p.nickname || '-')}${d.isRallyLead(p, label) ? ' <span class="fdt-rally-crown" title="Rally Lead">👑</span>' : ''}</td><td>${escapeHtml(p.alliance || '-')}</td><td>${escapeHtml(p.game_id || '-')}</td><td><span class="fdt-group-dot" style="background:${fdtColorOf(g)}"></span>${escapeHtml(g ? fdtAllianceLabel(g) : '—')}</td><td>${power(p).toLocaleString('en-US')}</td>${edit ? editCell(p) : ''}</tr>`; }).join('')
   }</tbody></table>` : '<div class="fdt-chart-empty">No players assigned.</div>';
   const taskChart = d.taskCounts.map(t => `<details class="fdt-task-detail"><summary>${fdtBarRows([{
       label: t.label, value: t.players.length, color: t.label === 'No role task' ? '#64748b' : '#0ea5e9',
@@ -758,7 +758,7 @@ function downloadFdtChartImage() {
   }
 }
 
-// Re-arrange Dragonite Collectors: the lowest-power Battle players of each alliance group (A / B / none)
+// Re-arrange Dragonite Collectors: the lowest-power Battle players of each enabled alliance group (plus unassigned)
 // become collectors; everyone else loses the task. Collectors keep their other tasks and, if they have
 // no other role, get Capital Reinforcer so they multitask until Dragonite opens (+75 min).
 function planFdtDragoniteCollectors(perGroup) {
