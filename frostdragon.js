@@ -157,6 +157,89 @@ function updateFdtAllianceFilterUi() {
   applyFdtChartMode();
 }
 
+// Export the complete Can Join pool across every alliance, independent of the current
+// alliance filter, search term, pagination, or currently loaded roster page.
+function fdtExportCell(value) {
+  if (value === null || value === undefined) return '';
+  const text = typeof value === 'object' ? JSON.stringify(value) : String(value);
+  // Prevent spreadsheet formula execution from untrusted player-provided text.
+  const safe = /^[\\s]*[=+@\\-]/.test(text) ? "'" + text : text;
+  return '"' + safe.replace(/"/g, '""') + '"';
+}
+function fdtDownloadBlob(filename, content, type) {
+  const blob = new Blob([content], { type });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+async function exportFdtCanJoinRoster() {
+  const button = document.getElementById('fdt-can-join-export-btn');
+  if (button?.disabled) return;
+  if (typeof getBattleTheme === 'function' && getBattleTheme() !== 'frostdragon') {
+    showToast('Switch to Frostdragon Tyrant to export its Can Join roster pool.', 'warning'); return;
+  }
+  const client = getSupabase();
+  if (!client) return;
+  if (button) { button.disabled = true; button.textContent = 'Preparing export…'; }
+  try {
+    // The roster UI treats NULL as checked/default Can Join, so include TRUE + NULL.
+    // Fetch the full table row to preserve every current and future FDT-relevant field.
+    const players = [];
+    const pageSize = 1000;
+    for (let offset = 0; ; offset += pageSize) {
+      const { data, error } = await client.from('troops_power').select('*')
+        .or('can_join.eq.true,can_join.is.null')
+        .order('alliance', { ascending: true })
+        .order('nickname', { ascending: true })
+        .range(offset, offset + pageSize - 1);
+      if (error) throw error;
+      const page = Array.isArray(data) ? data : [];
+      players.push(...page);
+      if (page.length < pageSize) break;
+    }
+    if (!players.length) {
+      showToast('No players are currently marked Can Join.', 'info'); return;
+    }
+    const exportPlayers = players.map(p => {
+      const group = FDT_ALLIANCE_TASKS.find(g => parseFdtTasks(p.frostdragon_task).includes(g)) || '';
+      return { ...p, fdt_group: group, fdt_group_tag: group ? fdtAllianceTag(group) : '' };
+    });
+    const now = new Date();
+    const stamp = now.toISOString().replace(/[:.]/g, '-').slice(0, 19);
+    const filename = 'FDT_Can_Join_All_Alliances_' + stamp;
+    const preferred = [
+      'alliance','nickname','game_id','troops_power','personal_power','furnace_level',
+      'alliance_rank_label','power_gain_7d','preferred_time','can_join',
+      'expedition_troops','expedition_infantry','expedition_lancer','expedition_marksman',
+      'frostdragon_role','frostdragon_task','fdt_group','fdt_group_tag','legion','legion_role'
+    ];
+    const keys = [...new Set([...preferred.filter(k => players.some(p => Object.prototype.hasOwnProperty.call(p,k))),
+      ...exportPlayers.flatMap(p => Object.keys(p)).sort()])];
+    const csv = '\uFEFF' + [keys.map(fdtExportCell).join(','), ...exportPlayers.map(p => keys.map(k => fdtExportCell(p[k])).join(','))].join('\r\n');
+    const counts = {};
+    players.forEach(p => { const a = String(p.alliance || 'No Alliance'); counts[a] = (counts[a] || 0) + 1; });
+    const json = {
+      export_type: 'Frostdragon Tyrant Can Join roster pool',
+      exported_at_utc: now.toISOString(),
+      selection: { can_join: 'true or null (null is treated as checked/default Can Join)', alliances: 'all', current_filter_ignored: true },
+      total_players: players.length,
+      alliance_counts: counts,
+      fields: keys,
+      players: exportPlayers
+    };
+    fdtDownloadBlob(filename + '.csv', csv, 'text/csv;charset=utf-8');
+    fdtDownloadBlob(filename + '.json', JSON.stringify(json, null, 2), 'application/json;charset=utf-8');
+    const summary = Object.entries(counts).sort((a,b)=>a[0].localeCompare(b[0])).map(([a,n])=>a+': '+n).join(' · ');
+    showToast('Exported '+players.length+' Can Join players across all alliances. '+summary, 'success');
+  } catch (e) {
+    console.error('FDT Can Join export failed', e);
+    showToast('Can Join export failed: ' + (e.message || e), 'error');
+  } finally {
+    if (button) { button.disabled = false; button.textContent = '⬇ Export Can Join'; }
+  }
+}
+
 // ---- "View as Chart" (Frostdragon roster only) ----
 // Opens its own chart interface (modal) with two tabs: interactive Chart and a rendered Image (PNG) that can be downloaded.
 // Pure SVG/CSS/Canvas (no extra library). Data = Battle roster, scoped by the "View by Alliance" filter.
