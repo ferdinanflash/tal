@@ -33,7 +33,7 @@
 				<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 				<link rel="icon" href="icons/favicon.ico" sizes="any">
 				<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-				<link rel="stylesheet" href="style.css?v=88">
+				<link rel="stylesheet" href="style.css?v=89">
 
 
 
@@ -46,11 +46,11 @@
 					<script src="schedule.js?v=9" defer></script>
 					<script src="leaderboard.js?v=38" defer></script>
 					<script src="player.js?v=23" defer></script>
-					<script src="legion.js?v=24" defer></script>
+					<script src="legion.js?v=25" defer></script>
 					<script src="export.js?v=21" defer></script>
 					<script src="footer.js?v=18" defer></script>
 					<script src="effects.js?v=22" defer></script>
-					<script src="president-panel.js?v=17" defer></script>
+					<script src="president-panel.js?v=18" defer></script>
 					<script src="redeem.js?v=4" defer></script>
 					<script src="statetracker.js?v=35" defer></script>
 				</head>
@@ -416,8 +416,6 @@
 						<label for="fdt-alliance-filter">View by Alliance</label>
 						<select id="fdt-alliance-filter" class="alliance-filter-select" onchange="handleFdtAllianceFilter(this.value)">
 							<option value="">All Alliances</option>
-							<option value="Alliance A">Alliance A</option>
-							<option value="Alliance B">Alliance B</option>
 						</select>
 						<button id="fdt-chart-toggle-btn" class="btn-apply fdt-chart-toggle-btn" type="button" onclick="toggleFdtChartView()" aria-pressed="false">📊 View as Chart</button>
 					</div>
@@ -671,7 +669,7 @@
 							<span class="pp-theme-icon" aria-hidden="true"><svg class="frostdragon-svg" viewBox="0 0 64 64"><use href="#frostdragon-icon"></use></svg></span>
 							<span class="pp-theme-text">
 								<b>Frostdragon Tyrant <i class="pp-active-tag">ACTIVE</i></b>
-								<small>1 Battle Group · up to 60 per alliance · No Substitute</small>
+								<small>Up to 3 Alliance Groups · 60 combatants each · No Substitute</small>
 							</span>
 						</button>
 					</div>
@@ -692,6 +690,17 @@
 					<h3><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#swords-icon"></use></svg> Battle / Legion Management</h3>
 					<p id="pp-battle-description">Manage the existing Legion rosters and player assignments.</p>
 					<div class="pp-actions-row"><button class="btn-apply legion-action-btn" onclick="presidentOpenBattle('Legion 1')">Open Battle 1</button><button id="pp-legion2-btn" class="btn-apply legion-action-btn" onclick="presidentOpenBattle('Legion 2')">Open Battle 2</button></div>
+				</div>
+
+				<div class="pp-card pp-wide" id="pp-fdt-alliances-card">
+					<h3>🐉 Frostdragon Tyrant — Alliance Groups &amp; TAG</h3>
+					<p>Alliance A and B stay enabled. Enable Alliance C to add a third group to the roster, filters, chart and Dragonite assignment. Enter any manual TAG text for each group.</p>
+					<div class="pp-fdt-alliance-list">
+						<div class="pp-fdt-alliance-row"><strong>Alliance A</strong><label class="pp-fdt-tag-field"><span>TAG</span><input id="pp-fdt-alliance-A-tag" type="text" maxlength="24" placeholder="e.g. IDN" autocomplete="off"></label><button class="btn-apply" type="button" onclick="saveFdtAllianceTag('A')">Save TAG</button><span id="pp-fdt-alliance-A-status" class="pp-fdt-status">Enabled</span></div>
+						<div class="pp-fdt-alliance-row"><strong>Alliance B</strong><label class="pp-fdt-tag-field"><span>TAG</span><input id="pp-fdt-alliance-B-tag" type="text" maxlength="24" placeholder="e.g. ARX" autocomplete="off"></label><button class="btn-apply" type="button" onclick="saveFdtAllianceTag('B')">Save TAG</button><span id="pp-fdt-alliance-B-status" class="pp-fdt-status">Enabled</span></div>
+						<div class="pp-fdt-alliance-row" id="pp-fdt-alliance-C-row"><strong>Alliance C</strong><label class="pp-toggle-label"><input type="checkbox" id="pp-fdt-alliance-C-enabled" onchange="setFdtAllianceEnabled('C', this.checked)"><span>Enable Alliance C</span></label><label class="pp-fdt-tag-field"><span>TAG</span><input id="pp-fdt-alliance-C-tag" type="text" maxlength="24" placeholder="e.g. ZXC" autocomplete="off"></label><button class="btn-apply" type="button" onclick="saveFdtAllianceTag('C')">Save TAG</button><span id="pp-fdt-alliance-C-status" class="pp-fdt-status">Disabled</span></div>
+					</div>
+					<div class="pp-feature-note">Disabling Alliance C hides it from new assignments but preserves its existing player assignments and saved TAG.</div>
 				</div>
 
 				<div class="pp-card" id="pp-legion-visibility-card">
@@ -1265,7 +1274,7 @@
 <section class="fdt-guide-section"><h3>4. Becoming Frostdragon Tyrant</h3><p>The Chief with the longest total Capital occupation time wins; on a tie, whoever reached that time first. Only the Rally Captain accumulates occupation time, reinforcers do not, so pick one candidate and avoid unnecessary captain changes. Tyrant privileges last 30 days.</p></section>
 <section class="fdt-guide-section"><h3>5. Common mistakes</h3><ul><li>Rotating random Rally Captains, which splits occupation time.</li><li>Ignoring Spires or leaving Capital Defense uncovered.</li><li>Not assigning anyone to Dragonite gathering and its 30-minute refresh.</li><li>Staying in the Dragon Crypt expecting a Shield: Shields are removed there and cannot be activated.</li><li>Spending all healing resources before Rearmament.</li></ul></section>
 <section class="fdt-guide-section"><h3>6. Personal points</h3><p>Personal Points come from Carnage Points (severely injuring enemy troops) and Casualty Points (your troops severely injured) in Capital and Spire battles. Sitting in a building without fighting does not earn points.</p></section>
-<section class="fdt-guide-section"><h3>7. Task duties</h3><p>Every Battle player has one group task (Alliance A or B) plus one or more role tasks. Check your task on the roster before the Eve of Battle and follow your group leader's calls.</p><ul>
+<section class="fdt-guide-section"><h3>7. Task duties</h3><p>Every Battle player has one group task (Alliance A, B or C) plus one or more role tasks. Check your task on the roster before the Eve of Battle and follow your group leader's calls.</p><ul>
 <li><strong>Rally Captain</strong>: starts and leads the Capital rallies and is the only one who accumulates occupation time. Stay on the Capital, keep the garrison full, and do not hand over the captain role unless the leader calls it.</li>
 <li><strong>Tyrant Candidate</strong>: the Chief the alliance is backing to become Frostdragon Tyrant. Hold the Capital as Rally Captain for as long as possible, avoid unnecessary captain changes, and keep your troops healed.</li>
 <li><strong>Capital Reinforcer</strong>: send your troops into the Rally Captain's Capital garrison and keep them there. Refill the garrison right after losses and do not leave the Capital while the captain is holding it.</li>
@@ -1275,7 +1284,7 @@
 <li><strong>Spire Dragonbane</strong>: take and hold the Dragonbane Spire (+20% Troop Lethality) during its vulnerable window. Move on to the next objective once the window closes.</li>
 <li><strong>Spire Blade</strong>: take and hold the Blade Spire (+20% Troop Attack) during its vulnerable window, and rally or reinforce as needed to keep it.</li>
 <li><strong>Dragonite Collector</strong>: gather Dragonite as soon as it appears (15 minutes after the Capital opens) and check again at every 30-minute refresh. Escort or hide gatherers if enemies are nearby. Collectors are the lowest-power players and multitask: until Dragonite opens (75 minutes after the Battlefield opens) they carry out their other duty, usually Capital Reinforcer.</li>
-<li><strong>Alliance A / Alliance B</strong>: your battle group. Players join the Capital, Spires and Dragonite calls of their own group. A player belongs to only one group.</li>
+<li><strong>Alliance A / Alliance B / Alliance C</strong>: your battle group. Players join the Capital, Spires and Dragonite calls of their own group. A player belongs to only one group.</li>
 </ul></section>
 </div>
 <div class="fdt-guide-modal-footer"><span>Tip: verify event-specific mechanics in-game before battle.</span><button class="btn-apply" type="button" onclick="toggleFdtGuide(false)">Close guide</button></div>
@@ -1320,7 +1329,7 @@
 </div>
 </div>
 
-	<script src="frostdragon.js?v=17"></script>
+	<script src="frostdragon.js?v=18"></script>
 	<script src="foundry.js?v=49"></script>
 	<script>
 	  // Load public State 3475 alliance totals for the alliance menu.
@@ -1339,7 +1348,7 @@
 
 	    window.addEventListener('load', async () => {
 	      try {
-	        const registration = await navigator.serviceWorker.register('./sw.js?v=63', { updateViaCache: 'none' });
+	        const registration = await navigator.serviceWorker.register('./sw.js?v=64', { updateViaCache: 'none' });
 	        // Check immediately on every visit, then again when the tab returns online/visible.
 	        await registration.update();
 	        const refreshWorker = () => {

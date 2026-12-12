@@ -1,7 +1,73 @@
 // Frostdragon Tyrant tools: task assignments, roster summary, schedule and lock.
-const FDT_TASKS = ['Rally Captain','Tyrant Candidate','Capital Reinforcer','Spire Life','Spire Shield','Spire Dragonbane','Spire Blade','Dragonite Collector','Capital Defense','Alliance A','Alliance B'];
-// Alliance group tasks: every battle player belongs to exactly one of these groups, in addition to their role tasks above.
-const FDT_ALLIANCE_TASKS = ['Alliance A','Alliance B'];
+const FDT_TASKS = ['Rally Captain','Tyrant Candidate','Capital Reinforcer','Spire Life','Spire Shield','Spire Dragonbane','Spire Blade','Dragonite Collector','Capital Defense','Alliance A','Alliance B','Alliance C'];
+// Stable group identifiers keep saved assignments intact when an optional group is hidden.
+const FDT_ALLIANCE_TASKS = ['Alliance A','Alliance B','Alliance C'];
+let fdtAllianceConfig = { enabled: { A: true, B: true, C: false }, tags: { A: '', B: '', C: '' } };
+function fdtEnabledAllianceTasks() { return FDT_ALLIANCE_TASKS.filter(g => fdtAllianceConfig.enabled[g.slice(-1)] !== false); }
+function fdtAllianceTag(group) { return String(fdtAllianceConfig.tags[group.slice(-1)] || '').trim(); }
+function fdtAllianceLabel(group) { const tag = fdtAllianceTag(group); return tag ? `${group} · ${tag}` : group; }
+function normalizeFdtAllianceConfig(value) {
+  let raw = value;
+  if (typeof raw === 'string') { try { raw = JSON.parse(raw || '{}'); } catch (_) { raw = {}; } }
+  raw = raw && typeof raw === 'object' ? raw : {};
+  const enabled = raw.enabled && typeof raw.enabled === 'object' ? raw.enabled : {};
+  const tags = raw.tags && typeof raw.tags === 'object' ? raw.tags : {};
+  return { enabled: { A: enabled.A !== false, B: enabled.B !== false, C: enabled.C === true }, tags: {
+    A: String(tags.A || '').trim().slice(0, 24), B: String(tags.B || '').trim().slice(0, 24), C: String(tags.C || '').trim().slice(0, 24)
+  }};
+}
+async function loadFdtAllianceConfig() {
+  const client = getSupabase(); if (!client) return;
+  try {
+    const { data, error } = await client.from('footer_settings').select('frostdragon_alliance_config').eq('id', 'main').single();
+    if (error) throw error;
+    fdtAllianceConfig = normalizeFdtAllianceConfig(data?.frostdragon_alliance_config);
+    applyFdtAllianceConfigUi();
+  } catch (error) { console.warn('FDT alliance config unavailable; run supabase_frostdragon_alliances.sql', error); }
+}
+function applyFdtAllianceConfigUi() {
+  const select = document.getElementById('fdt-alliance-filter');
+  if (select) {
+    const current = fdtAllianceFilter || select.value || '';
+    select.innerHTML = '<option value="">All Alliances</option>' + fdtEnabledAllianceTasks().map(g => `<option value="${g}">${escapeHtml(fdtAllianceLabel(g))}</option>`).join('');
+    fdtAllianceFilter = fdtEnabledAllianceTasks().includes(current) ? current : '';
+    select.value = fdtAllianceFilter;
+  }
+  ['A','B','C'].forEach(key => {
+    const enabled = document.getElementById(`pp-fdt-alliance-${key}-enabled`);
+    if (enabled) enabled.checked = fdtAllianceConfig.enabled[key] !== false;
+    const tag = document.getElementById(`pp-fdt-alliance-${key}-tag`);
+    if (tag && document.activeElement !== tag) tag.value = fdtAllianceConfig.tags[key] || '';
+    const status = document.getElementById(`pp-fdt-alliance-${key}-status`);
+    if (status) status.textContent = fdtAllianceConfig.enabled[key] === false ? 'Disabled' : 'Enabled';
+  });
+  const cRow = document.getElementById('pp-fdt-alliance-C-row');
+  if (cRow) cRow.classList.toggle('fdt-alliance-disabled', fdtAllianceConfig.enabled.C !== true);
+  updateFdtAllianceFilterUi();
+}
+async function saveFdtAllianceConfig(next, successMessage) {
+  if (typeof canOpenPresidentPanel !== 'function' || !canOpenPresidentPanel()) { showToast('President Panel access required.', 'warning'); return; }
+  const client = getSupabase(); if (!client) return;
+  const normalized = normalizeFdtAllianceConfig(next);
+  const { error } = await client.from('footer_settings').update({ frostdragon_alliance_config: normalized }).eq('id', 'main');
+  if (error) { applyFdtAllianceConfigUi(); showToast(/frostdragon_alliance_config|column|42703/i.test(String(error.message || error)) ? 'Run supabase_frostdragon_alliances.sql in Supabase SQL Editor first.' : 'Unable to save Frostdragon alliance settings: ' + error.message, 'error'); return; }
+  fdtAllianceConfig = normalized;
+  applyFdtAllianceConfigUi();
+  refreshFdtSummary();
+  if (isFdtChartOpen()) { renderFdtCharts(); if (fdtChartTab === 'image') showFdtChartImage(); }
+  showToast(successMessage || 'Frostdragon alliance settings saved.', 'success');
+}
+async function setFdtAllianceEnabled(key, enabled) {
+  if (!['A','B','C'].includes(key)) return;
+  const next = normalizeFdtAllianceConfig(fdtAllianceConfig); next.enabled[key] = key === 'C' ? !!enabled : true;
+  await saveFdtAllianceConfig(next, `Alliance ${key} ${enabled ? 'enabled' : 'disabled'}.`);
+}
+async function saveFdtAllianceTag(key) {
+  if (!['A','B','C'].includes(key)) return;
+  const input = document.getElementById(`pp-fdt-alliance-${key}-tag`);
+  const next = normalizeFdtAllianceConfig(fdtAllianceConfig); next.tags[key] = String(input?.value || '').trim().slice(0, 24);
+  await saveFdtAllianceConfig(next, `Alliance ${key} tag saved.`);
+}
 const FDT_SPIRE_TASKS = ['Spire Life','Spire Shield','Spire Dragonbane','Spire Blade'];
 const FDT_RALLY_LEAD_NOTE = 'Rally Lead = highest power in each Spire, per alliance';
 // Official limit: an eligible alliance can dispatch up to 60 combatants (Century Games Help Center).
@@ -27,8 +93,9 @@ function parseFdtTasks(value) {
 function formatFdtTaskChips(value) {
   const tasks = parseFdtTasks(value);
   const multi = tasks.includes(FDT_DRAGONITE_TASK) && tasks.some(t => !FDT_ALLIANCE_TASKS.includes(t) && t !== FDT_DRAGONITE_TASK);
-  return tasks.length ? tasks.map(t => `<span class="fdt-task-chip${FDT_ALLIANCE_TASKS.includes(t) ? ' fdt-task-chip--alliance' : ''}${t === FDT_DRAGONITE_TASK ? ' fdt-task-chip--dragonite' : ''}"${t === FDT_DRAGONITE_TASK && multi ? ' title="Multitask: other duties until Dragonite opens (75 min after Battlefield opens)"' : ''}>${escapeHtml(t)}${t === FDT_DRAGONITE_TASK && multi ? ' ⇄' : ''}</span>`).join(' ') : '<span class="fdt-task-empty">—</span>';
+  return tasks.length ? tasks.map(t => `<span class="fdt-task-chip${FDT_ALLIANCE_TASKS.includes(t) ? ' fdt-task-chip--alliance' : ''}${t === FDT_DRAGONITE_TASK ? ' fdt-task-chip--dragonite' : ''}"${t === FDT_DRAGONITE_TASK && multi ? ' title="Multitask: other duties until Dragonite opens (75 min after Battlefield opens)"' : ''}>${escapeHtml(FDT_ALLIANCE_TASKS.includes(t) ? fdtAllianceLabel(t) : t)}${t === FDT_DRAGONITE_TASK && multi ? ' ⇄' : ''}</span>`).join(' ') : '<span class="fdt-task-empty">—</span>';
 }
+let fdtAllianceFilter = '';
 let fdtSettings = { open: null, deadline: null, locked: false };
 let fdtClockTimer = null;
 let fdtLockRequestInFlight = false;
@@ -84,7 +151,7 @@ function updateFdtAllianceFilterUi() {
   Array.from(select.options).forEach(opt => {
     if (!opt.value) { opt.textContent = `All Alliances (${total})`; return; }
     const n = battlePlayers.filter(p => parseFdtTasks(p.frostdragon_task).includes(opt.value)).length;
-    opt.textContent = `${opt.value} (${n})`;
+    opt.textContent = `${fdtAllianceLabel(opt.value)} (${n})`;
   });
   select.value = fdtAllianceFilter;
   applyFdtChartMode();
@@ -93,7 +160,7 @@ function updateFdtAllianceFilterUi() {
 // ---- "View as Chart" (Frostdragon roster only) ----
 // Opens its own chart interface (modal) with two tabs: interactive Chart and a rendered Image (PNG) that can be downloaded.
 // Pure SVG/CSS/Canvas (no extra library). Data = Battle roster, scoped by the "View by Alliance" filter.
-const FDT_ALLIANCE_COLORS = { 'Alliance A': '#ef4444', 'Alliance B': '#3b82f6', none: '#64748b' };
+const FDT_ALLIANCE_COLORS = { 'Alliance A': '#ef4444', 'Alliance B': '#3b82f6', 'Alliance C': '#a855f7', none: '#64748b' };
 let fdtChartTab = 'chart';
 let fdtChartImageUrl = '';
 // ---- Live Edit (Chart tab): change group / tasks or remove players right inside the roster chart ----
@@ -139,7 +206,7 @@ function openFdtImageEditor(id, cx, cy) {
   const roleTasks = FDT_TASKS.filter(t => !FDT_ALLIANCE_TASKS.includes(t));
   pop.innerHTML = `<div class="fdt-ie-head"><div><strong>${escapeHtml(p.nickname || '-')}</strong><small>${escapeHtml(p.alliance || '-')} · ID ${escapeHtml(p.game_id || '-')} · ${(Number(p.troops_power) || 0).toLocaleString('en-US')}</small></div><button type="button" class="fdt-ie-close" aria-label="Close" onclick="closeFdtImageEditor()">&times;</button></div>
     <label class="fdt-ie-label">Group</label>
-    <select class="fdt-edit-select" onchange="setFdtPlayerGroup(${Number(p.id)}, this.value)"><option value="">No group</option>${FDT_ALLIANCE_TASKS.map(a => `<option value="${a}" ${g === a ? 'selected' : ''}>${a}</option>`).join('')}</select>
+    <select class="fdt-edit-select" onchange="setFdtPlayerGroup(${Number(p.id)}, this.value)"><option value="">No group</option>${[...new Set([...fdtEnabledAllianceTasks(), ...(g ? [g] : [])])].map(a => `<option value="${a}" ${g === a ? 'selected' : ''}>${escapeHtml(fdtAllianceLabel(a))}</option>`).join('')}</select>
     <label class="fdt-ie-label">Tasks</label>
     <div class="fdt-ie-tasks">${roleTasks.map(t => `<label><input type="checkbox" ${sel.includes(t) ? 'checked' : ''} onchange="toggleFrostdragonTask(${Number(p.id)}, '${t}', this.checked)"><span>${escapeHtml(t)}</span></label>`).join('')}</div>
     <div class="fdt-ie-actions"><button type="button" class="fdt-mini-btn fdt-edit-remove" onclick="removeFdtPlayerFromChart(${Number(p.id)})">🗑 Remove from roster</button></div>`;
@@ -168,13 +235,13 @@ function toggleFdtChartEdit() {
   renderFdtCharts();
   if (fdtChartEdit) toggleFdtTaskDetails(true);
 }
-// Group = Alliance A / B (mutually exclusive); '' clears the group. Other tasks are kept.
+// Group = Alliance A / B / C (mutually exclusive); '' clears the group. Other tasks are kept.
 async function setFdtPlayerGroup(playerId, group) {
   const p = loadedTroopsData.find(x => Number(x.id) === Number(playerId));
   if (!p) return;
   const tasks = new Set(parseFdtTasks(p.frostdragon_task));
   FDT_ALLIANCE_TASKS.forEach(t => tasks.delete(t));
-  if (group && FDT_ALLIANCE_TASKS.includes(group)) tasks.add(group);
+  if (group && FDT_ALLIANCE_TASKS.includes(group) && fdtEnabledAllianceTasks().includes(group)) tasks.add(group);
   await updateFrostdragonTask(playerId, [...tasks]);
 }
 async function removeFdtPlayerFromChart(playerId) {
@@ -299,10 +366,10 @@ function getFdtChartData() {
   const power = p => Number(p.troops_power) || 0;
   const byPower = (a, b) => power(b) - power(a);
   const groupOf = p => FDT_ALLIANCE_TASKS.find(g => parseFdtTasks(p.frostdragon_task).includes(g));
-  // Display order: Alliance A first, then Alliance B, then players without a group; highest power first inside each group.
+  // Display order follows the enabled alliance groups, then unassigned players; highest power first inside each group.
   const groupIndex = p => { const i = FDT_ALLIANCE_TASKS.indexOf(groupOf(p)); return i < 0 ? FDT_ALLIANCE_TASKS.length : i; };
   const byGroupThenPower = (a, b) => groupIndex(a) - groupIndex(b) || byPower(a, b);
-  const groupRows = FDT_ALLIANCE_TASKS.map(g => {
+  const groupRows = [...fdtEnabledAllianceTasks(), ...FDT_ALLIANCE_TASKS.filter(g => !fdtEnabledAllianceTasks().includes(g) && all.some(p => parseFdtTasks(p.frostdragon_task).includes(g)))].map(g => {
     const members = all.filter(p => parseFdtTasks(p.frostdragon_task).includes(g));
     return { label: g, count: members.length, power: members.reduce((s, p) => s + power(p), 0) };
   });
@@ -361,20 +428,20 @@ function renderFdtCharts() {
   }
   const maxCount = Math.max(FDT_MAX_PER_ALLIANCE, ...d.groupRows.map(g => g.count));
   const maxGroupPower = Math.max(1, ...d.groupRows.map(g => g.power));
-  const countChart = fdtBarRows(d.groupRows.map(g => ({ label: g.label, value: g.count, color: fdtColorOf(g.label), display: `${g.count} / ${FDT_MAX_PER_ALLIANCE}` })), maxCount, { cap: FDT_MAX_PER_ALLIANCE });
-  const powerChart = fdtBarRows(d.groupRows.map(g => ({ label: g.label, value: g.power, color: fdtColorOf(g.label), display: fdtCompactPower(g.power), sub: g.power.toLocaleString('en-US') })), maxGroupPower);
+  const countChart = fdtBarRows(d.groupRows.map(g => ({ label: fdtAllianceLabel(g.label), value: g.count, color: fdtColorOf(g.label), display: `${g.count} / ${FDT_MAX_PER_ALLIANCE}` })), maxCount, { cap: FDT_MAX_PER_ALLIANCE });
+  const powerChart = fdtBarRows(d.groupRows.map(g => ({ label: fdtAllianceLabel(g.label), value: g.power, color: fdtColorOf(g.label), display: fdtCompactPower(g.power), sub: g.power.toLocaleString('en-US') })), maxGroupPower);
 
   const maxTask = Math.max(1, ...d.taskCounts.map(t => t.players.length));
   const editCell = p => {
     const g = groupOf(p) || '';
     const sel = parseFdtTasks(p.frostdragon_task);
-    const groupSel = `<select class="fdt-edit-select" aria-label="Group" onchange="setFdtPlayerGroup(${Number(p.id)}, this.value)"><option value="">No group</option>${FDT_ALLIANCE_TASKS.map(a => `<option value="${a}" ${g === a ? 'selected' : ''}>${a}</option>`).join('')}</select>`;
+    const groupSel = `<select class="fdt-edit-select" aria-label="Group" onchange="setFdtPlayerGroup(${Number(p.id)}, this.value)"><option value="">No group</option>${[...new Set([...fdtEnabledAllianceTasks(), ...(g ? [g] : [])])].map(a => `<option value="${a}" ${g === a ? 'selected' : ''}>${escapeHtml(fdtAllianceLabel(a))}</option>`).join('')}</select>`;
     const roleTasks = FDT_TASKS.filter(t => !FDT_ALLIANCE_TASKS.includes(t));
     const picker = `<details class="fdt-task-picker fdt-edit-picker" data-pid="${Number(p.id)}"><summary>Tasks (${sel.filter(t => !FDT_ALLIANCE_TASKS.includes(t)).length})</summary><div class="fdt-task-options">${roleTasks.map(t => `<label><input type="checkbox" ${sel.includes(t) ? 'checked' : ''} onchange="toggleFrostdragonTask(${Number(p.id)}, '${t}', this.checked)"><span>${escapeHtml(t)}</span></label>`).join('')}</div></details>`;
     return `<td class="fdt-edit-cell">${groupSel}${picker}<button type="button" class="fdt-mini-btn fdt-edit-remove" title="Remove from Frostdragon roster" onclick="removeFdtPlayerFromChart(${Number(p.id)})">🗑</button></td>`;
   };
   const playerList = (list, label) => list.length ? `<table class="fdt-task-players${edit ? ' fdt-task-players--edit' : ''}"><thead><tr><th>#</th><th>Nickname</th><th>Alliance</th><th>Game ID</th><th>Group</th><th>Troops Power</th>${edit ? '<th>Edit</th>' : ''}</tr></thead><tbody>${
-    list.map((p, i) => { const g = groupOf(p); return `<tr><td>${i + 1}</td><td>${escapeHtml(p.nickname || '-')}${d.isRallyLead(p, label) ? ' <span class="fdt-rally-crown" title="Rally Lead">👑</span>' : ''}</td><td>${escapeHtml(p.alliance || '-')}</td><td>${escapeHtml(p.game_id || '-')}</td><td><span class="fdt-group-dot" style="background:${fdtColorOf(g)}"></span>${escapeHtml(g || '—')}</td><td>${power(p).toLocaleString('en-US')}</td>${edit ? editCell(p) : ''}</tr>`; }).join('')
+    list.map((p, i) => { const g = groupOf(p); return `<tr><td>${i + 1}</td><td>${escapeHtml(p.nickname || '-')}${d.isRallyLead(p, label) ? ' <span class="fdt-rally-crown" title="Rally Lead">👑</span>' : ''}</td><td>${escapeHtml(p.alliance || '-')}</td><td>${escapeHtml(p.game_id || '-')}</td><td><span class="fdt-group-dot" style="background:${fdtColorOf(g)}"></span>${escapeHtml(g ? fdtAllianceLabel(g) : '—')}</td><td>${power(p).toLocaleString('en-US')}</td>${edit ? editCell(p) : ''}</tr>`; }).join('')
   }</tbody></table>` : '<div class="fdt-chart-empty">No players assigned.</div>';
   const taskChart = d.taskCounts.map(t => `<details class="fdt-task-detail"><summary>${fdtBarRows([{
       label: t.label, value: t.players.length, color: t.label === 'No role task' ? '#64748b' : '#0ea5e9',
@@ -386,7 +453,7 @@ function renderFdtCharts() {
     label: `${i + 1}. ${p.nickname || '-'}`, value: power(p), color: fdtColorOf(groupOf(p)),
     display: fdtCompactPower(power(p)), sub: p.alliance || ''
   })), maxTop);
-  const legend = [...FDT_ALLIANCE_TASKS, 'No group'].map(g => `<span class="fdt-legend-item"><i style="background:${fdtColorOf(g)}"></i>${g}</span>`).join('') + `<span class="fdt-legend-item fdt-legend-crown">👑 ${FDT_RALLY_LEAD_NOTE}</span>`;
+  const legend = [...d.groupRows.map(g => g.label), 'No group'].map(g => `<span class="fdt-legend-item"><i style="background:${fdtColorOf(g)}"></i>${escapeHtml(FDT_ALLIANCE_TASKS.includes(g) ? fdtAllianceLabel(g) : g)}</span>`).join('') + `<span class="fdt-legend-item fdt-legend-crown">👑 ${FDT_RALLY_LEAD_NOTE}</span>`;
 
   view.innerHTML = `
     <div class="fdt-chart-head">
@@ -469,7 +536,7 @@ function buildFdtChartCanvas() {
     txt('Roster Chart — ' + d.scopeLabel, PAD, y + 38, { size: 30, weight: '700', color: '#e0f2fe' });
     txt(`${d.scoped.length} combatants  ·  ${showTotals ? `total power ${d.scopedPower.toLocaleString('en-US')}  ·  ` : ''}${stamp}`, PAD, y + 70, { size: 14, color: '#94a3b8' });
     let lx = W - PAD;
-    ['No group', 'Alliance B', 'Alliance A'].forEach(label => {
+    ['No group', ...d.groupRows.map(g => g.label).reverse()].forEach(label => {
       ctx.font = `400 13px ${FONT}`;
       const tw = ctx.measureText(label).width;
       lx -= tw; txt(label, lx, y + 38, { size: 13, color: '#cbd5e1' });
@@ -548,7 +615,7 @@ function buildFdtChartCanvas() {
     if (showPlayerPower) {
       const h3 = 62 + d.top.length * 30 + 14;
       const maxTop = Math.max(1, ...d.top.map(d.power));
-      card(PAD, y, W - 2 * PAD, h3, 'Top 15 players by troops power', 'Red = Alliance A · Blue = Alliance B (A first, then B)');
+      card(PAD, y, W - 2 * PAD, h3, 'Top 15 players by troops power', 'Alliance groups (A → B → C)');
       bars(PAD + 16, y + 62, W - 2 * PAD - 32, d.top.map((p, i) => ({
         id: p.id, label: `${i + 1}. ${p.nickname || '-'}${p.alliance ? '  (' + p.alliance + ')' : ''}`,
         value: d.power(p), color: fdtColorOf(d.groupOf(p)), display: fdtCompactPower(d.power(p))
@@ -692,7 +759,7 @@ function downloadFdtChartImage() {
   }
 }
 
-// Re-arrange Dragonite Collectors: the lowest-power Battle players of each alliance group (A / B / none)
+// Re-arrange Dragonite Collectors: the lowest-power Battle players of each enabled alliance group (plus unassigned)
 // become collectors; everyone else loses the task. Collectors keep their other tasks and, if they have
 // no other role, get Capital Reinforcer so they multitask until Dragonite opens (+75 min).
 function planFdtDragoniteCollectors(perGroup) {
@@ -700,7 +767,7 @@ function planFdtDragoniteCollectors(perGroup) {
   const power = p => Number(p.troops_power) || 0;
   const groupKey = p => FDT_ALLIANCE_TASKS.find(g => parseFdtTasks(p.frostdragon_task).includes(g)) || 'No group';
   const picked = new Set();
-  [...FDT_ALLIANCE_TASKS, 'No group'].forEach(g => {
+  [...fdtEnabledAllianceTasks(), 'No group'].forEach(g => {
     battle.filter(p => groupKey(p) === g && !parseFdtTasks(p.frostdragon_task).some(t => FDT_DRAGONITE_EXCLUDED.includes(t)))
       .sort((a, b) => power(a) - power(b))
       .slice(0, perGroup)
@@ -748,8 +815,11 @@ async function toggleFrostdragonTask(playerId, task, checked) {
   if (!player) return;
   const tasks = new Set(parseFdtTasks(player.frostdragon_task));
   if (checked) {
-    // A player can only belong to one alliance group (A / B).
-    if (FDT_ALLIANCE_TASKS.includes(task)) FDT_ALLIANCE_TASKS.forEach(t => tasks.delete(t));
+    // A player can only belong to one alliance group (A / B / C).
+    if (FDT_ALLIANCE_TASKS.includes(task)) {
+      if (!fdtEnabledAllianceTasks().includes(task)) { showToast(`${task} is disabled in President Panel.`, 'warning'); return; }
+      FDT_ALLIANCE_TASKS.forEach(t => tasks.delete(t));
+    }
     tasks.add(task);
   } else tasks.delete(task);
   await updateFrostdragonTask(playerId, [...tasks]);
@@ -766,6 +836,7 @@ async function loadFdtSettings() {
     const lock=document.getElementById('fdt-lock-btn'); if(lock) lock.textContent=fdtSettings.locked?'Unlock roster':'Lock roster';
     updateFdtClock();
   } catch(e) { console.warn('FDT settings not loaded; run supabase_frostdragon_column.sql',e); }
+  await loadFdtAllianceConfig();
   loadFdtChecklist();
 }
 // ---- Admin phase checklist: stored on the server (footer_settings.frostdragon_checklist, jsonb) ----
@@ -946,7 +1017,7 @@ async function refreshFdtSummary() {
     const alliances=[...new Set((data||[]).map(p=>p.alliance).filter(Boolean))].slice(0,5);
     const tasks=Object.fromEntries(FDT_TASKS.map(t=>[t,players.filter(p=>parseFdtTasks(p.frostdragon_task).includes(t)).length]));
     const tyrants=tasks['Tyrant Candidate'], captains=tasks['Rally Captain'];
-    const cards=[`Roster: ${players.length}`, `Total power: ${players.reduce((s,p)=>s+(Number(p.troops_power)||0),0).toLocaleString('en-US')}`, ...alliances.map(a=>`${a}: ${players.filter(p=>p.alliance===a).length} / ${FDT_MAX_PER_ALLIANCE}`), ...FDT_TASKS.map(t=>`${t}: ${tasks[t]}`)];
+    const cards=[`Roster: ${players.length}`, `Total power: ${players.reduce((s,p)=>s+(Number(p.troops_power)||0),0).toLocaleString('en-US')}`, ...alliances.map(a=>`${a}: ${players.filter(p=>p.alliance===a).length} / ${FDT_MAX_PER_ALLIANCE}`), ...FDT_TASKS.map(t=>`${FDT_ALLIANCE_TASKS.includes(t) ? fdtAllianceLabel(t) : t}: ${tasks[t]}`)];
     el.innerHTML=cards.map(t=>`<div style="padding:10px;border-radius:8px;background:rgba(15,23,42,.75);border:1px solid #334155">${escapeHtml(t)}</div>`).join('');
     let warnings=[];
     if(tyrants>1)warnings.push(`⚠ ${tyrants} Tyrant Candidates assigned; keep to one.`);
@@ -986,7 +1057,7 @@ document.addEventListener('keydown', event => {
 document.addEventListener('DOMContentLoaded',()=>{
   if(fdtClockTimer)clearInterval(fdtClockTimer);
   fdtClockTimer=setInterval(updateFdtClock,1000);
-  setInterval(()=>{if(typeof getBattleTheme==='function'&&getBattleTheme()==='frostdragon'){loadFdtSettings();refreshFdtSummary();}},60000);
+  setInterval(()=>{if(typeof getBattleTheme==='function'&&getBattleTheme()==='frostdragon'){loadFdtSettings();refreshFdtSummary();}},30000);
 });
 
 // Show/hide the FDT UI based on theme + current page.
