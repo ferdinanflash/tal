@@ -365,7 +365,7 @@ function getFdtChartData() {
   const power = p => Number(p.troops_power) || 0;
   const byPower = (a, b) => power(b) - power(a);
   const groupOf = p => FDT_ALLIANCE_TASKS.find(g => parseFdtTasks(p.frostdragon_task).includes(g));
-  // Display order: Alliance A first, then Alliance B, then players without a group; highest power first inside each group.
+  // Display order follows the enabled alliance groups, then unassigned players; highest power first inside each group.
   const groupIndex = p => { const i = FDT_ALLIANCE_TASKS.indexOf(groupOf(p)); return i < 0 ? FDT_ALLIANCE_TASKS.length : i; };
   const byGroupThenPower = (a, b) => groupIndex(a) - groupIndex(b) || byPower(a, b);
   const groupRows = [...fdtEnabledAllianceTasks(), ...FDT_ALLIANCE_TASKS.filter(g => !fdtEnabledAllianceTasks().includes(g) && all.some(p => parseFdtTasks(p.frostdragon_task).includes(g)))].map(g => {
@@ -434,7 +434,7 @@ function renderFdtCharts() {
   const editCell = p => {
     const g = groupOf(p) || '';
     const sel = parseFdtTasks(p.frostdragon_task);
-    const groupSel = `<select class="fdt-edit-select" aria-label="Group" onchange="setFdtPlayerGroup(${Number(p.id)}, this.value)"><option value="">No group</option>${FDT_ALLIANCE_TASKS.map(a => `<option value="${a}" ${g === a ? 'selected' : ''}>${a}</option>`).join('')}</select>`;
+    const groupSel = `<select class="fdt-edit-select" aria-label="Group" onchange="setFdtPlayerGroup(${Number(p.id)}, this.value)"><option value="">No group</option>${[...new Set([...fdtEnabledAllianceTasks(), ...(g ? [g] : [])])].map(a => `<option value="${a}" ${g === a ? 'selected' : ''}>${escapeHtml(fdtAllianceLabel(a))}</option>`).join('')}</select>`;
     const roleTasks = FDT_TASKS.filter(t => !FDT_ALLIANCE_TASKS.includes(t));
     const picker = `<details class="fdt-task-picker fdt-edit-picker" data-pid="${Number(p.id)}"><summary>Tasks (${sel.filter(t => !FDT_ALLIANCE_TASKS.includes(t)).length})</summary><div class="fdt-task-options">${roleTasks.map(t => `<label><input type="checkbox" ${sel.includes(t) ? 'checked' : ''} onchange="toggleFrostdragonTask(${Number(p.id)}, '${t}', this.checked)"><span>${escapeHtml(t)}</span></label>`).join('')}</div></details>`;
     return `<td class="fdt-edit-cell">${groupSel}${picker}<button type="button" class="fdt-mini-btn fdt-edit-remove" title="Remove from Frostdragon roster" onclick="removeFdtPlayerFromChart(${Number(p.id)})">🗑</button></td>`;
