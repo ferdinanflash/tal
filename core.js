@@ -186,6 +186,7 @@ let authReadyResolve;
 const authReady = new Promise(resolve => { authReadyResolve = resolve; });
 let currentStaffUsername = null;
 let currentStaffRoleKey = null;
+let currentAuthAccessToken = null;
 let viewMode = 'ALLIANCE'; // 'ALLIANCE' or 'LEGION'
 let currentSelection = 'ARX'; // Alliance name or 'Legion 1' / 'Legion 2'
 let loadedTroopsData = [];
@@ -229,30 +230,54 @@ document.addEventListener("DOMContentLoaded", () => {
             console.warn('Unable to subscribe to staff auth changes:', error);
         }
 
-        // Restore session and global theme in the background. Navigation,
-        // controls, clock, and footer initialize independently.
+        // Restore auth without allowing a slow mobile storage read to block
+        // public data. After 4s, continue as Guest; if the real session arrives
+        // later, apply it and refresh the personalized data in the background.
         (async () => {
+            const sessionRequest = client.auth.getSession();
+            let timeoutId;
             try {
-                const result = await client.auth.getSession();
-                const session = result?.data?.session || null;
+                const outcome = await Promise.race([
+                    sessionRequest.then(value => ({ value })),
+                    new Promise(resolve => {
+                        timeoutId = setTimeout(() => resolve({ timedOut: true }), 4000);
+                    })
+                ]);
+
+                if (outcome.timedOut) {
+                    console.warn('[TAL] Auth restore timed out; starting in Guest mode.');
+                    applyAuthSession(null);
+                    if (authReadyResolve) authReadyResolve();
+                    if (typeof fetchData === 'function') fetchData();
+                    if (typeof loadWosPowerSnapshot === 'function') loadWosPowerSnapshot();
+
+                    sessionRequest.then(result => {
+                        const lateSession = result?.data?.session || null;
+                        applyAuthSession(lateSession);
+                        if (typeof fetchData === 'function') fetchData();
+                        if (typeof loadWosPowerSnapshot === 'function') loadWosPowerSnapshot(true);
+                    }).catch(error => console.warn('[TAL] Late auth restore failed:', error));
+                    return;
+                }
+
+                const session = outcome.value?.data?.session || null;
                 applyAuthSession(session);
                 if (authReadyResolve) authReadyResolve();
-
-                // Start public roster data only after Supabase finishes restoring
-                // its session and releases the auth lock.
                 if (typeof fetchData === 'function') fetchData();
                 if (typeof loadWosPowerSnapshot === 'function') loadWosPowerSnapshot();
 
-                // President-selected Battle Theme remains Supabase-owned.
                 if (typeof loadGlobalBattleTheme === 'function') {
-                    await loadGlobalBattleTheme({ silent: true, forceApply: true });
+                    loadGlobalBattleTheme({ silent: true, forceApply: true })
+                        .catch(error => console.warn('[TAL] Battle theme load failed:', error));
                 }
             } catch (error) {
                 console.warn('Staff session restore failed; continuing in guest mode:', error);
                 try { applyAuthSession(null); } catch (_) {}
+                if (authReadyResolve) authReadyResolve();
                 if (typeof fetchData === 'function') fetchData();
                 if (typeof loadWosPowerSnapshot === 'function') loadWosPowerSnapshot();
             } finally {
+                if (timeoutId) clearTimeout(timeoutId);
                 if (authReadyResolve) authReadyResolve();
             }
         })();
@@ -343,6 +368,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 function applyAuthSession(session) {
+    currentAuthAccessToken = session?.access_token || null;
     isAdmin = !!session;
     currentStaffUsername = session ? staffEmailToUsername(session.user.email) : null;
     currentStaffRoleKey = session ? (session.user.app_metadata?.role_key || currentStaffUsername) : null;
