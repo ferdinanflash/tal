@@ -205,7 +205,7 @@ function openFdtImageEditor(id, cx, cy) {
   const roleTasks = FDT_TASKS.filter(t => !FDT_ALLIANCE_TASKS.includes(t));
   pop.innerHTML = `<div class="fdt-ie-head"><div><strong>${escapeHtml(p.nickname || '-')}</strong><small>${escapeHtml(p.alliance || '-')} · ID ${escapeHtml(p.game_id || '-')} · ${(Number(p.troops_power) || 0).toLocaleString('en-US')}</small></div><button type="button" class="fdt-ie-close" aria-label="Close" onclick="closeFdtImageEditor()">&times;</button></div>
     <label class="fdt-ie-label">Group</label>
-    <select class="fdt-edit-select" onchange="setFdtPlayerGroup(${Number(p.id)}, this.value)"><option value="">No group</option>${FDT_ALLIANCE_TASKS.map(a => `<option value="${a}" ${g === a ? 'selected' : ''}>${a}</option>`).join('')}</select>
+    <select class="fdt-edit-select" onchange="setFdtPlayerGroup(${Number(p.id)}, this.value)"><option value="">No group</option>${[...new Set([...fdtEnabledAllianceTasks(), ...(g ? [g] : [])])].map(a => `<option value="${a}" ${g === a ? 'selected' : ''}>${escapeHtml(fdtAllianceLabel(a))}</option>`).join('')}</select>
     <label class="fdt-ie-label">Tasks</label>
     <div class="fdt-ie-tasks">${roleTasks.map(t => `<label><input type="checkbox" ${sel.includes(t) ? 'checked' : ''} onchange="toggleFrostdragonTask(${Number(p.id)}, '${t}', this.checked)"><span>${escapeHtml(t)}</span></label>`).join('')}</div>
     <div class="fdt-ie-actions"><button type="button" class="fdt-mini-btn fdt-edit-remove" onclick="removeFdtPlayerFromChart(${Number(p.id)})">🗑 Remove from roster</button></div>`;
@@ -427,8 +427,8 @@ function renderFdtCharts() {
   }
   const maxCount = Math.max(FDT_MAX_PER_ALLIANCE, ...d.groupRows.map(g => g.count));
   const maxGroupPower = Math.max(1, ...d.groupRows.map(g => g.power));
-  const countChart = fdtBarRows(d.groupRows.map(g => ({ label: g.label, value: g.count, color: fdtColorOf(g.label), display: `${g.count} / ${FDT_MAX_PER_ALLIANCE}` })), maxCount, { cap: FDT_MAX_PER_ALLIANCE });
-  const powerChart = fdtBarRows(d.groupRows.map(g => ({ label: g.label, value: g.power, color: fdtColorOf(g.label), display: fdtCompactPower(g.power), sub: g.power.toLocaleString('en-US') })), maxGroupPower);
+  const countChart = fdtBarRows(d.groupRows.map(g => ({ label: fdtAllianceLabel(g.label), value: g.count, color: fdtColorOf(g.label), display: `${g.count} / ${FDT_MAX_PER_ALLIANCE}` })), maxCount, { cap: FDT_MAX_PER_ALLIANCE });
+  const powerChart = fdtBarRows(d.groupRows.map(g => ({ label: fdtAllianceLabel(g.label), value: g.power, color: fdtColorOf(g.label), display: fdtCompactPower(g.power), sub: g.power.toLocaleString('en-US') })), maxGroupPower);
 
   const maxTask = Math.max(1, ...d.taskCounts.map(t => t.players.length));
   const editCell = p => {
@@ -1016,7 +1016,7 @@ async function refreshFdtSummary() {
     const alliances=[...new Set((data||[]).map(p=>p.alliance).filter(Boolean))].slice(0,5);
     const tasks=Object.fromEntries(FDT_TASKS.map(t=>[t,players.filter(p=>parseFdtTasks(p.frostdragon_task).includes(t)).length]));
     const tyrants=tasks['Tyrant Candidate'], captains=tasks['Rally Captain'];
-    const cards=[`Roster: ${players.length}`, `Total power: ${players.reduce((s,p)=>s+(Number(p.troops_power)||0),0).toLocaleString('en-US')}`, ...alliances.map(a=>`${a}: ${players.filter(p=>p.alliance===a).length} / ${FDT_MAX_PER_ALLIANCE}`), ...FDT_TASKS.map(t=>`${t}: ${tasks[t]}`)];
+    const cards=[`Roster: ${players.length}`, `Total power: ${players.reduce((s,p)=>s+(Number(p.troops_power)||0),0).toLocaleString('en-US')}`, ...alliances.map(a=>`${a}: ${players.filter(p=>p.alliance===a).length} / ${FDT_MAX_PER_ALLIANCE}`), ...FDT_TASKS.map(t=>`${FDT_ALLIANCE_TASKS.includes(t) ? fdtAllianceLabel(t) : t}: ${tasks[t]}`)];
     el.innerHTML=cards.map(t=>`<div style="padding:10px;border-radius:8px;background:rgba(15,23,42,.75);border:1px solid #334155">${escapeHtml(t)}</div>`).join('');
     let warnings=[];
     if(tyrants>1)warnings.push(`⚠ ${tyrants} Tyrant Candidates assigned; keep to one.`);
