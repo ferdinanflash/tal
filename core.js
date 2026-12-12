@@ -195,33 +195,49 @@ let isTableLoading = false;
 let snowEnabled = localStorage.getItem('snowEnabled') !== 'false'; // default: on
 let snowIntervalId = null;
 
-document.addEventListener("DOMContentLoaded", async () => {
+document.addEventListener("DOMContentLoaded", () => {
     initOpeningAnimation();
     const client = getSupabase();
     if (client) {
-        // Restore session from Supabase's own (encrypted, HttpOnly-adjacent) storage
-        // instead of trusting a plain sessionStorage flag anyone could set by hand.
-        const { data: { session } } = await client.auth.getSession();
-        applyAuthSession(session);
-
-        if (authReadyResolve) authReadyResolve();
-
-        // Load the site-wide Battle Theme from Supabase before the first data
-        // render. President-selected theme is global; never use localStorage
-        // as the source of truth for Battle mode.
-        if (typeof loadGlobalBattleTheme === 'function') {
-            await loadGlobalBattleTheme({ silent: true, forceApply: true });
+        // Subscribe immediately, but never let Auth storage delay the rest of
+        // the page bootstrap. Session restoration can be slow on mobile/cold start.
+        try {
+            client.auth.onAuthStateChange((_event, session) => {
+                try {
+                    applyAuthSession(session);
+                    fetchData();
+                } catch (error) {
+                    console.warn('Unable to apply restored staff session:', error);
+                }
+            });
+        } catch (error) {
+            console.warn('Unable to subscribe to staff auth changes:', error);
         }
 
-        // Keep isAdmin in sync if the session refreshes, expires, or the user
-        // signs in/out in another tab.
-        client.auth.onAuthStateChange((_event, session) => {
-            applyAuthSession(session);
-            fetchData();
-        });
+        // Restore session and global theme in the background. Navigation,
+        // controls, clock, and footer initialize independently.
+        (async () => {
+            try {
+                const result = await client.auth.getSession();
+                const session = result?.data?.session || null;
+                applyAuthSession(session);
+                if (authReadyResolve) authReadyResolve();
+
+                // President-selected Battle Theme remains Supabase-owned.
+                if (typeof loadGlobalBattleTheme === 'function') {
+                    await loadGlobalBattleTheme({ silent: true, forceApply: true });
+                }
+            } catch (error) {
+                console.warn('Staff session restore failed; continuing in guest mode:', error);
+                try { applyAuthSession(null); } catch (_) {}
+            } finally {
+                if (authReadyResolve) authReadyResolve();
+            }
+        })();
+    } else if (authReadyResolve) {
+        authReadyResolve();
     }
 
-    if (authReadyResolve) authReadyResolve(); // no-op if already resolved
     loadFooterInfo();
     loadLegionSchedules();
     startLiveClock();
