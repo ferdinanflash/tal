@@ -45,8 +45,8 @@ async function openAddLegionModal() {
     // Task picker (Frostdragon only: tasks are stored in frostdragon_task)
     const taskGroup = document.getElementById('legion-assign-task-group');
     if (frost && typeof FDT_TASKS !== 'undefined') {
-        document.getElementById('legion-assign-task-options').innerHTML = FDT_TASKS.map(t =>
-            `<label class="legion-assign-task-chip"><input type="checkbox" value="${escapeHtml(t)}" onchange="onLegionAssignTaskToggle(this)"><span>${escapeHtml(t)}</span></label>`
+        document.getElementById('legion-assign-task-options').innerHTML = FDT_TASKS.filter(t => !FDT_ALLIANCE_TASKS.includes(t) || fdtEnabledAllianceTasks().includes(t)).map(t =>
+            `<label class="legion-assign-task-chip"><input type="checkbox" value="${escapeHtml(t)}" onchange="onLegionAssignTaskToggle(this)"><span>${escapeHtml(FDT_ALLIANCE_TASKS.includes(t) ? fdtAllianceLabel(t) : t)}</span></label>`
         ).join('');
         taskGroup.classList.remove('hidden');
     } else {
@@ -120,7 +120,7 @@ function onLegionAssignPlayerChange() {
     box.querySelectorAll('input[type="checkbox"]').forEach(cb => { cb.checked = tasks.includes(cb.value); });
 }
 
-// Alliance A / B are mutually exclusive, same rule as the roster task picker.
+// Alliance A / B / C are mutually exclusive, same rule as the roster task picker.
 function onLegionAssignTaskToggle(cb) {
     if (!cb.checked || typeof FDT_ALLIANCE_TASKS === 'undefined' || !FDT_ALLIANCE_TASKS.includes(cb.value)) return;
     document.querySelectorAll('#legion-assign-task-options input[type="checkbox"]').forEach(other => {
@@ -340,7 +340,7 @@ function openBulkRemoveModal() {
         const noTask = loadedTroopsData.filter(p => parseFdtTasks(p.frostdragon_task).length === 0).length;
         taskEl.innerHTML = `<option value="">All Tasks</option>` +
             FDT_TASKS.filter(t => withTask(t) > 0)
-                .map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)} (${withTask(t)})</option>`).join('') +
+                .map(t => `<option value="${escapeHtml(t)}">${escapeHtml(FDT_ALLIANCE_TASKS.includes(t) ? fdtAllianceLabel(t) : t)} (${withTask(t)})</option>`).join('') +
             (noTask > 0 ? `<option value="__none__">No task assigned (${noTask})</option>` : '');
     } else {
         taskEl.innerHTML = '';
@@ -500,8 +500,8 @@ async function openBulkAssignModal() {
     const showTasks = frost && typeof FDT_TASKS !== 'undefined';
     taskGroup.classList.toggle('hidden', !showTasks);
     if (showTasks) {
-        document.getElementById('bulk-assign-task-options').innerHTML = FDT_TASKS.map(t =>
-            `<label class="legion-assign-task-chip"><input type="checkbox" value="${escapeHtml(t)}" onchange="onBulkAssignTaskToggle(this)"><span>${escapeHtml(t)}</span></label>`
+        document.getElementById('bulk-assign-task-options').innerHTML = FDT_TASKS.filter(t => !FDT_ALLIANCE_TASKS.includes(t) || fdtEnabledAllianceTasks().includes(t)).map(t =>
+            `<label class="legion-assign-task-chip"><input type="checkbox" value="${escapeHtml(t)}" onchange="onBulkAssignTaskToggle(this)"><span>${escapeHtml(FDT_ALLIANCE_TASKS.includes(t) ? fdtAllianceLabel(t) : t)}</span></label>`
         ).join('');
         document.getElementById('bulk-assign-task-mode').value = 'add';
     }
