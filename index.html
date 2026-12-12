@@ -33,7 +33,7 @@
 				<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 				<link rel="icon" href="icons/favicon.ico" sizes="any">
 				<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-				<link rel="stylesheet" href="style.css?v=89">
+				<link rel="stylesheet" href="style.css?v=90">
 
 
 
@@ -418,6 +418,7 @@
 							<option value="">All Alliances</option>
 						</select>
 						<button id="fdt-chart-toggle-btn" class="btn-apply fdt-chart-toggle-btn" type="button" onclick="toggleFdtChartView()" aria-pressed="false">📊 View as Chart</button>
+						<button id="fdt-can-join-export-btn" class="btn-apply fdt-can-join-export-btn" type="button" onclick="exportFdtCanJoinRoster()">⬇ Export Can Join</button>
 					</div>
 					<span id="last-updated-text" class="last-updated-text">Last updated: -</span>
 				</div>
@@ -1329,7 +1330,7 @@
 </div>
 </div>
 
-	<script src="frostdragon.js?v=18"></script>
+	<script src="frostdragon.js?v=19"></script>
 	<script src="foundry.js?v=49"></script>
 	<script>
 	  // Load public State 3475 alliance totals for the alliance menu.
@@ -1348,7 +1349,7 @@
 
 	    window.addEventListener('load', async () => {
 	      try {
-	        const registration = await navigator.serviceWorker.register('./sw.js?v=64', { updateViaCache: 'none' });
+	        const registration = await navigator.serviceWorker.register('./sw.js?v=65', { updateViaCache: 'none' });
 	        // Check immediately on every visit, then again when the tab returns online/visible.
 	        await registration.update();
 	        const refreshWorker = () => {
