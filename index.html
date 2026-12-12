@@ -50,7 +50,7 @@
 					<script src="export.js?v=21" defer></script>
 					<script src="footer.js?v=18" defer></script>
 					<script src="effects.js?v=22" defer></script>
-					<script src="president-panel.js?v=17" defer></script>
+					<script src="president-panel.js?v=18" defer></script>
 					<script src="redeem.js?v=4" defer></script>
 					<script src="statetracker.js?v=35" defer></script>
 				</head>
@@ -416,8 +416,6 @@
 						<label for="fdt-alliance-filter">View by Alliance</label>
 						<select id="fdt-alliance-filter" class="alliance-filter-select" onchange="handleFdtAllianceFilter(this.value)">
 							<option value="">All Alliances</option>
-							<option value="Alliance A">Alliance A</option>
-							<option value="Alliance B">Alliance B</option>
 						</select>
 						<button id="fdt-chart-toggle-btn" class="btn-apply fdt-chart-toggle-btn" type="button" onclick="toggleFdtChartView()" aria-pressed="false">📊 View as Chart</button>
 					</div>
@@ -692,6 +690,17 @@
 					<h3><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#swords-icon"></use></svg> Battle / Legion Management</h3>
 					<p id="pp-battle-description">Manage the existing Legion rosters and player assignments.</p>
 					<div class="pp-actions-row"><button class="btn-apply legion-action-btn" onclick="presidentOpenBattle('Legion 1')">Open Battle 1</button><button id="pp-legion2-btn" class="btn-apply legion-action-btn" onclick="presidentOpenBattle('Legion 2')">Open Battle 2</button></div>
+				</div>
+
+				<div class="pp-card pp-wide" id="pp-fdt-alliances-card">
+					<h3>🐉 Frostdragon Tyrant — Alliance Groups &amp; TAG</h3>
+					<p>Alliance A and B stay enabled. Enable Alliance C to add a third group to the roster, filters, chart and Dragonite assignment. Enter any manual TAG text for each group.</p>
+					<div class="pp-fdt-alliance-list">
+						<div class="pp-fdt-alliance-row"><strong>Alliance A</strong><label class="pp-fdt-tag-field"><span>TAG</span><input id="pp-fdt-alliance-A-tag" type="text" maxlength="24" placeholder="e.g. IDN" autocomplete="off"></label><button class="btn-apply" type="button" onclick="saveFdtAllianceTag('A')">Save TAG</button><span id="pp-fdt-alliance-A-status" class="pp-fdt-status">Enabled</span></div>
+						<div class="pp-fdt-alliance-row"><strong>Alliance B</strong><label class="pp-fdt-tag-field"><span>TAG</span><input id="pp-fdt-alliance-B-tag" type="text" maxlength="24" placeholder="e.g. ARX" autocomplete="off"></label><button class="btn-apply" type="button" onclick="saveFdtAllianceTag('B')">Save TAG</button><span id="pp-fdt-alliance-B-status" class="pp-fdt-status">Enabled</span></div>
+						<div class="pp-fdt-alliance-row" id="pp-fdt-alliance-C-row"><strong>Alliance C</strong><label class="pp-toggle-label"><input type="checkbox" id="pp-fdt-alliance-C-enabled" onchange="setFdtAllianceEnabled('C', this.checked)"><span>Enable Alliance C</span></label><label class="pp-fdt-tag-field"><span>TAG</span><input id="pp-fdt-alliance-C-tag" type="text" maxlength="24" placeholder="e.g. ZXC" autocomplete="off"></label><button class="btn-apply" type="button" onclick="saveFdtAllianceTag('C')">Save TAG</button><span id="pp-fdt-alliance-C-status" class="pp-fdt-status">Disabled</span></div>
+					</div>
+					<div class="pp-feature-note">Disabling Alliance C hides it from new assignments but preserves its existing player assignments and saved TAG.</div>
 				</div>
 
 				<div class="pp-card" id="pp-legion-visibility-card">
@@ -1320,7 +1329,7 @@
 </div>
 </div>
 
-	<script src="frostdragon.js?v=17"></script>
+	<script src="frostdragon.js?v=18"></script>
 	<script src="foundry.js?v=49"></script>
 	<script>
 	  // Load public State 3475 alliance totals for the alliance menu.
@@ -1339,7 +1348,7 @@
 
 	    window.addEventListener('load', async () => {
 	      try {
-	        const registration = await navigator.serviceWorker.register('./sw.js?v=63', { updateViaCache: 'none' });
+	        const registration = await navigator.serviceWorker.register('./sw.js?v=64', { updateViaCache: 'none' });
 	        // Check immediately on every visit, then again when the tab returns online/visible.
 	        await registration.update();
 	        const refreshWorker = () => {
