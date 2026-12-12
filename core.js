@@ -4,6 +4,20 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 // =================================================================
 
 // ================= SECURITY HELPERS =================
+// Storage can be unavailable in privacy-restricted mobile browsers. Keep the UI usable.
+function safeStorageGet(key, fallback = null) {
+    try { const value = window.localStorage.getItem(key); return value == null ? fallback : value; }
+    catch (_) { return fallback; }
+}
+function safeStorageSet(key, value) {
+    try { window.localStorage.setItem(key, String(value)); return true; }
+    catch (_) { return false; }
+}
+function safeStorageRemove(key) {
+    try { window.localStorage.removeItem(key); return true; }
+    catch (_) { return false; }
+}
+
 // Escapes a value for safe insertion into innerHTML, including inside
 // single- or double-quoted HTML attributes (covers onclick="...'${x}'...").
 function escapeHtml(value) {
@@ -192,11 +206,10 @@ let lastUpdatedAt = null;
 let isTableLoading = false;
 
 // ================= SNOWFALL TOGGLE STATE =================
-let snowEnabled = localStorage.getItem('snowEnabled') !== 'false'; // default: on
+let snowEnabled = safeStorageGet('snowEnabled', 'true') !== 'false'; // default: on
 let snowIntervalId = null;
 
 document.addEventListener("DOMContentLoaded", () => {
-    initOpeningAnimation();
     const client = getSupabase();
     if (client) {
         // Subscribe immediately, but never let Auth storage delay the rest of
@@ -335,7 +348,12 @@ function applyAuthSession(session) {
 function getSupabase() {
     if (!supabaseClient) {
         if (typeof window.supabase !== 'undefined') {
-            supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+            try {
+                supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+            } catch (error) {
+                console.error("Supabase client initialization failed; continuing in guest mode:", error);
+                return null;
+            }
         } else {
             console.error("Supabase CDN library failed to load");
         }
