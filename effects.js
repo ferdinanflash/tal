@@ -1,6 +1,17 @@
 // ================= OPENING ANIMATION =================
 // A short 2.5-second intro shown on every full page refresh.
+// This module owns the intro lifecycle so it still dismisses if core bootstrap fails.
 let openingAnimationFinished = false;
+document.addEventListener('DOMContentLoaded', () => {
+    try { initOpeningAnimation(); }
+    catch (error) {
+        console.error('Opening animation failed; removing overlay:', error);
+        document.getElementById('opening-animation')?.remove();
+        document.body.classList.remove('opening-active');
+        document.body.classList.add('christmas-intro-complete');
+        openingAnimationFinished = true;
+    }
+}, { once: true });
 
 function initOpeningAnimation() {
     const overlay = document.getElementById('opening-animation');
@@ -66,7 +77,7 @@ function stopSnowEffect() {
 
 function toggleSnowEffect() {
     snowEnabled = !snowEnabled;
-    localStorage.setItem('snowEnabled', snowEnabled ? 'true' : 'false');
+    safeStorageSet('snowEnabled', snowEnabled ? 'true' : 'false');
     updateSnowToggleUI();
     if (snowEnabled) {
         startSnowEffect();
