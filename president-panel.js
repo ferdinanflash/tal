@@ -665,7 +665,7 @@ async function presidentClearAllTroops() {
 function presidentClearLocalSettings() {
     if (!canOpenPresidentPanel()) return;
     showCustomConfirm("Reset this browser's local snow preference? The global Battle Theme is stored in Supabase and will not be changed.", () => {
-        localStorage.removeItem('snowEnabled');
+        safeStorageRemove('snowEnabled');
         loadGlobalBattleTheme({silent: false, forceApply: true});
         location.reload();
     }, '#f59e0b');
