@@ -95,6 +95,7 @@ function formatFdtTaskChips(value) {
   const multi = tasks.includes(FDT_DRAGONITE_TASK) && tasks.some(t => !FDT_ALLIANCE_TASKS.includes(t) && t !== FDT_DRAGONITE_TASK);
   return tasks.length ? tasks.map(t => `<span class="fdt-task-chip${FDT_ALLIANCE_TASKS.includes(t) ? ' fdt-task-chip--alliance' : ''}${t === FDT_DRAGONITE_TASK ? ' fdt-task-chip--dragonite' : ''}"${t === FDT_DRAGONITE_TASK && multi ? ' title="Multitask: other duties until Dragonite opens (75 min after Battlefield opens)"' : ''}>${escapeHtml(FDT_ALLIANCE_TASKS.includes(t) ? fdtAllianceLabel(t) : t)}${t === FDT_DRAGONITE_TASK && multi ? ' ⇄' : ''}</span>`).join(' ') : '<span class="fdt-task-empty">—</span>';
 }
+let fdtAllianceFilter = '';
 let fdtSettings = { open: null, deadline: null, locked: false };
 let fdtClockTimer = null;
 let fdtLockRequestInFlight = false;
