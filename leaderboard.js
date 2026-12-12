@@ -30,24 +30,12 @@ function wosPlayerPowerValue(player) {
     return wosPowerNumber(player.power ?? player.score ?? player.total_power ?? player.totalPower);
 }
 async function loadWosPowerSnapshot(force = false) {
-    // Resolve the active Supabase identity BEFORE consulting the cache.
-    // Otherwise an anonymous snapshot (Power=null) can remain cached after
-    // a staff member signs in, while the UI already reveals Game IDs.
-    let readToken = SUPABASE_ANON_KEY;
-    let authKey = 'anonymous';
-    if (typeof supabaseClient !== 'undefined' && supabaseClient && supabaseClient.auth) {
-        try {
-            const sessionResult = await supabaseClient.auth.getSession();
-            const session = sessionResult && sessionResult.data && sessionResult.data.session;
-            const accessToken = session && session.access_token;
-            if (accessToken) {
-                readToken = accessToken;
-                authKey = session.user && session.user.id ? String(session.user.id) : 'authenticated-session';
-            }
-        } catch (sessionError) {
-            console.warn('[TAL] Could not read Supabase session for Power snapshot:', sessionError);
-        }
-    }
+    // Auth state is supplied by core.js. Do not call getSession() again here:
+    // overlapping Auth lock reads can stall the Power request on mobile browsers.
+    let readToken = (typeof currentAuthAccessToken !== 'undefined' && currentAuthAccessToken)
+        ? currentAuthAccessToken
+        : SUPABASE_ANON_KEY;
+    let authKey = (typeof isAdmin !== 'undefined' && isAdmin) ? 'authenticated-session' : 'anonymous';
 
     if (wosPowerCacheAuthKey !== authKey) {
         wosPowerSnapshot = null;
@@ -346,7 +334,8 @@ async function fetchData() {
             });
         }
 
-        await loadWosPowerSnapshot();
+        // Power is independent from roster data; never hold the roster render on this API.
+        if (typeof loadWosPowerSnapshot === 'function') loadWosPowerSnapshot();
 
         // Capture the original rank (based on the sorted fetch order) so it stays
         // stable even when the user later searches, sorts, or paginates the table.
