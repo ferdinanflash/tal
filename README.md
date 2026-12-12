@@ -4,7 +4,7 @@ A roster and leaderboard management site for state **3475** in *Whiteout Surviva
 It tracks Troops Power for five alliances and manages battle rosters for two event modes:
 
 - **Tundra Arm League (TAL)**: Legion 1 and Legion 2 (max 30 Battle, max 20 Substitute).
-- **Frostdragon Tyrant (FDT)**: a single Battle Group with two alliance groups (Alliance A and B, max 60 players each) and no substitutes.
+- **Frostdragon Tyrant (FDT)**: a single Battle Group with two or three alliance groups (Alliance A, B and optional C, max 60 players each) and no substitutes.
 
 Live: <https://tal.3475.web.id>
 
@@ -133,7 +133,7 @@ Upload the whole folder to the configured static host. The `CNAME` file holds th
 5. Set **Battlefield Open** and the roster deadline. The homepage **Set Schedule** in Frostdragon mode shares this same Battlefield Open value, so both locations stay synchronized.
 6. Lock the roster when final.
 
-Roster rules in use: Rally Captain = top 1-6 (including the Tyrant Candidate); Capital Reinforcer/Defense need at least 3,300 power; each Spire has 6 players per alliance including 1 Rally Lead; max 60 players per alliance.
+Roster rules in use: (per alliance group, applied by **Auto-assign Strategy** and **Import Can Join**) Rally Captain = top 6, one Tyrant Candidate overall; 8 lowest = Dragonite Collectors; Capital Reinforcer/Defense need at least 3,300 power (collectors excepted); each Spire has 6 players per alliance including 1 Rally Lead; max 60 players per alliance.
 
 ## Reset FDT tasks (SQL)
 

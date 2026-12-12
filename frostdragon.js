@@ -153,6 +153,7 @@ function updateFdtAllianceFilterUi() {
     const n = battlePlayers.filter(p => parseFdtTasks(p.frostdragon_task).includes(opt.value)).length;
     opt.textContent = `${fdtAllianceLabel(opt.value)} (${n})`;
   });
+  document.getElementById('fdt-can-join-import-btn')?.classList.toggle('hidden', !canOpenPresidentPanel());
   select.value = fdtAllianceFilter;
   applyFdtChartMode();
 }
@@ -1100,7 +1101,7 @@ async function refreshFdtSummary() {
     const alliances=[...new Set((data||[]).map(p=>p.alliance).filter(Boolean))].slice(0,5);
     const tasks=Object.fromEntries(FDT_TASKS.map(t=>[t,players.filter(p=>parseFdtTasks(p.frostdragon_task).includes(t)).length]));
     const tyrants=tasks['Tyrant Candidate'], captains=tasks['Rally Captain'];
-    const cards=[`Roster: ${players.length}`, `Total power: ${players.reduce((s,p)=>s+(Number(p.troops_power)||0),0).toLocaleString('en-US')}`, ...alliances.map(a=>`${a}: ${players.filter(p=>p.alliance===a).length} / ${FDT_MAX_PER_ALLIANCE}`), ...FDT_TASKS.map(t=>`${FDT_ALLIANCE_TASKS.includes(t) ? fdtAllianceLabel(t) : t}: ${tasks[t]}`)];
+    const cards=[`Roster: ${players.length}`, `Total power: ${players.reduce((s,p)=>s+(Number(p.troops_power)||0),0).toLocaleString('en-US')}`, ...alliances.map(a=>`${a}: ${players.filter(p=>p.alliance===a).length} / ${FDT_MAX_PER_ALLIANCE}`), ...FDT_TASKS.filter(t=>!FDT_ALLIANCE_TASKS.includes(t)||fdtEnabledAllianceTasks().includes(t)||tasks[t]).map(t=>`${FDT_ALLIANCE_TASKS.includes(t) ? fdtAllianceLabel(t) : t}: ${tasks[t]}`)];
     el.innerHTML=cards.map(t=>`<div style="padding:10px;border-radius:8px;background:rgba(15,23,42,.75);border:1px solid #334155">${escapeHtml(t)}</div>`).join('');
     let warnings=[];
     if(tyrants>1)warnings.push(`⚠ ${tyrants} Tyrant Candidates assigned; keep to one.`);
@@ -1229,4 +1230,220 @@ function updateFdtStatus() {
   }
   chips.push(rosterChip);
   el.innerHTML = chips.join('');
+}
+
+// ---- Import from a Can Join export (CSV/JSON) and auto-fill the roster into 2 or 3 alliance groups ----
+let fdtImportPool = [];
+let fdtImportBusy = false;
+
+// CSV parser that supports quoted commas, quotes and line breaks.
+function parseFdtCsv(text) {
+  const rows = []; let row = [], cell = '', quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) {
+      if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+      else if (c === '"') quoted = false;
+      else cell += c;
+    } else if (c === '"') quoted = true;
+    else if (c === ',' || c === ';' || c === '\t') { row.push(cell); cell = ''; }
+    else if (c === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; }
+    else if (c !== '\r') cell += c;
+  }
+  if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+  const head = (rows.shift() || []).map(h => h.trim().toLowerCase());
+  return rows.map(r => Object.fromEntries(head.map((h, i) => [h, r[i] ?? ''])));
+}
+function parseFdtImportFile(name, text) {
+  const clean = text.replace(/^\uFEFF/, '');
+  let list;
+  if (/\.json$/i.test(name) || /^\s*[[{]/.test(clean)) {
+    const json = JSON.parse(clean);
+    list = Array.isArray(json) ? json : json.players;
+  } else list = parseFdtCsv(clean);
+  if (!Array.isArray(list)) throw new Error('No player list found in this file.');
+  const value = v => String(v ?? '').trim().replace(/^'/, '');
+  return list.map(p => ({ id: value(p?.id), gameId: value(p?.game_id) })).filter(p => p.id || p.gameId);
+}
+// Tag match first (e.g. an IDN player goes to the group tagged IDN), then fill the smallest group,
+// breaking ties by lowest total power. Strongest players are placed first. Max 60 per group.
+function planFdtImport(players, count) {
+  const groups = FDT_ALLIANCE_TASKS.slice(0, count).map(task => ({ task, tag: fdtAllianceTag(task).toLowerCase(), players: [], power: 0 }));
+  const power = p => Number(p.troops_power) || 0;
+  const add = (g, p) => { g.players.push(p); g.power += power(p); };
+  const rest = [], leftOut = [];
+  [...players].sort((a, b) => power(b) - power(a)).forEach(p => {
+    const own = groups.find(g => g.tag && g.tag === String(p.alliance || '').trim().toLowerCase());
+    if (!own) rest.push(p);
+    else if (own.players.length < FDT_MAX_PER_ALLIANCE) add(own, p);
+    else leftOut.push(p);
+  });
+  rest.forEach(p => {
+    const open = groups.filter(g => g.players.length < FDT_MAX_PER_ALLIANCE)
+      .sort((a, b) => a.players.length - b.players.length || a.power - b.power);
+    if (open.length) add(open[0], p); else leftOut.push(p);
+  });
+  return { groups, leftOut };
+}
+// Role rules per alliance group (same rules for 2 or 3 alliances):
+// top 6 = Rally Captain (the strongest player overall is also the single Tyrant Candidate),
+// lowest = Dragonite Collectors, next strongest 24 = Spire teams (6 each), then players with
+// at least 3,300 power alternate between Capital Reinforcer and Capital Defense.
+const FDT_CAPTAINS_PER_GROUP = 6;
+const FDT_SPIRE_TEAM_SIZE = 6;
+const FDT_CAPITAL_MIN_POWER = 3300;
+function planFdtStrategy(groups) {
+  const power = p => Number(p.troops_power) || 0;
+  const tasks = new Map();
+  const tyrant = groups.flatMap(g => g.players).sort((a, b) => power(b) - power(a))[0];
+  groups.forEach(g => {
+    const list = [...g.players].sort((a, b) => power(b) - power(a));
+    const give = (p, ...roles) => tasks.set(p.id, [...roles, g.task]);
+    list.splice(0, FDT_CAPTAINS_PER_GROUP).forEach(p =>
+      give(p, 'Rally Captain', ...(p.id === tyrant.id ? ['Tyrant Candidate'] : [])));
+    const collectors = list.splice(Math.max(0, list.length - FDT_DRAGONITE_DEFAULT_PER_GROUP));
+    collectors.forEach(p => give(p, FDT_PRE_DRAGONITE_TASK, FDT_DRAGONITE_TASK));
+    // Snake order (1234 4321) keeps the four Spire teams close in power.
+    list.splice(0, FDT_SPIRE_TEAM_SIZE * FDT_SPIRE_TASKS.length).forEach((p, i) => {
+      const n = i % FDT_SPIRE_TASKS.length;
+      const forward = Math.floor(i / FDT_SPIRE_TASKS.length) % 2 === 0;
+      give(p, FDT_SPIRE_TASKS[forward ? n : FDT_SPIRE_TASKS.length - 1 - n]);
+    });
+    let capital = 0;
+    list.forEach(p => {
+      if (power(p) >= FDT_CAPITAL_MIN_POWER) give(p, capital++ % 2 ? 'Capital Defense' : 'Capital Reinforcer');
+      else give(p);
+    });
+  });
+  return tasks;
+}
+async function fetchFdtAllPlayers() {
+  const all = [];
+  for (let offset = 0; ; offset += 1000) {
+    const { data, error } = await getSupabase().from('troops_power')
+      .select('id,game_id,alliance,troops_power,can_join,frostdragon_role,frostdragon_task')
+      .order('id', { ascending: true }).range(offset, offset + 999);
+    if (error) throw error;
+    all.push(...(data || []));
+    if (!data || data.length < 1000) return all;
+  }
+}
+function setFdtImportStatus(text) {
+  const el = document.getElementById('fdt-import-status');
+  if (el) el.textContent = text;
+}
+function syncFdtImportButtons() {
+  document.querySelectorAll('[data-fdt-import-count]').forEach(b => { b.disabled = fdtImportBusy || !fdtImportPool.length; });
+}
+async function openFdtImport() {
+  if (!canOpenPresidentPanel()) { showToast('President Panel access required.', 'warning'); return; }
+  await loadFdtSettings();
+  if (fdtSettings.locked) { showToast('Unlock the Frostdragon roster before importing.', 'warning'); return; }
+  fdtImportPool = [];
+  document.getElementById('fdt-import-file').value = '';
+  setFdtImportStatus('Choose the CSV or JSON file from "Export Can Join".');
+  syncFdtImportButtons();
+  document.getElementById('fdt-import-modal').classList.remove('hidden');
+}
+function closeFdtImport() {
+  if (!fdtImportBusy) document.getElementById('fdt-import-modal').classList.add('hidden');
+}
+async function onFdtImportFile(input) {
+  fdtImportPool = []; syncFdtImportButtons();
+  const file = input.files?.[0];
+  if (!file) return;
+  try {
+    const entries = parseFdtImportFile(file.name, await file.text());
+    const players = await fetchFdtAllPlayers();
+    const byId = new Map(players.map(p => [String(p.id), p]));
+    const byGameId = new Map(players.filter(p => p.game_id).map(p => [String(p.game_id), p]));
+    const found = new Map(); let missing = 0, cannot = 0;
+    entries.forEach(e => {
+      const exact = byId.get(e.id);
+      const p = exact && (!e.gameId || String(exact.game_id) === e.gameId) ? exact : byGameId.get(e.gameId);
+      if (!p) missing++;
+      else if (p.can_join === false) cannot++;
+      else found.set(p.id, p);
+    });
+    fdtImportPool = [...found.values()];
+    setFdtImportStatus(`${fdtImportPool.length} players ready` + (missing ? ` · ${missing} not found` : '') + (cannot ? ` · ${cannot} now Cannot Join` : '') + '. How many alliances?');
+  } catch (e) {
+    setFdtImportStatus('Unable to read this file: ' + (e.message || e));
+  }
+  syncFdtImportButtons();
+}
+async function applyFdtImport(count) {
+  if (fdtImportBusy || !fdtImportPool.length || ![2, 3].includes(count) || !canOpenPresidentPanel()) return;
+  fdtImportBusy = true; syncFdtImportButtons();
+  try {
+    await loadFdtSettings();
+    if (fdtSettings.locked) throw new Error('The roster is locked.');
+    const { groups, leftOut } = planFdtImport(fdtImportPool, count);
+    const lines = groups.map(g => `• ${fdtAllianceLabel(g.task)}: ${g.players.length} players`).join('\n');
+    if (!confirm(`Replace the Frostdragon roster with ${count} alliances?\n\n${lines}${leftOut.length ? `\n• Left out (over ${FDT_MAX_PER_ALLIANCE} per alliance): ${leftOut.length}` : ''}\n\nPlayers not listed here are removed from the roster.`)) return;
+
+    setFdtImportStatus('Saving roster…');
+    if (fdtAllianceConfig.enabled.C !== (count === 3)) {
+      await setFdtAllianceEnabled('C', count === 3);
+      if (fdtAllianceConfig.enabled.C !== (count === 3)) throw new Error('Alliance C setting was not saved.');
+    }
+    const saved = await saveFdtRosterPlan(groups);
+    showToast(`Roster imported: ${saved} players in ${count} alliances.`, 'success');
+    fdtImportBusy = false; closeFdtImport();
+  } catch (e) {
+    setFdtImportStatus('Import failed: ' + (e.message || e) + ' You can run the import again.');
+    showToast('Import failed: ' + (e.message || e), 'error');
+  } finally {
+    fdtImportBusy = false; syncFdtImportButtons();
+    await fetchData();
+    refreshFdtSummary();
+  }
+}
+// Writes the planned groups and roles; anyone outside the plan is removed from the Frostdragon roster.
+async function saveFdtRosterPlan(groups) {
+  const tasks = planFdtStrategy(groups);
+  // Identical patches are saved together.
+  const patches = new Map();
+  const queue = (id, role, task) => {
+    const key = JSON.stringify({ frostdragon_role: role, frostdragon_task: task });
+    if (!patches.has(key)) patches.set(key, []);
+    patches.get(key).push(id);
+  };
+  tasks.forEach((list, id) => queue(id, 'Battle', list.join(', ')));
+  (await fetchFdtAllPlayers()).forEach(p => {
+    if (!tasks.has(p.id) && (p.frostdragon_role || p.frostdragon_task)) queue(p.id, null, null);
+  });
+  for (const [patch, ids] of patches) {
+    for (let i = 0; i < ids.length; i += 200) {
+      const chunk = ids.slice(i, i + 200);
+      const { data, error } = await getSupabase().from('troops_power').update(JSON.parse(patch)).in('id', chunk).select('id');
+      if (error) throw error;
+      if ((data || []).length !== chunk.length) throw new Error('Some players were not saved. Check your staff permission.');
+    }
+  }
+  return tasks.size;
+}
+// Re-plan the current Battle roster for however many alliances are enabled (2 or 3).
+async function autoAssignFdtStrategy() {
+  if (!canOpenPresidentPanel()) { showToast('President Panel access required.', 'warning'); return; }
+  if (fdtImportBusy) return;
+  fdtImportBusy = true;
+  try {
+    await loadFdtSettings();
+    if (fdtSettings.locked) { showToast('Unlock the Frostdragon roster first.', 'warning'); return; }
+    const pool = (await fetchFdtAllPlayers()).filter(p => p.frostdragon_role === 'Battle');
+    if (!pool.length) { showToast('The Frostdragon roster is empty. Use Import Can Join first.', 'info'); return; }
+    const count = fdtEnabledAllianceTasks().length;
+    const { groups, leftOut } = planFdtImport(pool, count);
+    const lines = groups.map(g => `• ${fdtAllianceLabel(g.task)}: ${g.players.length} players`).join('\n');
+    if (!confirm(`Re-plan groups and roles for ${count} alliances?\n\n${lines}${leftOut.length ? `\n• Removed (over ${FDT_MAX_PER_ALLIANCE} per alliance): ${leftOut.length}` : ''}\n\nManual role tasks will be replaced.`)) return;
+    const saved = await saveFdtRosterPlan(groups);
+    showToast(`Strategy assigned: ${saved} players in ${count} alliances.`, 'success');
+  } catch (e) {
+    showToast('Strategy assignment failed: ' + (e.message || e), 'error');
+  } finally {
+    fdtImportBusy = false;
+    await fetchData();
+    refreshFdtSummary();
+  }
 }

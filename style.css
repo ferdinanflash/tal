@@ -3537,3 +3537,5 @@ body.christmas-intro-complete .christmas-lights-decoration {
 
 /* Frostdragon Can Join export action */
 .fdt-can-join-export-btn{white-space:nowrap}@media(max-width:640px){#fdt-alliance-filter-wrap{flex-wrap:wrap}.fdt-can-join-export-btn{flex:1 1 100%}}
+
+#fdt-import-modal button:disabled { opacity: .45; cursor: not-allowed; }
