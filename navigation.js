@@ -120,10 +120,32 @@ function open3475Map() {
     const mapPage = document.getElementById('3475-map-page');
     if (mapPage) mapPage.classList.remove('hidden');
     document.body.classList.add('map-page-active');
+
+    // Request fullscreen directly inside the menu click gesture. Browsers
+    // intentionally reject fullscreen requests that are not user-initiated.
+    if (mapPage && !document.fullscreenElement) {
+        try {
+            const request = mapPage.requestFullscreen
+                ? mapPage.requestFullscreen({ navigationUI: 'hide' })
+                : null;
+            if (request && typeof request.catch === 'function') {
+                request.catch(() => mapPage.classList.add('map-fullscreen-fallback'));
+            } else if (!request) {
+                mapPage.classList.add('map-fullscreen-fallback');
+            }
+        } catch (error) {
+            mapPage.classList.add('map-fullscreen-fallback');
+        }
+    }
     if (typeof init3475Map === 'function') init3475Map();
 }
 
 function close3475Map() {
+    const mapPage = document.getElementById('3475-map-page');
+    if (mapPage) mapPage.classList.remove('map-fullscreen-fallback');
     document.body.classList.remove('map-page-active');
+    if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+    }
     showAllianceMenu();
 }
