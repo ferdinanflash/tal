@@ -118,23 +118,27 @@ function open3475Map() {
         if (page) page.classList.add('hidden');
     });
     const mapPage = document.getElementById('3475-map-page');
+    const mapFrame = document.getElementById('3475-map-iframe');
     if (mapPage) mapPage.classList.remove('hidden');
     document.body.classList.add('map-page-active');
 
-    // Request fullscreen directly inside the menu click gesture. Browsers
-    // intentionally reject fullscreen requests that are not user-initiated.
-    if (mapPage && !document.fullscreenElement) {
+    // Fullscreen the actual cross-origin map frame from the menu tap.
+    // The iframe already has allowfullscreen; this keeps the request within
+    // the original user activation instead of waiting for iframe load.
+    if (mapFrame && !document.fullscreenElement) {
         try {
-            const request = mapPage.requestFullscreen
-                ? mapPage.requestFullscreen({ navigationUI: 'hide' })
+            const request = mapFrame.requestFullscreen
+                ? mapFrame.requestFullscreen({ navigationUI: 'hide' })
                 : null;
             if (request && typeof request.catch === 'function') {
-                request.catch(() => mapPage.classList.add('map-fullscreen-fallback'));
-            } else if (!request) {
+                request.catch(() => {
+                    if (mapPage) mapPage.classList.add('map-fullscreen-fallback');
+                });
+            } else if (!request && mapPage) {
                 mapPage.classList.add('map-fullscreen-fallback');
             }
         } catch (error) {
-            mapPage.classList.add('map-fullscreen-fallback');
+            if (mapPage) mapPage.classList.add('map-fullscreen-fallback');
         }
     }
     if (typeof init3475Map === 'function') init3475Map();
