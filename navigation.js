@@ -12,6 +12,8 @@ function resetTableControls() {
 }
 
 function showIdnAllianceMenu() {
+    const mapPage = document.getElementById('3475-map-page');
+    if (mapPage) mapPage.classList.add('hidden');
     document.getElementById('alliance-menu-page').classList.add('hidden');
     document.getElementById('troops-table-page').classList.add('hidden');
     document.getElementById('foundry-page').classList.add('hidden');
@@ -19,6 +21,8 @@ function showIdnAllianceMenu() {
 }
 
 function selectAlliance(alliance) {
+    const mapPage = document.getElementById('3475-map-page');
+    if (mapPage) mapPage.classList.add('hidden');
     viewMode = 'ALLIANCE';
     currentSelection = alliance;
     resetTableControls();
@@ -55,6 +59,8 @@ function selectAlliance(alliance) {
 }
 
 function selectLegion(legionName) {
+    const mapPage = document.getElementById('3475-map-page');
+    if (mapPage) mapPage.classList.add('hidden');
     if (typeof getBattleTheme === 'function' && getBattleTheme() === 'frostdragon') {
         legionName = 'Legion 1';
     }
@@ -91,6 +97,8 @@ function selectLegion(legionName) {
 }
 
 function showAllianceMenu() {
+    const mapPage = document.getElementById('3475-map-page');
+    if (mapPage) mapPage.classList.add('hidden');
     document.getElementById('troops-table-page').classList.add('hidden');
     const foundryPage = document.getElementById('foundry-page');
     if (foundryPage) foundryPage.classList.add('hidden');
@@ -101,3 +109,19 @@ function showAllianceMenu() {
 }
 
 // ================= SCHEDULE MANAGEMENT =================
+
+
+// ================= 3475 STATE MAP =================
+function open3475Map() {
+    ['alliance-menu-page','idn-alliance-menu-page','troops-table-page','foundry-page'].forEach((id) => {
+        const page = document.getElementById(id);
+        if (page) page.classList.add('hidden');
+    });
+    const mapPage = document.getElementById('3475-map-page');
+    if (mapPage) mapPage.classList.remove('hidden');
+    if (typeof init3475Map === 'function') init3475Map();
+}
+
+function close3475Map() {
+    showAllianceMenu();
+}
