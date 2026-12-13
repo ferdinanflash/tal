@@ -53,6 +53,7 @@
 					<script src="president-panel.js?v=18" defer></script>
 					<script src="redeem.js?v=4" defer></script>
 					<script src="statetracker.js?v=35" defer></script>
+					<script src="3475-map.js?v=1" defer></script>
 				</head>
 	<body>
 		<!-- Animated Christmas lights across the top edge; decorative and non-interactive. -->
@@ -309,6 +310,11 @@
 				</div>
 			</section>
 
+					<!-- STATE MAP -->
+					<div class="list-item map-menu-item" onclick="open3475Map()" role="button" tabindex="0" aria-label="Open 3475 State Map" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();open3475Map()}">
+						<span class="all-troops-label"><span class="map-menu-icon" aria-hidden="true">🗺️</span> 3475 MAP <small>INTERACTIVE STATE MAP</small></span>
+						<span class="arrow legion-btn-arrow">&gt;</span>
+					</div>
 
 			<!-- IDN ALLIANCE SUBMENU -->
 			<section id="idn-alliance-menu-page" class="hidden">
@@ -327,6 +333,23 @@
 				</div>
 			</section>
 
+
+			<!-- 3475 STATE MAP -->
+			<section id="3475-map-page" class="hidden" aria-label="3475 State Map">
+				<div class="schedule-actions map-page-actions">
+					<button class="btn-back no-bottom-margin" type="button" onclick="close3475Map()">&lt; Back to Menu</button>
+					<a class="btn-back map-open-external" href="https://whiteoutstats.com/map?kid=3475" target="_blank" rel="noopener noreferrer">Open Full Map ↗</a>
+				</div>
+				<div class="map-page-heading">
+					<div><h1 class="page-title fire-text">3475 MAP</h1><p class="page-subtitle">WhiteoutStats · State 3475 interactive map</p></div>
+					<button class="btn-back map-refresh-btn" type="button" onclick="reload3475Map()">↻ Reload Map</button>
+				</div>
+				<div class="map-embed-shell">
+					<div class="map-embed-toolbar"><span><i class="map-live-dot"></i> WHITEOUTSTATS MAP</span><span>STATE · 3475</span></div>
+					<iframe id="3475-map-iframe" title="WhiteoutStats interactive map for State 3475" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+				</div>
+				<p class="map-embed-note">Jika peta tidak tampil di dalam TAL, gunakan tombol <strong>Open Full Map</strong>. Beberapa situs membatasi pemuatan melalui iframe.</p>
+			</section>
 
 			<!-- FOUNDRY BATTLE ROSTER PAGE (IDN) -->
 			<section id="foundry-page" class="hidden">
