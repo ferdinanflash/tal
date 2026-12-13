@@ -3556,3 +3556,32 @@ body.christmas-intro-complete .christmas-lights-decoration {
 #3475-map-iframe{display:block;width:100%;height:min(76vh,820px);min-height:520px;border:0;background:#0b1220}
 .map-embed-note{margin:10px 2px 0;color:#94a3b8;font-size:.72rem;line-height:1.55}
 @media(max-width:680px){#3475-map-iframe{height:70vh;min-height:440px}.map-page-heading{align-items:flex-start}.map-page-heading .map-refresh-btn{width:100%}.map-page-actions>*{flex:1}}
+
+
+/* 3475 MAP — polished menu entry and mobile-first embed viewport */
+.map-menu-item{display:flex!important;align-items:center;justify-content:space-between;gap:14px;min-height:76px;padding:14px 16px!important;border:1px solid rgba(56,189,248,.24)!important;background:linear-gradient(110deg,rgba(8,47,73,.52),rgba(15,23,42,.82))!important;box-shadow:inset 3px 0 0 rgba(56,189,248,.85),0 8px 20px rgba(0,0,0,.16)}
+.map-menu-item .map-menu-label{display:flex;align-items:center;gap:13px;min-width:0}
+.map-menu-item .map-menu-icon{display:flex;align-items:center;justify-content:center;flex:0 0 44px;width:44px;height:44px;margin:0;border:1px solid rgba(125,211,252,.28);border-radius:12px;background:rgba(14,116,144,.2);font-size:1.45rem;line-height:1}
+.map-menu-copy{display:flex;flex-direction:column;gap:4px;min-width:0}
+.map-menu-copy strong{color:#e0f2fe;font-size:.95rem;font-weight:900;letter-spacing:.09em;line-height:1.15}
+.map-menu-copy small{display:block;color:#94a3b8;font-size:.62rem;font-weight:800;letter-spacing:.13em;line-height:1.2}
+.map-menu-item .legion-btn-arrow{flex:0 0 auto;margin-left:auto}
+.map-embed-shell{position:relative;width:100%;max-width:100%;height:auto}
+#3475-map-iframe{width:100%;max-width:100%;height:min(78vh,900px);min-height:560px;display:block}
+body.map-page-active .site-footer{display:none!important}
+body.map-page-active main.container{padding-bottom:12px}
+@media(max-width:680px){
+ .map-menu-item{min-height:72px;padding:12px 13px!important}
+ .map-menu-item .map-menu-icon{flex-basis:42px;width:42px;height:42px}
+ .map-menu-copy strong{font-size:.9rem}
+ .map-menu-copy small{font-size:.58rem;letter-spacing:.1em}
+ .map-embed-shell{height:800px;overflow:hidden}
+ #3475-map-iframe{width:75%;height:600px;min-height:0;max-width:none;transform:scale(1.333333);transform-origin:top left}
+ .map-page-actions>*{min-height:46px}
+ .map-embed-note{font-size:.68rem}
+}
+@media(max-width:380px){
+ .map-menu-copy small{font-size:.54rem;letter-spacing:.07em}
+ .map-embed-shell{height:740px}
+ #3475-map-iframe{height:555px;transform:scale(1.333333)}
+}
