@@ -3644,3 +3644,17 @@ body.map-page-active main.container{padding-bottom:12px}
     padding:8px 13px;
   }
 }
+
+
+/* Prefer fullscreen on the actual embedded map document, not its outer panel. */
+#3475-map-iframe:fullscreen{
+  width:100vw!important;
+  height:100vh!important;
+  height:100dvh!important;
+  min-height:0!important;
+  max-width:none!important;
+  transform:none!important;
+  border:0!important;
+  border-radius:0!important;
+  background:#080d17;
+}
