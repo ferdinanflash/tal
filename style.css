@@ -3585,3 +3585,62 @@ body.map-page-active main.container{padding-bottom:12px}
  .map-embed-shell{height:740px}
  #3475-map-iframe{height:555px;transform:scale(1.333333)}
 }
+
+
+/* 3475 MAP — enter an immersive full-screen map when opened from the menu. */
+#3475-map-page:fullscreen,
+#3475-map-page.map-fullscreen-fallback{
+  box-sizing:border-box;
+  position:fixed;
+  inset:0;
+  z-index:99999;
+  display:flex!important;
+  flex-direction:column;
+  width:100vw;
+  height:100vh;
+  height:100dvh;
+  max-width:none;
+  margin:0;
+  padding:8px;
+  overflow:hidden;
+  background:#080d17;
+}
+#3475-map-page:fullscreen .map-page-actions,
+#3475-map-page.map-fullscreen-fallback .map-page-actions{
+  flex:0 0 auto;
+  justify-content:flex-start;
+  padding:2px 0 8px;
+}
+#3475-map-page:fullscreen .map-open-external,
+#3475-map-page.map-fullscreen-fallback .map-open-external,
+#3475-map-page:fullscreen .map-page-heading,
+#3475-map-page.map-fullscreen-fallback .map-page-heading,
+#3475-map-page:fullscreen .map-embed-toolbar,
+#3475-map-page.map-fullscreen-fallback .map-embed-toolbar,
+#3475-map-page:fullscreen .map-embed-note,
+#3475-map-page.map-fullscreen-fallback .map-embed-note{display:none!important}
+#3475-map-page:fullscreen .map-embed-shell,
+#3475-map-page.map-fullscreen-fallback .map-embed-shell{
+  flex:1 1 auto;
+  min-height:0;
+  height:auto;
+  width:100%;
+  border-radius:10px;
+}
+#3475-map-page:fullscreen #3475-map-iframe,
+#3475-map-page.map-fullscreen-fallback #3475-map-iframe{
+  width:100%;
+  height:100%;
+  min-height:0;
+  max-width:100%;
+  transform:none;
+}
+@media(max-width:680px){
+  #3475-map-page:fullscreen,
+  #3475-map-page.map-fullscreen-fallback{padding:5px}
+  #3475-map-page:fullscreen .map-page-actions .btn-back,
+  #3475-map-page.map-fullscreen-fallback .map-page-actions .btn-back{
+    min-height:40px;
+    padding:8px 13px;
+  }
+}
