@@ -119,9 +119,11 @@ function open3475Map() {
     });
     const mapPage = document.getElementById('3475-map-page');
     if (mapPage) mapPage.classList.remove('hidden');
+    document.body.classList.add('map-page-active');
     if (typeof init3475Map === 'function') init3475Map();
 }
 
 function close3475Map() {
+    document.body.classList.remove('map-page-active');
     showAllianceMenu();
 }
