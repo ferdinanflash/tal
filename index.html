@@ -33,7 +33,8 @@
 				<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 				<link rel="icon" href="icons/favicon.ico" sizes="any">
 				<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-				<link rel="stylesheet" href="style.css?v=95">
+				<link rel="stylesheet" href="style.css?v=96">
+				<script src="christmas.js?v=1"></script>
 
 
 
@@ -49,7 +50,7 @@
 					<script src="legion.js?v=25" defer></script>
 					<script src="export.js?v=21" defer></script>
 					<script src="footer.js?v=19" defer></script>
-					<script src="effects.js?v=23" defer></script>
+					<script src="effects.js?v=24" defer></script>
 					<script src="president-panel.js?v=18" defer></script>
 					<script src="redeem.js?v=4" defer></script>
 					<script src="statetracker.js?v=35" defer></script>
@@ -58,7 +59,7 @@
 	<body>
 		<!-- Animated Christmas lights across the top edge; decorative and non-interactive. -->
 		<div class="christmas-lights-decoration" aria-hidden="true">
-			<img src="https://usagif.com/wp-content/uploads/gify/christmas-lights-transparent-background-13-usagif.gif" alt="" />
+			<img src="https://usagif.com/wp-content/uploads/gify/christmas-lights-transparent-background-13-usagif.gif" alt="" loading="lazy" />
 			<span class="christmas-light-drop christmas-light-drop-one"></span>
 			<span class="christmas-light-drop christmas-light-drop-two"></span>
 			<span class="christmas-light-drop christmas-light-drop-three"></span>
@@ -67,6 +68,7 @@
 		<div id="opening-animation" class="opening-animation" aria-hidden="true">
 			<div class="opening-animation-glow"></div>
 			<div class="opening-animation-content">
+				<div class="xmas-only" data-no-i18n>🎄 Merry Christmas 🎄</div>
 				<div class="opening-animation-logo fire-text">3475</div>
 				<div class="opening-animation-title">3475 - Competition Events</div>
 				<div class="opening-animation-line"></div>
@@ -173,6 +175,8 @@
 				<span id="utc-clock" class="clock-time utc-clock-time">00:00:00</span>
 			</div>
 		</div>
+
+		<div class="xmas-only xmas-banner" data-no-i18n><strong>🎄 Merry Christmas 🎄</strong><small>&amp; Happy New Year · State 3475</small></div>
 
 		<main class="container">
 			<!-- MAIN MENU: ALLIANCE & LEGION SELECTION -->
@@ -1386,7 +1390,7 @@
 
 	    window.addEventListener('load', async () => {
 	      try {
-	        const registration = await navigator.serviceWorker.register('./sw.js?v=72', { updateViaCache: 'none' });
+	        const registration = await navigator.serviceWorker.register('./sw.js?v=73', { updateViaCache: 'none' });
 	        // Check immediately on every visit, then again when the tab returns online/visible.
 	        await registration.update();
 	        const refreshWorker = () => {

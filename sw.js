@@ -6,13 +6,14 @@
  */
 'use strict';
 
-const SW_VERSION = 'tal-foundry-sw-v75';
+const SW_VERSION = 'tal-foundry-sw-v76';
 const STATIC_CACHE = `${SW_VERSION}-static`;
 const PAGE_CACHE = `${SW_VERSION}-pages`;
 const CORE_ASSETS = [
   './',
   './index.html',
   './style.css',
+  './christmas.js',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',

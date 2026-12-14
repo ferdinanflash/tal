@@ -3658,3 +3658,61 @@ body.map-page-active main.container{padding-bottom:12px}
   border-radius:0!important;
   background:#080d17;
 }
+
+
+/* ==================== TEMA MERRY CHRISTMAS (1–30 Desember) ==================== */
+/* Kelas .theme-christmas dipasang oleh christmas.js. Di luar periode itu semua hiasan Natal disembunyikan. */
+.xmas-only { display: none; }
+html:not(.theme-christmas) .christmas-lights-decoration,
+html:not(.theme-christmas) .btn-snow-toggle { display: none; }
+html:not(.theme-christmas) .navbar { padding-top: 15px; }
+
+html.theme-christmas body {
+    background:
+        radial-gradient(ellipse at 0% 0%, rgba(185, 28, 28, .22), transparent 55%),
+        radial-gradient(ellipse at 100% 20%, rgba(21, 128, 61, .20), transparent 55%),
+        #121316;
+}
+html.theme-christmas .navbar {
+    position: relative;
+    background: linear-gradient(120deg, #4c0d13 0%, #18191d 50%, #0f3d24 100%);
+    border-bottom: 0;
+}
+/* Garis motif permen tongkat di bawah navbar */
+html.theme-christmas .navbar::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 4px;
+    background: repeating-linear-gradient(135deg, #dc2626 0 10px, #f8fafc 10px 20px);
+}
+html.theme-christmas #live-clock-container { border-bottom-color: rgba(251, 191, 36, .45); }
+html.theme-christmas .list-item { box-shadow: 0 0 0 1px rgba(251, 191, 36, .22), 0 6px 18px rgba(0, 0, 0, .25); }
+
+html.theme-christmas .xmas-banner {
+    display: block;
+    max-width: 780px;
+    margin: 14px auto 0;
+    padding: 10px 14px;
+    text-align: center;
+    border-radius: 12px;
+    border: 1px solid rgba(251, 191, 36, .55);
+    background: linear-gradient(120deg, #7f1d1d, #14532d);
+    color: #fef3c7;
+}
+.xmas-banner strong { display: block; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(1.25rem, 5vw, 1.7rem); letter-spacing: 1px; }
+.xmas-banner small { display: block; margin-top: 2px; color: #fde68a; font-size: .75rem; letter-spacing: 2px; text-transform: uppercase; }
+@media (max-width: 800px) { html.theme-christmas .xmas-banner { margin-left: 10px; margin-right: 10px; } }
+
+/* Intro pembuka bernuansa Natal */
+html.theme-christmas .opening-animation { background: radial-gradient(circle at center, #5c1219 0%, #14301f 55%, #08090c 100%); }
+html.theme-christmas .opening-animation-content > .xmas-only {
+    display: block;
+    margin-bottom: 10px;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(1.5rem, 7vw, 2.6rem);
+    font-weight: 700;
+    color: #fde68a;
+}

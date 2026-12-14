@@ -64,6 +64,7 @@ function createSnowEffect() {
 function startSnowEffect() {
     // Do not start or show ornaments while the opening animation is active.
     if (!openingAnimationFinished || snowIntervalId) return;
+    if (typeof isChristmasSeason === 'function' && !isChristmasSeason()) return;
     snowIntervalId = setInterval(createSnowEffect, 2200);
 }
 
