@@ -33,7 +33,7 @@
 				<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 				<link rel="icon" href="icons/favicon.ico" sizes="any">
 				<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-				<link rel="stylesheet" href="style.css?v=96">
+				<link rel="stylesheet" href="style.css?v=97">
 				<script src="christmas.js?v=1"></script>
 
 
@@ -57,13 +57,8 @@
 					<script src="3475-map.js?v=2" defer></script>
 				</head>
 	<body>
-		<!-- Animated Christmas lights across the top edge; decorative and non-interactive. -->
-		<div class="christmas-lights-decoration" aria-hidden="true">
-			<img src="https://usagif.com/wp-content/uploads/gify/christmas-lights-transparent-background-13-usagif.gif" alt="" loading="lazy" />
-			<span class="christmas-light-drop christmas-light-drop-one"></span>
-			<span class="christmas-light-drop christmas-light-drop-two"></span>
-			<span class="christmas-light-drop christmas-light-drop-three"></span>
-		</div>
+		<!-- Christmas garland across the top edge; decorative and non-interactive. -->
+		<div class="christmas-lights-decoration" aria-hidden="true"></div>
 		<!-- 2.5s opening animation; intentionally runs on every refresh. -->
 		<div id="opening-animation" class="opening-animation" aria-hidden="true">
 			<div class="opening-animation-glow"></div>
@@ -1390,7 +1385,7 @@
 
 	    window.addEventListener('load', async () => {
 	      try {
-	        const registration = await navigator.serviceWorker.register('./sw.js?v=73', { updateViaCache: 'none' });
+	        const registration = await navigator.serviceWorker.register('./sw.js?v=74', { updateViaCache: 'none' });
 	        // Check immediately on every visit, then again when the tab returns online/visible.
 	        await registration.update();
 	        const refreshWorker = () => {
