@@ -782,6 +782,8 @@ function renderTable() {
         if (personalOption) personalOption.disabled = !canViewSensitive();
     }
     renderWosPowerBoard();
+    // Tampilan Legion punya susunan kolom berbeda, jadi lebarnya diatur terpisah di style.css.
+    document.getElementById('troops-table-body')?.closest('.table-container')?.classList.toggle('roster-legion', viewMode === 'LEGION');
     const showMergedWosColumns = viewMode === 'ALLIANCE';
     ['th-player-power', 'th-furnace', 'th-alliance-rank'].forEach(id => {
         const th = document.getElementById(id);

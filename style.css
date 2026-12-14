@@ -3750,3 +3750,43 @@ body.christmas-intro-complete .xmas-banner { animation: xmas-enter .8s cubic-bez
 .fdt-win .fdt-chart-view { margin: 0; }
 .fdt-win .fdt-chart-grid { grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); }
 .fdt-win-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 9px 22px 9px 12px; border-top: 1px solid rgba(125,211,252,.16); background: rgba(2,6,23,.35); }
+
+/* ==================== ROSTER LEGION (desktop): lebar kolom mengikuti isi ==================== */
+/* Persentase kolom di atas dibuat untuk tampilan aliansi; di tampilan Legion membuat
+   Task, Status, dan Action bertumpuk dan terpotong. */
+@media (min-width: 681px) {
+  .container:has(#troops-table-page:not(.hidden) .table-container.roster-legion) {
+    max-width: 1100px;
+  }
+  #troops-table-page .table-container.roster-legion { overflow-x: auto; }
+  #troops-table-page .table-container.roster-legion > table { table-layout: auto; }
+  #troops-table-page .table-container.roster-legion th:nth-child(n),
+  #troops-table-page .table-container.roster-legion td:nth-child(n) {
+    width: auto; overflow-wrap: normal; white-space: nowrap !important;
+  }
+  /* Judul kolom dan nickname boleh turun baris di spasi */
+  #troops-table-page .table-container.roster-legion th:nth-child(n),
+  #troops-table-page .table-container.roster-legion td:nth-child(3) { white-space: normal !important; }
+  #troops-table-page .table-container.roster-legion .fdt-task-cell { min-width: 150px; }
+  #troops-table-page .table-container.roster-legion td[data-label="Action"] > div { flex-wrap: wrap; }
+}
+
+/* ==================== ROSTER CHART: muat di jendela sempit ==================== */
+.fdt-chart-card { min-width: 0; }
+.fdt-chart-card--wide { container-type: inline-size; }
+.fdt-task-players--edit .fdt-edit-cell { display: table-cell; white-space: nowrap; }
+.fdt-edit-cell > * { display: inline-block; vertical-align: middle; margin-right: 6px; }
+.fdt-edit-cell > :last-child { margin-right: 0; }
+
+@container (max-width: 820px) {
+  .fdt-task-players--edit thead,
+  .fdt-task-players--edit .fdt-col-group { display: none; } /* grup sudah terlihat di dropdown */
+  .fdt-task-players--edit tbody { display: block; }
+  .fdt-task-players--edit tr {
+    display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px;
+    padding: 6px 0; border-bottom: 1px solid rgba(51,65,85,.5);
+  }
+  .fdt-task-players.fdt-task-players--edit td { padding: 2px 0; border: 0; }
+  .fdt-task-players--edit td:nth-child(2) { font-weight: 700; white-space: normal; overflow-wrap: anywhere; }
+  .fdt-task-players.fdt-task-players--edit td.fdt-edit-cell { display: block; margin-left: auto; }
+}
