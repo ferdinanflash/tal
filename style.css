@@ -3790,3 +3790,17 @@ body.christmas-intro-complete .xmas-banner { animation: xmas-enter .8s cubic-bez
   .fdt-task-players--edit td:nth-child(2) { font-weight: 700; white-space: normal; overflow-wrap: anywhere; }
   .fdt-task-players.fdt-task-players--edit td.fdt-edit-cell { display: block; margin-left: auto; }
 }
+
+/* Roster Chart: minimize / maximize jendela */
+.fdt-win-btn { width: 32px; height: 32px; border: 1px solid rgba(186,230,253,.25); border-radius: 8px; background: rgba(15,23,42,.8); color: #bae6fd; font-size: 1.05rem; line-height: 1; cursor: pointer; }
+.fdt-win-btn:hover { background: rgba(14,165,233,.35); color: #fff; }
+.fdt-win.fdt-win--max { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; border-radius: 0; resize: none; }
+.fdt-win.fdt-win--min {
+    top: auto !important; bottom: 8px; width: 300px !important; height: auto !important;
+    min-width: 0; min-height: 0; resize: none; z-index: 2000 !important; /* tetap terlihat di atas jendela maximize */
+}
+.fdt-win--chart.fdt-win--min { left: 12px !important; }
+.fdt-win--image.fdt-win--min { left: 324px !important; }
+.fdt-win--min .fdt-win-bar { flex-wrap: nowrap; cursor: default; border-bottom: 0; }
+.fdt-win--min .fdt-win-body, .fdt-win--min .fdt-win-foot,
+.fdt-win--min .fdt-win-tools > :not(.fdt-win-btn):not(.fdt-win-close) { display: none; }

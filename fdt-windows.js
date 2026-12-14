@@ -24,6 +24,27 @@ const FdtWindows = (function () {
         wins[name].style.zIndex = ++topZ;
     }
 
+    // Status jendela: '' (biasa), 'min' (hanya judul, di bawah layar), 'max' (selayar penuh).
+    // Posisi dan ukuran asli tetap tersimpan di style elemen, jadi Restore kembali persis seperti semula.
+    const stateOf = name => wins[name].classList.contains('fdt-win--min') ? 'min'
+        : wins[name].classList.contains('fdt-win--max') ? 'max' : '';
+
+    function setState(name, state) {
+        const win = wins[name];
+        win.classList.toggle('fdt-win--min', state === 'min');
+        win.classList.toggle('fdt-win--max', state === 'max');
+        [['.fdt-win-min', 'min', '−', 'Minimize'], ['.fdt-win-max', 'max', '□', 'Maximize']].forEach(([sel, key, icon, label]) => {
+            const btn = win.querySelector(sel), on = state === key;
+            btn.textContent = on ? '❐' : icon;
+            btn.title = on ? 'Restore' : label;
+            btn.setAttribute('aria-label', btn.title);
+        });
+        if (state === 'min') { if (name === 'image') closeFdtImageEditor(); }
+        else front(name);
+    }
+
+    const toggleState = (name, state) => setState(name, stateOf(name) === state ? '' : state);
+
     // Jaga judul jendela tetap bisa dijangkau.
     function place(win, left, top) {
         win.style.left = Math.max(80 - win.offsetWidth, Math.min(left, window.innerWidth - 80)) + 'px';
@@ -42,7 +63,7 @@ const FdtWindows = (function () {
     function makeDraggable(name) {
         const win = wins[name], bar = win.querySelector('.fdt-win-bar');
         bar.addEventListener('pointerdown', e => {
-            if (e.button !== 0 || e.target.closest('button')) return;
+            if (e.button !== 0 || e.target.closest('button') || stateOf(name)) return;
             const dx = e.clientX - win.offsetLeft, dy = e.clientY - win.offsetTop;
             bar.setPointerCapture(e.pointerId);
             const move = ev => place(win, ev.clientX - dx, ev.clientY - dy);
@@ -57,6 +78,10 @@ const FdtWindows = (function () {
             e.preventDefault();
         });
         win.addEventListener('pointerdown', () => front(name), true);
+        // Klik ganda judul: maximize / restore.
+        bar.addEventListener('dblclick', e => {
+            if (!e.target.closest('button')) setState(name, stateOf(name) ? '' : 'max');
+        });
     }
 
     function build() {
@@ -78,6 +103,8 @@ const FdtWindows = (function () {
                     <button type="button" class="fdt-zoom-level" data-zoom="0" aria-label="Reset zoom to 100%">100%</button>
                     <button type="button" class="fdt-zoom-btn" data-zoom="1" aria-label="Zoom in">+</button>
                   </div>
+                  <button type="button" class="fdt-win-btn fdt-win-min" title="Minimize" aria-label="Minimize">−</button>
+                  <button type="button" class="fdt-win-btn fdt-win-max" title="Maximize" aria-label="Maximize">□</button>
                   <button type="button" class="fdt-win-close" aria-label="Close">&times;</button>
                 </div>
               </header>
@@ -90,6 +117,8 @@ const FdtWindows = (function () {
                 win.querySelector('.fdt-win-edit-slot').innerHTML =
                     '<button type="button" class="fdt-chart-tab fdt-chart-edit-btn fdt-win-edit hidden" aria-pressed="false" onclick="toggleFdtChartEdit()">✏️ Live Edit</button>';
             }
+            win.querySelector('.fdt-win-min').addEventListener('click', () => toggleState(name, 'min'));
+            win.querySelector('.fdt-win-max').addEventListener('click', () => toggleState(name, 'max'));
             win.querySelector('.fdt-win-close').addEventListener('click', () => show(name, false));
             win.querySelector('.fdt-win-reopen').addEventListener('click', () => show(other, true));
             win.querySelectorAll('[data-zoom]').forEach(b => b.addEventListener('click', () => {
@@ -119,7 +148,7 @@ const FdtWindows = (function () {
     function show(name, visible) {
         wins[name].classList.toggle('hidden', !visible);
         if (visible) {
-            front(name);
+            setState(name, '');
             if (name === 'image') showFdtChartImage();
         } else if (NAMES.every(n => wins[n].classList.contains('hidden'))) {
             toggleFdtChartView(false);
@@ -165,7 +194,7 @@ const FdtWindows = (function () {
         mount(media.matches);
         if (!isFloating()) return;
         zoom.chart = zoom.image = 1;
-        NAMES.forEach(name => wins[name].classList.remove('hidden'));
+        NAMES.forEach(name => { wins[name].classList.remove('hidden'); setState(name, ''); });
         layout();
         front('image');
         front('chart');
