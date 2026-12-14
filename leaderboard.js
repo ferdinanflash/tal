@@ -462,6 +462,7 @@ function updateResetJoinCheckBtn() {
     const btn = document.getElementById('reset-join-check-btn');
     if (!btn) return;
     const show = isAdmin && viewMode === 'ALLIANCE' && currentSelection && currentSelection !== 'ALL' && canEditAlliance(currentSelection);
+    document.getElementById('bulk-join-btn')?.classList.toggle('hidden', !show);
     btn.classList.toggle('hidden', !show);
     if (show) btn.textContent = `↺ Reset Join Check (${currentSelection})`;
 }
@@ -504,6 +505,135 @@ async function resetJoinCheck() {
         showToast("Failed to reset Join Check: " + (e && e.message ? e.message : e), "error");
     } finally {
         if (btn) btn.disabled = false;
+    }
+}
+
+// ================= BULK JOIN CHECK (popup centang Can Join banyak pemain) =================
+// bulkJoinChecked = keadaan centang di popup; yang disimpan hanya pemain yang centangnya berubah.
+let bulkJoinAlliance = '';
+let bulkJoinPlayers = [];
+const bulkJoinChecked = new Set();
+
+function openBulkJoinModal() {
+    if (!isAdmin || viewMode !== 'ALLIANCE' || isTableLoading || !currentSelection || currentSelection === 'ALL') return;
+    if (!canEditAlliance(currentSelection)) {
+        showToast("You don't have permission to edit this alliance.", "warning");
+        return;
+    }
+    bulkJoinAlliance = currentSelection;
+    bulkJoinPlayers = loadedTroopsData
+        .filter(p => p.alliance === bulkJoinAlliance)
+        .sort((a, b) => (Number(b.troops_power) || 0) - (Number(a.troops_power) || 0));
+    if (!bulkJoinPlayers.length) { showToast(`No players in ${bulkJoinAlliance}.`, 'info'); return; }
+    bulkJoinChecked.clear();
+    bulkJoinPlayers.forEach(p => { if (p.can_join !== false) bulkJoinChecked.add(String(p.id)); });
+    document.getElementById('bulk-join-target-label').innerText = bulkJoinAlliance;
+    document.getElementById('bulk-join-search').value = '';
+    filterBulkJoinPlayers();
+    document.getElementById('bulk-join-modal').classList.remove('hidden');
+}
+
+function closeBulkJoinModal() {
+    document.getElementById('bulk-join-modal').classList.add('hidden');
+    bulkJoinChecked.clear();
+    bulkJoinPlayers = [];
+}
+
+function getBulkJoinShown() {
+    const q = document.getElementById('bulk-join-search').value.trim().toLowerCase();
+    if (!q) return bulkJoinPlayers;
+    return bulkJoinPlayers.filter(p => `${p.nickname || ''} ${p.game_id || ''}`.toLowerCase().includes(q));
+}
+
+function getBulkJoinChanges() {
+    const check = [], uncheck = [];
+    bulkJoinPlayers.forEach(p => {
+        const next = bulkJoinChecked.has(String(p.id));
+        if (next !== (p.can_join !== false)) (next ? check : uncheck).push(p.id);
+    });
+    return { check, uncheck };
+}
+
+function filterBulkJoinPlayers() {
+    const shown = getBulkJoinShown();
+    const list = document.getElementById('bulk-join-list');
+    const scrollTop = list.scrollTop;
+    list.innerHTML = shown.length === 0
+        ? '<div class="bulk-remove-empty">No players match.</div>'
+        : shown.map(p => {
+            const id = escapeHtml(String(p.id));
+            return `<label class="bulk-remove-item">
+                <input type="checkbox" value="${id}" ${bulkJoinChecked.has(String(p.id)) ? 'checked' : ''} onchange="onBulkJoinToggle(this)">
+                <span class="bulk-remove-name" data-no-i18n>${escapeHtml(p.nickname)}</span>
+                <span class="bulk-remove-meta" data-no-i18n>${escapeHtml(p.game_id)} · ${(Number(p.troops_power) || 0).toLocaleString('id-ID')}</span>
+            </label>`;
+        }).join('');
+    list.scrollTop = scrollTop;
+    updateBulkJoinSummary();
+}
+
+function onBulkJoinToggle(cb) {
+    if (cb.checked) bulkJoinChecked.add(cb.value); else bulkJoinChecked.delete(cb.value);
+    updateBulkJoinSummary();
+}
+
+function toggleBulkJoinAll(checked) {
+    getBulkJoinShown().forEach(p => {
+        if (checked) bulkJoinChecked.add(String(p.id)); else bulkJoinChecked.delete(String(p.id));
+    });
+    filterBulkJoinPlayers();
+}
+
+function updateBulkJoinSummary() {
+    document.getElementById('bulk-join-count').innerText = `${bulkJoinChecked.size} / ${bulkJoinPlayers.length} can join`;
+    const { check, uncheck } = getBulkJoinChanges();
+    const changes = check.length + uncheck.length;
+    const btn = document.getElementById('bulk-join-submit-btn');
+    btn.disabled = changes === 0;
+    btn.innerText = changes ? `Save Changes (${changes})` : 'Save Changes';
+    const shown = getBulkJoinShown();
+    const selected = shown.filter(p => bulkJoinChecked.has(String(p.id))).length;
+    const all = document.getElementById('bulk-join-select-all');
+    all.checked = shown.length > 0 && selected === shown.length;
+    all.indeterminate = selected > 0 && selected < shown.length;
+}
+
+async function submitBulkJoin() {
+    const alliance = bulkJoinAlliance;
+    if (!isAdmin || !alliance || !canEditAlliance(alliance)) return;
+    const client = getSupabase();
+    if (!client) return;
+    const { check, uncheck } = getBulkJoinChanges();
+    if (!check.length && !uncheck.length) return;
+    const btn = document.getElementById('bulk-join-submit-btn');
+    btn.disabled = true;
+    let saved = 0;
+    try {
+        for (const [value, ids] of [[true, check], [false, uncheck]]) {
+            for (let i = 0; i < ids.length; i += 100) {
+                // .select() memastikan jumlah baris yang benar-benar berubah (RLS bisa menolak tanpa error).
+                const { data, error } = await client.from('troops_power')
+                    .update({ can_join: value, updated_at: new Date().toISOString() })
+                    .eq('alliance', alliance)
+                    .in('id', ids.slice(i, i + 100))
+                    .select('id');
+                if (error) throw error;
+                const done = new Set((data || []).map(row => String(row.id)));
+                loadedTroopsData.forEach(p => { if (done.has(String(p.id))) p.can_join = value; });
+                saved += done.size;
+            }
+        }
+        if (saved < check.length + uncheck.length) {
+            throw new Error(`Only ${saved} of ${check.length + uncheck.length} players were updated.`);
+        }
+        closeBulkJoinModal();
+        showToast(`Join Check saved for ${alliance} (${saved} player(s)).`, 'success');
+    } catch (e) {
+        console.warn('submitBulkJoin failed', e);
+        showToast('Failed to save Join Check: ' + (e && e.message ? e.message : e), 'error');
+        if (bulkJoinPlayers.length) updateBulkJoinSummary(); // sisa perubahan bisa disimpan ulang
+    } finally {
+        renderTable();
     }
 }
 

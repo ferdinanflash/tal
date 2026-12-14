@@ -344,6 +344,7 @@ document.addEventListener("DOMContentLoaded", () => {
             'add-modal': closeAddModal,
             'legion-assign-modal': closeLegionAssignModal,
             'bulk-remove-modal': closeBulkRemoveModal,
+            'bulk-join-modal': closeBulkJoinModal,
             'login-modal': closeLoginModal,
             'redeem-modal': closeRedeemModal,
         };

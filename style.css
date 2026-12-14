@@ -3717,3 +3717,9 @@ body.christmas-intro-complete .xmas-banner { animation: xmas-enter .8s cubic-bez
     body.christmas-intro-complete .xmas-banner { animation: none; }
 }
 .xmas-banner strong > span { font-family: inherit; } /* jaga huruf serif, aturan "*" menimpanya */
+
+/* Bulk Join Check */
+.bulk-join-btn { white-space: nowrap; }
+#bulk-join-modal .bulk-remove-item input[type="checkbox"], #bulk-join-modal .bulk-remove-all input[type="checkbox"] { accent-color: #22c55e; }
+#bulk-join-modal .bulk-remove-list { max-height: min(340px, 45vh); }
+#bulk-join-submit-btn:disabled { opacity: .45; cursor: not-allowed; }

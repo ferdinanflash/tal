@@ -1228,3 +1228,14 @@ PANEL || PANEL || 面板 || Panel || PANNELLO || แผงควบคุม
 Read-only || Hanya Baca || 只读 || Para sa pagbasa lamang || Sola lettura || อ่านอย่างเดียว
 PANEL || Panel || 面板 || Panel || PANNELLO || แผงควบคุม
 `);
+
+I18N.addText(`
+# Bulk Join Check
+✅ Bulk Join Check || ✅ Cek Join Massal || ✅ 批量参战确认 || ✅ Maramihang Join Check || ✅ Verifica partecipazione multipla || ✅ เช็กการเข้าร่วมแบบกลุ่ม
+Bulk Join Check || Cek Join Massal || 批量参战确认 || Maramihang Join Check || Verifica partecipazione multipla || เช็กการเข้าร่วมแบบกลุ่ม
+{0} / {1} can join || {0} / {1} bisa join || {0} / {1} 可参战 || {0} / {1} makakasali || {0} / {1} può partecipare || {0} / {1} เข้าร่วมได้
+Save Changes || Simpan Perubahan || 保存更改 || I-save ang mga pagbabago || Salva modifiche || บันทึกการเปลี่ยนแปลง
+Save Changes ({0}) || Simpan Perubahan ({0}) || 保存更改 ({0}) || I-save ang mga pagbabago ({0}) || Salva modifiche ({0}) || บันทึกการเปลี่ยนแปลง ({0})
+Join Check saved for {0} ({1} player(s)). || Cek Join {0} tersimpan ({1} pemain). || {0} 参战确认已保存（{1} 名玩家）。 || Na-save ang Join Check ng {0} ({1} manlalaro). || Verifica salvata per {0} ({1} giocatori). || บันทึกการเช็กของ {0} แล้ว ({1} คน)
+Failed to save Join Check: {0} || Gagal menyimpan Cek Join: {0} || 保存参战确认失败：{0} || Hindi na-save ang Join Check: {0} || Salvataggio della verifica non riuscito: {0} || บันทึกการเช็กไม่สำเร็จ: {0}
+`);
