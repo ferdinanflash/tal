@@ -360,6 +360,7 @@ function toggleFdtChartView(force) {
     return;
   }
   if (open && !fdtRosterContextOk()) return;
+  fdtChartSig = ''; // buka/tutup selalu menggambar dari awal
   modal.classList.toggle('hidden', !open);
   document.body.classList.toggle('fdt-guide-open', open);
   if (!open) { fdtChartEdit = false; closeFdtImageEditor(); }
@@ -427,11 +428,20 @@ document.addEventListener('keydown', e => {
   document.addEventListener('touchend', e => { if (e.touches.length < 2) startDist = 0; }, { passive: true });
 })();
 
+// Semua hal yang memengaruhi tampilan chart. Dipakai agar timer 30 detik tidak menggambar ulang
+// (dan mengganggu Live Edit) kalau tidak ada yang berubah.
+let fdtChartSig = '';
+function fdtChartSignature() {
+  return JSON.stringify([FdtWindows.isFloating(), fdtChartEdit, fdtSettings.locked, fdtAllianceFilter, fdtAllianceConfig,
+    typeof canFdtChartEdit === 'function' && canFdtChartEdit(), loadedTroopsData]);
+}
+
 // Called on every roster re-render: keeps an open chart in sync with the data / filter.
 function applyFdtChartMode() {
   if (!isFdtChartOpen()) return;
   if (!fdtRosterContextOk()) { toggleFdtChartView(false); return; }
   if (fdtChartEdit && fdtSettings.locked) fdtChartEdit = false;
+  if (fdtChartSignature() === fdtChartSig) return;
   renderFdtCharts();
   setFdtChartTab(fdtChartTab);
 }
@@ -583,6 +593,7 @@ function renderFdtCharts() {
   });
   view.querySelectorAll('.fdt-edit-picker').forEach(el => { if (openPickers.includes(el.dataset.key)) el.open = true; });
   if (scrollBox) scrollBox.scrollTop = scrollTop;
+  fdtChartSig = fdtChartSignature();
 }
 
 // ---- Image (PNG) rendering: drawn directly on a canvas so the result is a clean standalone picture ----
