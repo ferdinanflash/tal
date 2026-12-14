@@ -54,7 +54,7 @@ async function saveFdtAllianceConfig(next, successMessage) {
   fdtAllianceConfig = normalized;
   applyFdtAllianceConfigUi();
   refreshFdtSummary();
-  if (isFdtChartOpen()) { renderFdtCharts(); if (fdtChartTab === 'image') showFdtChartImage(); }
+  if (isFdtChartOpen()) { renderFdtCharts(); if (isFdtImageShown()) showFdtChartImage(); }
   showToast(successMessage || 'Frostdragon alliance settings saved.', 'success');
 }
 async function setFdtAllianceEnabled(key, enabled) {
@@ -119,7 +119,7 @@ async function updateFrostdragonTask(playerId, tasks) {
   updateFdtAllianceFilterUi();
   refreshFdtSummary();
   // Live Edit: redraw the open chart (and image) straight away so every bar and list reflects the change.
-  if (isFdtChartOpen()) { renderFdtCharts(); if (fdtChartTab === 'image') showFdtChartImage(); }
+  if (isFdtChartOpen()) { renderFdtCharts(); if (isFdtImageShown()) showFdtChartImage(); }
 }
 // ---- "View by Alliance" filter (Frostdragon roster only) ----
 function isFdtAllianceFilterActive() {
@@ -262,14 +262,24 @@ function syncFdtChartEditUi() {
   btn.classList.toggle('hidden', !allowed);
   btn.classList.toggle('active', fdtChartEdit);
   btn.setAttribute('aria-pressed', String(fdtChartEdit));
-  const imgEdit = fdtChartEdit && fdtChartTab === 'image';
+  const winEdit = document.querySelector('.fdt-win-edit');
+  if (winEdit) {
+    winEdit.classList.toggle('hidden', !allowed);
+    winEdit.classList.toggle('active', fdtChartEdit);
+    winEdit.setAttribute('aria-pressed', String(fdtChartEdit));
+  }
+  const imgEdit = fdtChartEdit && isFdtImageShown();
   document.getElementById('fdt-chart-image-wrap')?.classList.toggle('fdt-img-editable', imgEdit);
   document.getElementById('fdt-image-edit-bar')?.classList.toggle('hidden', !imgEdit);
   if (!imgEdit) closeFdtImageEditor();
 }
+// Gambar sedang terlihat: jendela Image (desktop) atau tab Image (HP).
+function isFdtImageShown() {
+  return FdtWindows.isFloating() ? FdtWindows.isVisible('image') : fdtChartTab === 'image';
+}
 // ---- Live Edit on the Image tab: click a player in the picture to edit it ----
 function onFdtImageClick(e) {
-  if (!fdtChartEdit || fdtChartTab !== 'image' || !canFdtChartEdit()) return;
+  if (!fdtChartEdit || !isFdtImageShown() || !canFdtChartEdit()) return;
   const r = e.currentTarget.getBoundingClientRect();
   if (!r.width || !r.height) return;
   const px = (e.clientX - r.left) / r.width * fdtImageHits.W;
@@ -357,9 +367,12 @@ function toggleFdtChartView(force) {
     fdtChartEdit = false;
     fdtChartTab = 'chart';
     fdtZoom = 1;
+    FdtWindows.open();
+    // Jendela mengambang tidak mengunci halaman di belakangnya.
+    document.body.classList.toggle('fdt-guide-open', !FdtWindows.isFloating());
     applyFdtChartMode();
     applyFdtZoom();
-    modal.querySelector('.close-modal')?.focus();
+    if (!FdtWindows.isFloating()) modal.querySelector('.close-modal')?.focus();
   }
 }
 // ---- Zoom in / out (Chart + Image tabs) ----
@@ -368,6 +381,7 @@ function toggleFdtChartView(force) {
 const FDT_ZOOM_MIN = 0.5, FDT_ZOOM_MAX = 3, FDT_ZOOM_STEP = 0.25;
 let fdtZoom = 1;
 function applyFdtZoom() {
+  if (FdtWindows.isFloating()) { FdtWindows.applyZoom(); return; }
   const view = document.getElementById('fdt-chart-view');
   const img = document.getElementById('fdt-chart-image');
   if (view) view.style.zoom = fdtZoom === 1 ? '' : String(fdtZoom);
@@ -385,12 +399,12 @@ function fdtSetZoom(z) {
   fdtZoom = Math.min(FDT_ZOOM_MAX, Math.max(FDT_ZOOM_MIN, Math.round(z * 100) / 100));
   applyFdtZoom();
 }
-function fdtZoomBy(dir) { fdtSetZoom(fdtZoom + dir * FDT_ZOOM_STEP); }
-function fdtZoomReset() { fdtSetZoom(1); }
+function fdtZoomBy(dir, win) { if (FdtWindows.isFloating()) FdtWindows.zoomBy(dir, win); else fdtSetZoom(fdtZoom + dir * FDT_ZOOM_STEP); }
+function fdtZoomReset() { if (FdtWindows.isFloating()) FdtWindows.zoomReset(); else fdtSetZoom(1); }
 document.addEventListener('wheel', e => {
   if (!isFdtChartOpen() || !(e.ctrlKey || e.metaKey) || !e.target.closest?.('#fdt-chart-modal')) return;
   e.preventDefault();
-  fdtZoomBy(e.deltaY < 0 ? 1 : -1);
+  fdtZoomBy(e.deltaY < 0 ? 1 : -1, FdtWindows.windowAt(e.target));
 }, { passive: false });
 document.addEventListener('keydown', e => {
   if (!isFdtChartOpen() || !(e.ctrlKey || e.metaKey)) return;
@@ -422,6 +436,12 @@ function applyFdtChartMode() {
   setFdtChartTab(fdtChartTab);
 }
 function setFdtChartTab(tab) {
+  if (FdtWindows.isFloating()) {
+    // Dua jendela sekaligus: tidak ada tab yang disembunyikan.
+    syncFdtChartEditUi();
+    if (isFdtImageShown()) showFdtChartImage();
+    return;
+  }
   fdtChartTab = tab === 'image' ? 'image' : 'chart';
   const isImage = fdtChartTab === 'image';
   document.getElementById('fdt-chart-view')?.classList.toggle('hidden', isImage);
@@ -1153,6 +1173,8 @@ function syncFdtUi() {
   const onRoster = typeof viewMode !== 'undefined' && viewMode === 'LEGION'
     && !document.getElementById('troops-table-page')?.classList.contains('hidden');
   updateFdtAllianceFilterUi();
+  // Jendela chart tidak menghalangi navigasi, jadi tutup sendiri saat keluar dari roster FDT.
+  if (isFdtChartOpen() && !fdtRosterContextOk()) toggleFdtChartView(false);
   const tools = document.getElementById('fdt-tools');
   const showTools = frost && onRoster;
   if (tools) tools.classList.toggle('hidden', !showTools);

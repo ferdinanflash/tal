@@ -33,7 +33,7 @@
 				<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 				<link rel="icon" href="icons/favicon.ico" sizes="any">
 				<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-				<link rel="stylesheet" href="style.css?v=99">
+				<link rel="stylesheet" href="style.css?v=100">
 				<script src="christmas.js?v=1"></script>
 
 
@@ -1394,7 +1394,8 @@
 </div>
 </div>
 
-	<script src="frostdragon.js?v=24"></script>
+	<script src="fdt-windows.js?v=1"></script>
+	<script src="frostdragon.js?v=25"></script>
 	<script src="foundry.js?v=49"></script>
 	<script>
 	  // Load public State 3475 alliance totals for the alliance menu.
@@ -1413,7 +1414,7 @@
 
 	    window.addEventListener('load', async () => {
 	      try {
-	        const registration = await navigator.serviceWorker.register('./sw.js?v=78', { updateViaCache: 'none' });
+	        const registration = await navigator.serviceWorker.register('./sw.js?v=79', { updateViaCache: 'none' });
 	        // Check immediately on every visit, then again when the tab returns online/visible.
 	        await registration.update();
 	        const refreshWorker = () => {
