@@ -516,11 +516,18 @@ function fdtBarRows(rows, max, opts = {}) {
     </div>`;
   }).join('');
 }
+// Hanya satu dropdown Tasks yang boleh terbuka (event toggle tidak bubbling, jadi pakai capture).
+document.addEventListener('toggle', e => {
+  const picker = e.target;
+  if (!picker.matches?.('.fdt-edit-picker[open]')) return;
+  document.querySelectorAll('.fdt-edit-picker[open]').forEach(el => { if (el !== picker) el.open = false; });
+}, true);
+
 function renderFdtCharts() {
   const view = document.getElementById('fdt-chart-view');
   if (!view) return;
   const openTasks = Array.from(view.querySelectorAll('.fdt-task-detail[open] .fdt-bar-label')).map(el => el.textContent);
-  const openPickers = Array.from(view.querySelectorAll('.fdt-edit-picker[open]')).map(el => el.dataset.pid);
+  const openPickers = Array.from(view.querySelectorAll('.fdt-edit-picker[open]')).map(el => el.dataset.key);
   const scrollBox = view.closest('.fdt-guide-body');
   const scrollTop = scrollBox ? scrollBox.scrollTop : 0;
   const edit = fdtChartEdit && canFdtChartEdit() && !fdtSettings.locked;
@@ -536,16 +543,16 @@ function renderFdtCharts() {
   const powerChart = fdtBarRows(d.groupRows.map(g => ({ label: fdtAllianceLabel(g.label), value: g.power, color: fdtColorOf(g.label), display: fdtCompactPower(g.power), sub: g.power.toLocaleString('en-US') })), maxGroupPower);
 
   const maxTask = Math.max(1, ...d.taskCounts.map(t => t.players.length));
-  const editCell = p => {
+  const editCell = (p, label) => {
     const g = groupOf(p) || '';
     const sel = parseFdtTasks(p.frostdragon_task);
     const groupSel = `<select class="fdt-edit-select" aria-label="Group" onchange="setFdtPlayerGroup(${Number(p.id)}, this.value)"><option value="">No group</option>${[...new Set([...fdtEnabledAllianceTasks(), ...(g ? [g] : [])])].map(a => `<option value="${a}" ${g === a ? 'selected' : ''}>${escapeHtml(fdtAllianceLabel(a))}</option>`).join('')}</select>`;
     const roleTasks = FDT_TASKS.filter(t => !FDT_ALLIANCE_TASKS.includes(t));
-    const picker = `<details class="fdt-task-picker fdt-edit-picker" data-pid="${Number(p.id)}"><summary>Tasks (${sel.filter(t => !FDT_ALLIANCE_TASKS.includes(t)).length})</summary><div class="fdt-task-options">${roleTasks.map(t => `<label><input type="checkbox" ${sel.includes(t) ? 'checked' : ''} onchange="toggleFrostdragonTask(${Number(p.id)}, '${t}', this.checked)"><span>${escapeHtml(t)}</span></label>`).join('')}</div></details>`;
+    const picker = `<details class="fdt-task-picker fdt-edit-picker" data-key="${escapeHtml(`${label}|${Number(p.id)}`)}"><summary>Tasks (${sel.filter(t => !FDT_ALLIANCE_TASKS.includes(t)).length})</summary><div class="fdt-task-options">${roleTasks.map(t => `<label><input type="checkbox" ${sel.includes(t) ? 'checked' : ''} onchange="toggleFrostdragonTask(${Number(p.id)}, '${t}', this.checked)"><span>${escapeHtml(t)}</span></label>`).join('')}</div></details>`;
     return `<td class="fdt-edit-cell">${groupSel}${picker}<button type="button" class="fdt-mini-btn fdt-edit-remove" title="Remove from Frostdragon roster" onclick="removeFdtPlayerFromChart(${Number(p.id)})">🗑</button></td>`;
   };
   const playerList = (list, label) => list.length ? `<table class="fdt-task-players${edit ? ' fdt-task-players--edit' : ''}"><thead><tr><th>#</th><th>Nickname</th><th>Alliance</th><th>Game ID</th><th class="fdt-col-group">Group</th><th>Troops Power</th>${edit ? '<th>Edit</th>' : ''}</tr></thead><tbody>${
-    list.map((p, i) => { const g = groupOf(p); return `<tr><td>${i + 1}</td><td>${escapeHtml(p.nickname || '-')}${d.isRallyLead(p, label) ? ' <span class="fdt-rally-crown" title="Rally Lead">👑</span>' : ''}</td><td>${escapeHtml(p.alliance || '-')}</td><td>${escapeHtml(p.game_id || '-')}</td><td class="fdt-col-group"><span class="fdt-group-dot" style="background:${fdtColorOf(g)}"></span>${escapeHtml(g ? fdtAllianceLabel(g) : '—')}</td><td>${power(p).toLocaleString('en-US')}</td>${edit ? editCell(p) : ''}</tr>`; }).join('')
+    list.map((p, i) => { const g = groupOf(p); return `<tr><td>${i + 1}</td><td>${escapeHtml(p.nickname || '-')}${d.isRallyLead(p, label) ? ' <span class="fdt-rally-crown" title="Rally Lead">👑</span>' : ''}</td><td>${escapeHtml(p.alliance || '-')}</td><td>${escapeHtml(p.game_id || '-')}</td><td class="fdt-col-group"><span class="fdt-group-dot" style="background:${fdtColorOf(g)}"></span>${escapeHtml(g ? fdtAllianceLabel(g) : '—')}</td><td>${power(p).toLocaleString('en-US')}</td>${edit ? editCell(p, label) : ''}</tr>`; }).join('')
   }</tbody></table>` : '<div class="fdt-chart-empty">No players assigned.</div>';
   const taskChart = d.taskCounts.map(t => `<details class="fdt-task-detail"><summary>${fdtBarRows([{
       label: t.label, value: t.players.length, color: t.label === 'No role task' ? '#64748b' : '#0ea5e9',
@@ -574,7 +581,7 @@ function renderFdtCharts() {
   view.querySelectorAll('.fdt-task-detail').forEach(el => {
     if (openTasks.includes(el.querySelector('.fdt-bar-label')?.textContent)) el.open = true;
   });
-  view.querySelectorAll('.fdt-edit-picker').forEach(el => { if (openPickers.includes(el.dataset.pid)) el.open = true; });
+  view.querySelectorAll('.fdt-edit-picker').forEach(el => { if (openPickers.includes(el.dataset.key)) el.open = true; });
   if (scrollBox) scrollBox.scrollTop = scrollTop;
 }
 
