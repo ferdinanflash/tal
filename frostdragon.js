@@ -1077,7 +1077,7 @@ function updateFdtClock() {
   const capital=open+60*MIN, gathering=open+75*MIN, battleEnd=open+420*MIN;
   const upcoming=phases.map(([name,mins])=>({name,time:open+mins*MIN})).find(x=>x.time>now);
   const fmt=t=>new Date(t).toLocaleString('en-GB',{timeZone:'UTC',hour12:false})+' UTC';
-  const countdown=t=>{let s=Math.max(0,Math.floor((t-now)/1000));return `${Math.floor(s/3600)}h ${Math.floor(s%3600/60)}m ${s%60}s`;};
+  const countdown=t=>{let s=Math.max(0,Math.floor((t-now)/1000));const d=Math.floor(s/86400);return `${d?d+'d ':''}${Math.floor(s%86400/3600)}h ${Math.floor(s%3600/60)}m ${s%60}s`;};
   let text=upcoming?`${upcoming.name}: ${fmt(upcoming.time)} · in ${countdown(upcoming.time)}`:`Rearmament ended: ${fmt(open+(420+55*60)*MIN)}.`;
   if(now<battleEnd){
     // Dragonite gathering: first at +75 min, then every 30 min. Frostdragon Escorts: first at +60 min, then every 30 min.
