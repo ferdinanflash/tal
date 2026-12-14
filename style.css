@@ -3674,3 +3674,46 @@ html.theme-christmas .opening-animation-content > .xmas-only {
 /* 3475 MAP: selebar penuh di grid menu utama, seperti tombol All Leaderboard. */
 #alliance-menu-page .menu-list-container > .map-menu-item { grid-column: 1 / -1; }
 .map-menu-item .map-menu-copy small { margin: 0; }
+
+/* ---------- Animasi banner Merry Christmas ---------- */
+html.theme-christmas .xmas-banner { position: relative; overflow: hidden; isolation: isolate; }
+.xmas-banner .xmas-tree { display: inline-block; transform-origin: 50% 90%; animation: xmas-sway 2.4s ease-in-out infinite; }
+.xmas-banner .xmas-tree:last-child { animation-delay: -1.2s; }
+/* Kilau emas yang menyapu tulisan */
+.xmas-banner .xmas-title {
+    display: inline-block;
+    background: linear-gradient(100deg, #fde68a 0 40%, #ffffff 50%, #fde68a 60% 100%) 100% 0 / 300% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: xmas-shine 3.5s linear infinite;
+}
+/* Salju tipis di dalam banner, di belakang tulisan */
+.xmas-banner::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image:
+        radial-gradient(circle, rgba(255,255,255,.75) 0 1.5px, transparent 2px),
+        radial-gradient(circle, rgba(255,255,255,.5) 0 1px, transparent 1.5px),
+        radial-gradient(circle, rgba(255,255,255,.4) 0 2px, transparent 2.5px);
+    background-size: 90px 80px, 60px 40px, 130px 160px;
+    background-position: 10px 0, 35px 20px, 70px 50px;
+    animation: xmas-snow 12s linear infinite;
+}
+/* Muncul dengan halus setelah intro selesai */
+body.christmas-intro-complete .xmas-banner { animation: xmas-enter .8s cubic-bezier(.2, .9, .3, 1.3) both; }
+.xmas-banner small { animation: xmas-twinkle 2.8s ease-in-out infinite; }
+@keyframes xmas-sway { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg) scale(1.08); } }
+@keyframes xmas-shine { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@keyframes xmas-snow {
+    to { background-position: 10px 160px, 35px 140px, 70px 210px; }
+}
+@keyframes xmas-enter { from { opacity: 0; transform: translateY(-14px) scale(.94); } to { opacity: 1; transform: none; } }
+@keyframes xmas-twinkle { 50% { text-shadow: 0 0 10px rgba(253, 230, 138, .9); } }
+@media (prefers-reduced-motion: reduce) {
+    .xmas-banner, .xmas-banner::before, .xmas-banner * { animation: none !important; }
+    body.christmas-intro-complete .xmas-banner { animation: none; }
+}
+.xmas-banner strong > span { font-family: inherit; } /* jaga huruf serif, aturan "*" menimpanya */

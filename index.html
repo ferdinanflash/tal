@@ -33,7 +33,7 @@
 				<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 				<link rel="icon" href="icons/favicon.ico" sizes="any">
 				<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-				<link rel="stylesheet" href="style.css?v=97">
+				<link rel="stylesheet" href="style.css?v=98">
 				<script src="christmas.js?v=1"></script>
 
 
@@ -171,7 +171,7 @@
 			</div>
 		</div>
 
-		<div class="xmas-only xmas-banner" data-no-i18n><strong>🎄 Merry Christmas 🎄</strong><small>&amp; Happy New Year · State 3475</small></div>
+		<div class="xmas-only xmas-banner" data-no-i18n><strong><span class="xmas-tree" aria-hidden="true">🎄</span> <span class="xmas-title">Merry Christmas</span> <span class="xmas-tree" aria-hidden="true">🎄</span></strong><small>&amp; Happy New Year · State 3475</small></div>
 
 		<main class="container">
 			<!-- MAIN MENU: ALLIANCE & LEGION SELECTION -->
@@ -1385,7 +1385,7 @@
 
 	    window.addEventListener('load', async () => {
 	      try {
-	        const registration = await navigator.serviceWorker.register('./sw.js?v=74', { updateViaCache: 'none' });
+	        const registration = await navigator.serviceWorker.register('./sw.js?v=75', { updateViaCache: 'none' });
 	        // Check immediately on every visit, then again when the tab returns online/visible.
 	        await registration.update();
 	        const refreshWorker = () => {
