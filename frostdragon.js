@@ -1321,14 +1321,28 @@ function parseFdtImportFile(name, text) {
   const value = v => String(v ?? '').trim().replace(/^'/, '');
   return list.map(p => ({ id: value(p?.id), gameId: value(p?.game_id) })).filter(p => p.id || p.gameId);
 }
-// Tag match first (e.g. an IDN player goes to the group tagged IDN), then fill the smallest group,
-// breaking ties by lowest total power. Strongest players are placed first. Max 60 per group.
+// Players with these Game IDs are always placed in Alliance A by Auto Assign / Import.
+const FDT_ALLIANCE_A_PINNED_IDS = new Set([
+  '579477572', '589089481', '578887983', '581651105', '583387149', '581880402',
+  '583274973', '480815156', '580965278', '581100240', '567522536'
+]);
+const isFdtPinnedToA = p => FDT_ALLIANCE_A_PINNED_IDS.has(String(p.game_id ?? '').trim().replace(/^'/, ''));
+// Pinned players go to Alliance A first. The others match their tag (e.g. an IDN player goes to the
+// group tagged IDN), then fill the smallest group, breaking ties by lowest total power.
+// Strongest players are placed first. Max 60 per group.
 function planFdtImport(players, count) {
   const groups = FDT_ALLIANCE_TASKS.slice(0, count).map(task => ({ task, tag: fdtAllianceTag(task).toLowerCase(), players: [], power: 0 }));
   const power = p => Number(p.troops_power) || 0;
   const add = (g, p) => { g.players.push(p); g.power += power(p); };
   const rest = [], leftOut = [];
+  const allianceA = groups[0]; // FDT_ALLIANCE_TASKS[0] = 'Alliance A' (always enabled)
+  const placedPinned = new Set();
   [...players].sort((a, b) => power(b) - power(a)).forEach(p => {
+    if (isFdtPinnedToA(p)) {
+      if (allianceA.players.length < FDT_MAX_PER_ALLIANCE) { add(allianceA, p); placedPinned.add(String(p.game_id).trim().replace(/^'/, '')); }
+      else leftOut.push(p);
+      return;
+    }
     const own = groups.find(g => g.tag && g.tag === String(p.alliance || '').trim().toLowerCase());
     if (!own) rest.push(p);
     else if (own.players.length < FDT_MAX_PER_ALLIANCE) add(own, p);
@@ -1339,14 +1353,21 @@ function planFdtImport(players, count) {
       .sort((a, b) => a.players.length - b.players.length || a.power - b.power);
     if (open.length) add(open[0], p); else leftOut.push(p);
   });
-  return { groups, leftOut };
+  const missingPinned = [...FDT_ALLIANCE_A_PINNED_IDS].filter(id => !placedPinned.has(id));
+  return { groups, leftOut, pinned: { placed: placedPinned.size, total: FDT_ALLIANCE_A_PINNED_IDS.size, missing: missingPinned } };
+}
+// Confirm-dialog line for the pinned Alliance A players.
+function fdtPinnedNote(pinned) {
+  if (!pinned) return '';
+  return `\n• Pinned to Alliance A: ${pinned.placed} of ${pinned.total}` +
+    (pinned.missing.length ? ` (not in the roster pool: ${pinned.missing.join(', ')})` : '');
 }
 // Role rules per alliance group (same rules for 2 or 3 alliances):
 // top 6 = Rally Captain (the strongest player overall is also the single Tyrant Candidate),
-// lowest = Dragonite Collectors, next strongest 24 = Spire teams (6 each), then players with
+// lowest = Dragonite Collectors, next strongest 28 = Spire teams (7 each), then players with
 // at least 3,300 power alternate between Capital Reinforcer and Capital Defense.
 const FDT_CAPTAINS_PER_GROUP = 6;
-const FDT_SPIRE_TEAM_SIZE = 6;
+const FDT_SPIRE_TEAM_SIZE = 7;
 const FDT_CAPITAL_MIN_POWER = 3300;
 function planFdtStrategy(groups) {
   const power = p => Number(p.troops_power) || 0;
@@ -1434,8 +1455,8 @@ async function applyFdtImport(count) {
   try {
     await loadFdtSettings();
     if (fdtSettings.locked) throw new Error('The roster is locked.');
-    const { groups, leftOut } = planFdtImport(fdtImportPool, count);
-    const lines = groups.map(g => `• ${fdtAllianceLabel(g.task)}: ${g.players.length} players`).join('\n');
+    const { groups, leftOut, pinned } = planFdtImport(fdtImportPool, count);
+    const lines = groups.map(g => `• ${fdtAllianceLabel(g.task)}: ${g.players.length} players`).join('\n') + fdtPinnedNote(pinned);
     if (!confirm(`Replace the Frostdragon roster with ${count} alliances?\n\n${lines}${leftOut.length ? `\n• Left out (over ${FDT_MAX_PER_ALLIANCE} per alliance): ${leftOut.length}` : ''}\n\nPlayers not listed here are removed from the roster.`)) return;
 
     setFdtImportStatus('Saving roster…');
@@ -1490,8 +1511,8 @@ async function autoAssignFdtStrategy() {
     const pool = (await fetchFdtAllPlayers()).filter(p => p.frostdragon_role === 'Battle');
     if (!pool.length) { showToast('The Frostdragon roster is empty. Use Import Can Join first.', 'info'); return; }
     const count = fdtEnabledAllianceTasks().length;
-    const { groups, leftOut } = planFdtImport(pool, count);
-    const lines = groups.map(g => `• ${fdtAllianceLabel(g.task)}: ${g.players.length} players`).join('\n');
+    const { groups, leftOut, pinned } = planFdtImport(pool, count);
+    const lines = groups.map(g => `• ${fdtAllianceLabel(g.task)}: ${g.players.length} players`).join('\n') + fdtPinnedNote(pinned);
     if (!confirm(`Re-plan groups and roles for ${count} alliances?\n\n${lines}${leftOut.length ? `\n• Removed (over ${FDT_MAX_PER_ALLIANCE} per alliance): ${leftOut.length}` : ''}\n\nManual role tasks will be replaced.`)) return;
     const saved = await saveFdtRosterPlan(groups);
     showToast(`Strategy assigned: ${saved} players in ${count} alliances.`, 'success');
