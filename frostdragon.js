@@ -1133,14 +1133,30 @@ function updateFdtClock() {
 async function refreshFdtSummary() {
   const el=document.getElementById('fdt-summary'); if(!el||!getSupabase())return;
   try{
-    const {data,error}=await getSupabase().from('troops_power').select('alliance,nickname,troops_power,frostdragon_role,frostdragon_task');
+    const {data,error}=await getSupabase().from('troops_power').select('alliance,nickname,game_id,troops_power,frostdragon_role,frostdragon_task');
     if(error)throw error;
     const players=(data||[]).filter(p=>p.frostdragon_role==='Battle');
     const alliances=[...new Set((data||[]).map(p=>p.alliance).filter(Boolean))].slice(0,5);
     const tasks=Object.fromEntries(FDT_TASKS.map(t=>[t,players.filter(p=>parseFdtTasks(p.frostdragon_task).includes(t)).length]));
     const tyrants=tasks['Tyrant Candidate'], captains=tasks['Rally Captain'];
-    const cards=[`Roster: ${players.length}`, `Total power: ${players.reduce((s,p)=>s+(Number(p.troops_power)||0),0).toLocaleString('en-US')}`, ...alliances.map(a=>`${a}: ${players.filter(p=>p.alliance===a).length} / ${FDT_MAX_PER_ALLIANCE}`), ...FDT_TASKS.filter(t=>!FDT_ALLIANCE_TASKS.includes(t)||fdtEnabledAllianceTasks().includes(t)||tasks[t]).map(t=>`${FDT_ALLIANCE_TASKS.includes(t) ? fdtAllianceLabel(t) : t}: ${tasks[t]}`)];
-    el.innerHTML=cards.map(t=>`<div style="padding:10px;border-radius:8px;background:rgba(15,23,42,.75);border:1px solid #334155">${escapeHtml(t)}</div>`).join('');
+    // Player Power (in-game personal power from the Power snapshot, not troops_power), summed per Alliance A/B/C.
+    const canSeePower = typeof canViewSensitive !== 'function' || canViewSensitive();
+    const groupPowerText = g => {
+      if (!canSeePower) return MASKED_TEXT;
+      if (typeof wosPowerSnapshot === 'undefined' || !wosPowerSnapshot) return '…';
+      const members = players.filter(p => parseFdtTasks(p.frostdragon_task).includes(g));
+      const total = members.reduce((sum, p) => sum + (wosPersonalPowerForGameId(p.game_id) || 0), 0);
+      const missing = members.filter(p => !wosPersonalPowerForGameId(p.game_id)).length;
+      return total.toLocaleString('en-US') + (missing ? ` (${missing} no data)` : '');
+    };
+    const buildCards = () => [`Roster: ${players.length}`, `Total power: ${players.reduce((s,p)=>s+(Number(p.troops_power)||0),0).toLocaleString('en-US')}`, ...alliances.map(a=>`${a}: ${players.filter(p=>p.alliance===a).length} / ${FDT_MAX_PER_ALLIANCE}`), ...FDT_TASKS.filter(t=>!FDT_ALLIANCE_TASKS.includes(t)||fdtEnabledAllianceTasks().includes(t)||tasks[t]).map(t=>`${FDT_ALLIANCE_TASKS.includes(t) ? fdtAllianceLabel(t) : t}: ${tasks[t]}`), ...FDT_ALLIANCE_TASKS.filter(g=>fdtEnabledAllianceTasks().includes(g)||tasks[g]).map(g=>`${g} Player Power: ${groupPowerText(g)}`)];
+    const renderCards = () => { el.querySelectorAll('[data-fdt-card]').forEach(n => n.remove()); el.insertAdjacentHTML('beforeend', buildCards().map(t=>`<div data-fdt-card style="padding:10px;border-radius:8px;background:rgba(15,23,42,.75);border:1px solid #334155">${escapeHtml(t)}</div>`).join('')); };
+    el.innerHTML='';
+    renderCards();
+    // Player Power comes from the Power snapshot; fill it in once loaded.
+    if (canSeePower && typeof loadWosPowerSnapshot === 'function' && !wosPowerSnapshot) {
+      loadWosPowerSnapshot().then(snap => { if (snap) renderCards(); }).catch(() => {});
+    }
     let warnings=[];
     if(tyrants>1)warnings.push(`⚠ ${tyrants} Tyrant Candidates assigned; keep to one.`);
     if(captains>0&&tyrants===0)warnings.push('⚠ No Tyrant Candidate assigned yet. Only the rally captain earns Capital occupation time.');
