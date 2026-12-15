@@ -492,6 +492,7 @@ async function openBulkAssignModal() {
     allianceEl.innerHTML = `<option value="">All Alliances (${bulkAssignCandidates.length})</option>` +
         present.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)} (${bulkAssignCandidates.filter(p => p.alliance === a).length})</option>`).join('');
     document.getElementById('bulk-assign-search').value = '';
+    document.getElementById('bulk-assign-canjoin').value = '';
 
     // Frostdragon: no substitutes, but tasks can be set. Tundra: role picker only.
     document.getElementById('bulk-assign-role-group').classList.toggle('hidden', frost);
@@ -525,8 +526,12 @@ function onBulkAssignTaskToggle(cb) {
 function getBulkAssignShown() {
     const alliance = document.getElementById('bulk-assign-alliance').value;
     const q = document.getElementById('bulk-assign-search').value.trim().toLowerCase();
+    // NULL counts as Can Join (same as the roster UI).
+    const canJoin = document.getElementById('bulk-assign-canjoin').value;
     return bulkAssignCandidates.filter(p => {
         if (alliance && p.alliance !== alliance) return false;
+        if (canJoin === 'yes' && p.can_join === false) return false;
+        if (canJoin === 'no' && p.can_join !== false) return false;
         if (!q) return true;
         return (p.nickname || '').toLowerCase().includes(q) || String(p.game_id || '').toLowerCase().includes(q);
     });
