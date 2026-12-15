@@ -1356,12 +1356,6 @@ function planFdtImport(players, count) {
   const missingPinned = [...FDT_ALLIANCE_A_PINNED_IDS].filter(id => !placedPinned.has(id));
   return { groups, leftOut, pinned: { placed: placedPinned.size, total: FDT_ALLIANCE_A_PINNED_IDS.size, missing: missingPinned } };
 }
-// Confirm-dialog line for the pinned Alliance A players.
-function fdtPinnedNote(pinned) {
-  if (!pinned) return '';
-  return `\n• Pinned to Alliance A: ${pinned.placed} of ${pinned.total}` +
-    (pinned.missing.length ? ` (not in the roster pool: ${pinned.missing.join(', ')})` : '');
-}
 // Role rules per alliance group (same rules for 2 or 3 alliances):
 // top 6 = Rally Captain (the strongest player overall is also the single Tyrant Candidate),
 // lowest = Dragonite Collectors, next strongest 28 = Spire teams (7 each), then players with
@@ -1398,7 +1392,7 @@ async function fetchFdtAllPlayers() {
   const all = [];
   for (let offset = 0; ; offset += 1000) {
     const { data, error } = await getSupabase().from('troops_power')
-      .select('id,game_id,alliance,troops_power,can_join,frostdragon_role,frostdragon_task')
+      .select('id,nickname,game_id,alliance,troops_power,can_join,frostdragon_role,frostdragon_task')
       .order('id', { ascending: true }).range(offset, offset + 999);
     if (error) throw error;
     all.push(...(data || []));
@@ -1455,8 +1449,8 @@ async function applyFdtImport(count) {
   try {
     await loadFdtSettings();
     if (fdtSettings.locked) throw new Error('The roster is locked.');
-    const { groups, leftOut, pinned } = planFdtImport(fdtImportPool, count);
-    const lines = groups.map(g => `• ${fdtAllianceLabel(g.task)}: ${g.players.length} players`).join('\n') + fdtPinnedNote(pinned);
+    const { groups, leftOut } = planFdtImport(fdtImportPool, count);
+    const lines = groups.map(g => `• ${fdtAllianceLabel(g.task)}: ${g.players.length} players`).join('\n');
     if (!confirm(`Replace the Frostdragon roster with ${count} alliances?\n\n${lines}${leftOut.length ? `\n• Left out (over ${FDT_MAX_PER_ALLIANCE} per alliance): ${leftOut.length}` : ''}\n\nPlayers not listed here are removed from the roster.`)) return;
 
     setFdtImportStatus('Saving roster…');
@@ -1465,6 +1459,7 @@ async function applyFdtImport(count) {
       if (fdtAllianceConfig.enabled.C !== (count === 3)) throw new Error('Alliance C setting was not saved.');
     }
     const saved = await saveFdtRosterPlan(groups);
+    setFdtRemovedPlayers(leftOut);
     showToast(`Roster imported: ${saved} players in ${count} alliances.`, 'success');
     fdtImportBusy = false; closeFdtImport();
   } catch (e) {
@@ -1511,10 +1506,11 @@ async function autoAssignFdtStrategy() {
     const pool = (await fetchFdtAllPlayers()).filter(p => p.frostdragon_role === 'Battle');
     if (!pool.length) { showToast('The Frostdragon roster is empty. Use Import Can Join first.', 'info'); return; }
     const count = fdtEnabledAllianceTasks().length;
-    const { groups, leftOut, pinned } = planFdtImport(pool, count);
-    const lines = groups.map(g => `• ${fdtAllianceLabel(g.task)}: ${g.players.length} players`).join('\n') + fdtPinnedNote(pinned);
+    const { groups, leftOut } = planFdtImport(pool, count);
+    const lines = groups.map(g => `• ${fdtAllianceLabel(g.task)}: ${g.players.length} players`).join('\n');
     if (!confirm(`Re-plan groups and roles for ${count} alliances?\n\n${lines}${leftOut.length ? `\n• Removed (over ${FDT_MAX_PER_ALLIANCE} per alliance): ${leftOut.length}` : ''}\n\nManual role tasks will be replaced.`)) return;
     const saved = await saveFdtRosterPlan(groups);
+    setFdtRemovedPlayers(leftOut);
     showToast(`Strategy assigned: ${saved} players in ${count} alliances.`, 'success');
   } catch (e) {
     showToast('Strategy assignment failed: ' + (e.message || e), 'error');
@@ -1524,3 +1520,41 @@ async function autoAssignFdtStrategy() {
     refreshFdtSummary();
   }
 }
+
+// ---- Removed Players: players dropped by the last Auto-assign / Import (over the per-alliance limit) ----
+const FDT_REMOVED_KEY = 'tal-fdt-removed-players';
+let fdtRemovedPlayers = (() => {
+  try { const v = JSON.parse(localStorage.getItem(FDT_REMOVED_KEY) || '[]'); return Array.isArray(v) ? v : []; }
+  catch (_) { return []; }
+})();
+function setFdtRemovedPlayers(list) {
+  fdtRemovedPlayers = (list || []).map(p => ({
+    id: p.id, nickname: p.nickname || '', alliance: p.alliance || '', game_id: p.game_id || '',
+    troops_power: Number(p.troops_power) || 0
+  })).sort((a, b) => b.troops_power - a.troops_power);
+  try { localStorage.setItem(FDT_REMOVED_KEY, JSON.stringify(fdtRemovedPlayers)); } catch (_) { /* storage may be blocked */ }
+  refreshFdtRemovedButton();
+}
+function refreshFdtRemovedButton() {
+  const btn = document.getElementById('fdt-removed-btn');
+  if (btn) btn.textContent = `Removed Player (${fdtRemovedPlayers.length})`;
+}
+function openFdtRemoved() {
+  const body = document.getElementById('fdt-removed-body');
+  const summary = document.getElementById('fdt-removed-summary');
+  if (!body || !summary) return;
+  const list = fdtRemovedPlayers;
+  summary.textContent = list.length
+    ? `${list.length} players were removed from the Frostdragon roster (over ${FDT_MAX_PER_ALLIANCE} per alliance).`
+    : 'No removed players yet. Run Auto-assign Strategy first.';
+  body.innerHTML = list.map((p, i) =>
+    `<tr><td>${i + 1}</td><td>${escapeHtml(p.nickname || '-')}</td><td>${escapeHtml(p.alliance || '-')}</td>` +
+    `<td>${escapeHtml(p.game_id || '-')}</td><td>${p.troops_power.toLocaleString()}</td></tr>`).join('');
+  document.getElementById('fdt-removed-table-wrap').classList.toggle('hidden', !list.length);
+  document.getElementById('fdt-removed-modal').classList.remove('hidden');
+}
+function closeFdtRemoved() {
+  document.getElementById('fdt-removed-modal')?.classList.add('hidden');
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', refreshFdtRemovedButton);
+else refreshFdtRemovedButton();

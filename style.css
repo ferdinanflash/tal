@@ -3804,3 +3804,10 @@ body.christmas-intro-complete .xmas-banner { animation: xmas-enter .8s cubic-bez
 .fdt-win--min .fdt-win-bar { flex-wrap: nowrap; cursor: default; border-bottom: 0; }
 .fdt-win--min .fdt-win-body, .fdt-win--min .fdt-win-foot,
 .fdt-win--min .fdt-win-tools > :not(.fdt-win-btn):not(.fdt-win-close) { display: none; }
+
+/* Frostdragon: Removed Players popup */
+#fdt-removed-modal .fdt-removed-content { max-width: 560px; width: calc(100% - 24px); }
+.fdt-removed-table-wrap { max-height: 60vh; overflow: auto; margin-top: 10px; border: 1px solid rgba(255,255,255,.12); border-radius: 8px; }
+.fdt-removed-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.fdt-removed-table th, .fdt-removed-table td { padding: 8px 10px; text-align: left; border-bottom: 1px solid rgba(255,255,255,.08); white-space: nowrap; }
+.fdt-removed-table th { position: sticky; top: 0; background: #1b2030; z-index: 1; }

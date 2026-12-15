@@ -33,7 +33,7 @@
 				<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 				<link rel="icon" href="icons/favicon.ico" sizes="any">
 				<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-				<link rel="stylesheet" href="style.css?v=102">
+				<link rel="stylesheet" href="style.css?v=103">
 				<script src="christmas.js?v=1"></script>
 
 
@@ -459,6 +459,7 @@
                       <button class="btn-apply btn-danger" type="button" id="fdt-reset-roster-btn" onclick="resetFdtRoster()">↺ Reset Roster</button>
                       <button class="btn-apply" type="button" onclick="autoAssignDragoniteCollectors()" title="Lowest-power players become Dragonite Collectors and multitask until Dragonite opens"><svg class="frostdragon-svg" viewBox="0 0 64 64" aria-hidden="true"><use href="#frostdragon-icon"></use></svg> Auto-assign Dragonite</button>
                       <button class="btn-apply" type="button" onclick="autoAssignFdtStrategy()" title="Split the roster into the enabled alliances (2 or 3) and assign roles">⚙ Auto-assign Strategy</button>
+                      <button class="btn-apply" type="button" id="fdt-removed-btn" onclick="openFdtRemoved()" title="Players removed by the last Auto-assign (over the per-alliance limit)">Removed Player (0)</button>
                     </div>
                     <div id="fdt-countdown" style="margin-top:12px;font-weight:700">Battlefield schedule not set.</div>
                     <div id="fdt-summary" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px"></div>
@@ -1403,8 +1404,19 @@
 </div>
 </div>
 
+<div id="fdt-removed-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="fdt-removed-title" onclick="if(event.target===this) closeFdtRemoved()">
+<div class="modal-content custom-form-modal fdt-removed-content">
+<span class="close-modal" onclick="closeFdtRemoved()">&times;</span>
+<h2 id="fdt-removed-title" class="modal-title">Removed Players</h2>
+<p id="fdt-removed-summary" class="modal-subtitle" aria-live="polite"></p>
+<div id="fdt-removed-table-wrap" class="fdt-removed-table-wrap hidden">
+<table class="fdt-removed-table"><thead><tr><th>#</th><th>Nickname</th><th>Alliance</th><th>Game ID</th><th>Power</th></tr></thead><tbody id="fdt-removed-body"></tbody></table>
+</div>
+</div>
+</div>
+
 	<script src="fdt-windows.js?v=2"></script>
-	<script src="frostdragon.js?v=30"></script>
+	<script src="frostdragon.js?v=31"></script>
 	<script src="foundry.js?v=49"></script>
 	<script>
 	  // Load public State 3475 alliance totals for the alliance menu.
@@ -1425,7 +1437,7 @@
 
 	    window.addEventListener('load', async () => {
 	      try {
-	        const registration = await navigator.serviceWorker.register('./sw.js?v=80', { updateViaCache: 'none' });
+	        const registration = await navigator.serviceWorker.register('./sw.js?v=81', { updateViaCache: 'none' });
 	        // Check immediately on every visit, then again when the tab returns online/visible.
 	        await registration.update();
 	        const refreshWorker = () => {
