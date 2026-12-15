@@ -47,7 +47,7 @@
 					<script src="schedule.js?v=9" defer></script>
 					<script src="leaderboard.js?v=41" defer></script>
 					<script src="player.js?v=23" defer></script>
-					<script src="legion.js?v=25" defer></script>
+					<script src="legion.js?v=26" defer></script>
 					<script src="export.js?v=21" defer></script>
 					<script src="footer.js?v=19" defer></script>
 					<script src="effects.js?v=24" defer></script>
@@ -881,6 +881,15 @@
 				<div class="form-group">
 					<label for="bulk-assign-alliance">Alliance Category</label>
 					<select id="bulk-assign-alliance" onchange="filterBulkAssignPlayers()"></select>
+				</div>
+
+				<div class="form-group">
+					<label for="bulk-assign-canjoin">Can Join</label>
+					<select id="bulk-assign-canjoin" onchange="filterBulkAssignPlayers()">
+						<option value="">All players</option>
+						<option value="yes">Can Join only</option>
+						<option value="no">Cannot Join only</option>
+					</select>
 				</div>
 
 				<div class="form-group">
