@@ -6,7 +6,7 @@
  */
 'use strict';
 
-const SW_VERSION = 'tal-foundry-sw-v86';
+const SW_VERSION = 'tal-foundry-sw-v87';
 const STATIC_CACHE = `${SW_VERSION}-static`;
 const PAGE_CACHE = `${SW_VERSION}-pages`;
 const CORE_ASSETS = [
