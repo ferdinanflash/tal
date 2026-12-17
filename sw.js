@@ -6,7 +6,7 @@
  */
 'use strict';
 
-const SW_VERSION = 'tal-foundry-sw-v96';
+const SW_VERSION = 'tal-foundry-sw-v97';
 // Persistent image cache is intentionally independent of the app-shell version.
 // Images from TAL and external CDNs remain cached across normal app updates.
 const IMAGE_CACHE = 'tal-images-v1';
