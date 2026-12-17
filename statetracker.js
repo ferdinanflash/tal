@@ -21,6 +21,7 @@
         directUrl: 'https://wosatlas.com/api/v1/servers',
         apiBase: 'https://wosatlas.com/api/v1',
         proxyFunction: 'wosatlas-states',
+        statsLookupFunction: 'wos-stats-player-lookup',
         preferProxy: true,     // State list requires WoS Atlas session; use the Edge Function proxy
         // Public Cloudflare Turnstile site key from the WoS Atlas app pack.
         // Public site key extracted from the WoS Atlas app JavaScript.
@@ -1226,6 +1227,46 @@ Member list unavailable || Daftar anggota tidak tersedia || 成员列表不可�
         return out;
     }
 
+    async function fetchStatsPlayerByChiefId(chiefId) {
+        const client = typeof getSupabase === 'function' ? getSupabase() : null;
+        if (!client) throw new Error('Supabase client unavailable');
+        const { data, error } = await client.functions.invoke(CFG.statsLookupFunction, {
+            body: { chiefId: String(chiefId) }
+        });
+        if (error) throw error;
+        if (!data || data.error || !data.player) {
+            throw new Error((data && data.error) || 'player-not-found');
+        }
+        return data;
+    }
+
+    function mapStatsPlayerRow(data) {
+        const p = data && data.player && typeof data.player === 'object' ? data.player : {};
+        const alliance = p.alliance && typeof p.alliance === 'object' ? p.alliance : {};
+        const heroes = Array.isArray(data && data.heroes) ? data.heroes : [];
+        return {
+            uid: p.chief_id || p.fid || p.uid,
+            nick_name: p.nick_name || p.name || '',
+            current_power: numOrNull(p.power) || 0,
+            stove_lv: p.furnace_level || p.hq_level || null,
+            furnace_lv: p.furnace_level || null,
+            kid: p.kid || p.current_server_id || p.home_server_id || null,
+            aid: alliance.aid || p.alliance_id || null,
+            abbr: alliance.abbr || p.alliance_tag || '',
+            alliance_name: alliance.name || p.alliance_name || null,
+            observed_at: p.last_login || p.last_active_at || null,
+            vip: p.vip ?? null,
+            kills: p.kills ?? null,
+            online: p.online ?? null,
+            language: p.language || null,
+            x: p.x ?? null,
+            y: p.y ?? null,
+            heroes_count: heroes.length,
+            heroes_names: heroes.map((hero) => hero && hero.name).filter(Boolean).join(', '),
+            profile_source: 'API profile'
+        };
+    }
+
     async function resolvePlayerId(query, signal) {
         const raw = String(query || '').trim();
         if (!raw) return null;
@@ -1236,17 +1277,32 @@ Member list unavailable || Daftar anggota tidak tersedia || 成员列表不可�
             sig = S.ctrl.signal;
         }
 
-        // 1) Pure numeric → public player endpoint (works without session)
-        if (/^\d+$/.test(raw)) {
+        // 1) Numeric input is a Whiteout Survival Chief ID. The provider key
+        // stays server-side in the Supabase Edge Function.
+        if (/^\\d{5,12}$/.test(raw)) {
+            try {
+                const profile = await fetchStatsPlayerByChiefId(raw);
+                const mapped = mapStatsPlayerRow(profile);
+                S.playerCache.set(Number(raw), {
+                    loading: false,
+                    extrasLoading: false,
+                    fetchedAt: Date.now(),
+                    data: { players: [mapped], heroes: profile.heroes || [], heroesCount: Number(profile.heroesCount) || 0 },
+                    extras: null,
+                    error: null
+                });
+                return Number(raw);
+            } catch (err) {
+                if (err && err.name === 'AbortError') throw err;
+                console.warn('Whiteout Stats player lookup failed; trying legacy State Tracker source:', err);
+            }
             try {
                 const p = await proxyGetJson(`/players/${encodeURIComponent(raw)}`, sig);
-                if (p && !p.error && (p.uid || p.name || p.power != null)) {
-                    return Number(raw);
-                }
+                if (p && !p.error && (p.uid || p.name || p.power != null)) return Number(raw);
             } catch (err) {
                 if (err && err.name === 'AbortError') throw err;
             }
-            // Alliance id is long numeric too (e.g. 3475000005)
+            // Alliance ID is also numeric; check it only after Chief ID lookup.
             if (raw.length >= 8) {
                 try {
                     const members = await proxyFetchPage(
