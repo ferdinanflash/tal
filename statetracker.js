@@ -1279,7 +1279,7 @@ Member list unavailable || Daftar anggota tidak tersedia || 成员列表不可�
 
         // 1) Numeric input is a Whiteout Survival Chief ID. The provider key
         // stays server-side in the Supabase Edge Function.
-        if (/^\\d{5,12}$/.test(raw)) {
+        if (/^\d{5,12}$/.test(raw)) {
             try {
                 const profile = await fetchStatsPlayerByChiefId(raw);
                 const mapped = mapStatsPlayerRow(profile);
