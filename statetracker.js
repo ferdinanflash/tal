@@ -1263,6 +1263,9 @@ Member list unavailable || Daftar anggota tidak tersedia || 成员列表不可�
             y: p.y ?? null,
             heroes_count: heroes.length,
             heroes_names: heroes.map((hero) => hero && hero.name).filter(Boolean).join(', '),
+            heroes,
+            alliance_name: alliance.name || p.alliance_name || '',
+            avatar_url: p.avatar_url || p.avatar || '',
             profile_source: 'API profile'
         };
     }
@@ -2334,6 +2337,7 @@ Member list unavailable || Daftar anggota tidak tersedia || 成员列表不可�
         } else if (err && !p) {
             body = `<div class="st-detail-hint st-detail-hint-warn"><span>${escapeHtml(err)}</span></div>`;
         } else if (p) {
+            const isApiProfile = p.profile_source === 'API profile';
             const nick = escapeHtml(String(p.nick_name || uid));
             const power = Number(p.current_power) || 0;
             const stove = Number(p.stove_lv || p.furnace_lv) || 0;
@@ -2343,11 +2347,38 @@ Member list unavailable || Daftar anggota tidak tersedia || 成员列表不可�
             const jump = Number.isFinite(Number(p.last_jump_pct))
                 ? (Number(p.last_jump_pct) * 100).toFixed(2) + '%'
                 : '-';
-            const observed = p.observed_at ? new Date(p.observed_at).toLocaleString() : null;
+            const observedRaw = p.observed_at;
+            const observedDate = observedRaw ? new Date(observedRaw) : null;
+            const observed = observedRaw
+                ? (observedDate && Number.isFinite(observedDate.getTime()) ? observedDate.toLocaleString() : String(observedRaw))
+                : null;
             const lv = Number(p.lv) || 0;
+            const heroes = isApiProfile && Array.isArray(payload && payload.heroes) ? payload.heroes : [];
+            const fmtNumber = (value) => value == null || value === '' ? '-' : fmtFull(Number(value) || 0);
+            const onlineLabel = p.online === true ? 'Online' : p.online === false ? 'Offline' : 'Status unknown';
+            const avatar = String(p.avatar_url || '');
+            const avatarHtml = avatar
+                ? `<img class="st-api-avatar" src="${escapeHtml(avatar)}" alt="" loading="lazy" referrerpolicy="no-referrer">`
+                : `<span class="st-api-avatar st-api-avatar-fallback">${escapeHtml(String(p.nick_name || uid).trim().charAt(0).toUpperCase())}</span>`;
+            const allianceName = escapeHtml(String(p.alliance_name || ''));
+            const allianceBlock = (abbr || allianceName)
+                ? `<div class="st-api-alliance">${abbr ? `<span class="st-tag">${abbr}</span>` : ''}<span>${allianceName || (aid ? 'Alliance ' + aid : 'No alliance')}</span></div>`
+                : '<span class="st-muted">No alliance information</span>';
+            const apiHeroHtml = heroes.length
+                ? `<section class="st-api-section"><div class="st-api-section-head"><h4>Heroes</h4><span class="st-api-count">${heroes.length} recorded</span></div><div class="st-api-heroes">${heroes.map((hero) => {
+                    const heroName = escapeHtml(String(hero && hero.name || 'Unknown Hero'));
+                    const heroLevel = Number(hero && hero.level) || 0;
+                    const stars = Math.max(0, Math.min(5, Number(hero && (hero.stars || (Number(hero.star) / 6))) || 0));
+                    const heroIcon = String(hero && hero.icon || '');
+                    const gear = Array.isArray(hero && hero.gear) ? hero.gear : [];
+                    const exclusiveLevel = Number(hero && (hero.exclusive_gear_level || (hero.exclusive_gear && hero.exclusive_gear.level))) || 0;
+                    return `<article class="st-api-hero">${heroIcon ? `<img src="${escapeHtml(heroIcon)}" alt="" loading="lazy">` : '<span class="st-api-hero-placeholder">✦</span>'}<div class="st-api-hero-info"><strong>${heroName}</strong><span>Lv. ${heroLevel || '-'} · ${stars ? '★'.repeat(stars) : 'No stars'}</span><small>${gear.length} gear pieces${exclusiveLevel ? ' · Exclusive Lv. ' + exclusiveLevel : ''}</small></div></article>`;
+                }).join('')}</div></section>`
+                : `<section class="st-api-section"><div class="st-api-section-head"><h4>Heroes</h4><span class="st-api-count">0 recorded</span></div><p class="st-muted">No Heroes data returned for this player.</p></section>`;
 
             const shown = ['nick_name', 'current_power', 'stove_lv', 'furnace_lv', 'kid', 'aid', 'abbr',
-                'last_jump_pct', 'observed_at', 'lv'];
+                'last_jump_pct', 'observed_at', 'lv', 'vip', 'kills', 'online', 'language', 'x', 'y',
+                'heroes_count', 'heroes_names', 'heroes', 'alliance_name', 'avatar_url', 'profile_source'];
             const extraHtml = renderExtraFields(p, shown, 0);
             let extrasHtml = '';
             if (cached.extrasLoading) {
@@ -2377,10 +2408,40 @@ Member list unavailable || Daftar anggota tidak tersedia || 成员列表不可�
                 ? `<button type="button" class="st-tag st-tag-btn" data-action="open-alliance" data-aid="${aid}">${abbr || aid}</button>`
                 : (abbr ? `<span class="st-tag">${abbr}</span>` : '-');
 
-            body = `
-                <div class="st-detail-title">
-                    <h3 data-no-i18n>${nick}</h3>
+            body = isApiProfile ? `
+                <div class="st-api-profile-head">
+                    ${avatarHtml}
+                    <div class="st-api-profile-identity">
+                        <div class="st-api-name-row"><h3 data-no-i18n>${nick}</h3><span class="st-api-online ${p.online === true ? 'is-online' : p.online === false ? 'is-offline' : ''}">${onlineLabel}</span></div>
+                        <p class="st-detail-sub">Chief ID <span data-no-i18n>#${uid}</span>${kid ? ` · State ${kid}` : ''}</p>
+                        ${allianceBlock}
+                    </div>
+                    <span class="st-api-source">WHITEOUT STATS</span>
                 </div>
+                <div class="st-api-primary-grid">
+                    <div class="st-api-primary-stat is-power"><span>POWER</span><strong title="${fmtFull(power)}">${fmtCompact(power)}</strong><small>${fmtFull(power)}</small></div>
+                    <div class="st-api-primary-stat"><span>FURNACE</span><strong>${stove || lv || '-'}</strong><small>Level</small></div>
+                    <div class="st-api-primary-stat"><span>VIP</span><strong>${p.vip == null ? '-' : escapeHtml(String(p.vip))}</strong><small>VIP level</small></div>
+                    <div class="st-api-primary-stat"><span>KILLS</span><strong>${p.kills == null ? '-' : fmtCompact(Number(p.kills) || 0)}</strong><small>${p.kills == null ? 'Not available' : fmtFull(Number(p.kills) || 0) + ' total'}</small></div>
+                </div>
+                <section class="st-api-section">
+                    <div class="st-api-section-head"><h4>Player Information</h4><span class="st-api-count">PROFILE</span></div>
+                    <div class="st-api-info-grid">
+                        <div><span>Chief ID</span><strong data-no-i18n>${uid}</strong></div>
+                        <div><span>State</span><strong>${kid || '-'}</strong></div>
+                        <div><span>Alliance</span><strong>${allianceBlock}</strong></div>
+                        <div><span>Coordinates</span><strong>${p.x != null && p.y != null ? 'X: ' + escapeHtml(String(p.x)) + ' · Y: ' + escapeHtml(String(p.y)) : '-'}</strong></div>
+                        <div><span>Language</span><strong>${escapeHtml(String(p.language || '-').toUpperCase())}</strong></div>
+                        <div><span>Last Active</span><strong>${observed ? escapeHtml(observed) : '-'}</strong></div>
+                    </div>
+                </section>
+                ${apiHeroHtml}
+                ${tierNote}
+                ${extraHtml ? `<h4 class="st-detail-h">Additional data</h4>${extraHtml}` : ''}
+                ${extrasHtml}
+                ${observed ? `<p class="st-muted st-detail-updated">Last updated: ${escapeHtml(observed)}</p>` : ''}`
+            : `
+                <div class="st-detail-title"><h3 data-no-i18n>${nick}</h3></div>
                 <p class="st-detail-sub">Player ID <span data-no-i18n>#${uid}</span>${kid ? ` · State ${kid}` : ''}</p>
                 ${err ? `<div class="st-detail-hint st-detail-hint-warn"><span>${escapeHtml(err)}</span></div>` : ''}
                 <div class="st-stat-grid">
