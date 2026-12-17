@@ -433,7 +433,7 @@ function showTableError(message = "Unable to load data right now.") {
     if (!tbody) return;
 
     // RANK…GAME ID + POWER + EXPEDITION TROOPS + PREF + CAN JOIN (+ STATUS if legion) (+ FDT task if frost) (+ ACTION if admin)
-    let totalColumns = 8;
+    let totalColumns = 9;
     if (viewMode === 'ALLIANCE') totalColumns += 3;
     if (viewMode === 'LEGION') totalColumns++;
     if (viewMode === 'LEGION' && typeof getBattleTheme === 'function' && getBattleTheme() === 'frostdragon') totalColumns++;
