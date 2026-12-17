@@ -234,8 +234,14 @@ function wosAllianceMemberForGameId(gameId) {
 }
 function wosAlliancePowerCell(gameId) {
     const member = wosAllianceMemberForGameId(gameId);
-    if (!member) return '<span class="wos-expedition-missing">—</span>';
-    return '<strong class="wos-power-value">' + wosPowerFormat(wosPlayerPowerValue(member)) + '</strong>';
+    // The alliance roster snapshot can omit a chief temporarily (for example,
+    // during an alliance transfer). The global personalPower index is also
+    // populated from individual chief:<id> player-profile snapshots.
+    const indexedPower = wosPersonalPowerForGameId(gameId);
+    const memberPower = member ? wosPlayerPowerValue(member) : 0;
+    const power = indexedPower > 0 ? indexedPower : memberPower;
+    if (!member && !(indexedPower > 0)) return '<span class="wos-expedition-missing">—</span>';
+    return '<strong class="wos-power-value">' + wosPowerFormat(power) + '</strong>';
 }
 
 function renderWosPowerBoard() {
