@@ -2416,7 +2416,6 @@ Member list unavailable || Daftar anggota tidak tersedia || 成员列表不可�
                         <p class="st-detail-sub">Chief ID <span data-no-i18n>#${uid}</span>${kid ? ` · State ${kid}` : ''}</p>
                         ${allianceBlock}
                     </div>
-                    <span class="st-api-source">WHITEOUT STATS</span>
                 </div>
                 <div class="st-api-primary-grid">
                     <div class="st-api-primary-stat is-power"><span>POWER</span><strong title="${fmtFull(power)}">${fmtCompact(power)}</strong><small>${fmtFull(power)}</small></div>
