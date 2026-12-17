@@ -164,8 +164,9 @@ function wosHeroesForGameId(gameId) {
 }
 function wosHeroesButton(gameId) {
     const count = wosHeroesForGameId(gameId).length;
-    return '<button type="button" class="wos-heroes-btn" onclick="openWosHeroesModal(\'' +
-        wosPowerEscape(String(gameId || '')) + '\')" ' + (count ? '' : 'disabled title="Heroes data not recorded yet"') +
+    return '<button type="button" class="wos-heroes-btn" data-gameid="' +
+        wosPowerEscape(String(gameId || '')) + '" onclick="openWosHeroesModal(this.dataset.gameid)" ' +
+        (count ? '' : 'disabled title="Heroes data not recorded yet"') +
         '>Heroes' + (count ? ' · ' + count : '') + '</button>';
 }
 function openWosHeroesModal(gameId) {
@@ -963,7 +964,7 @@ function renderTable() {
     // =========================================================
 
     // RANK + ALLIANCE + NICKNAME + GAME ID + POWER + EXPEDITION TROOPS + PREF TIME + CAN JOIN = 8 base
-    let totalColumns = 8;
+    let totalColumns = 9;
     if (viewMode === 'ALLIANCE') totalColumns += 2;
     if (viewMode === 'LEGION') totalColumns++;
     if (viewMode === 'LEGION' && typeof getBattleTheme === 'function' && getBattleTheme() === 'frostdragon') totalColumns++; // FDT task
