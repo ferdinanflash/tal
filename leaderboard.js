@@ -166,8 +166,8 @@ function wosHeroesButton(gameId) {
     const count = wosHeroesForGameId(gameId).length;
     return '<button type="button" class="wos-heroes-btn" data-gameid="' +
         wosPowerEscape(String(gameId || '')) + '" onclick="openWosHeroesModal(this.dataset.gameid)" ' +
-        (count ? '' : 'disabled title="Heroes data not recorded yet"') +
-        '>Heroes' + (count ? ' · ' + count : '') + '</button>';
+        'title="' + count + ' Heroes recorded">' +
+        'Heroes' + (count ? ' · ' + count : '') + '</button>';
 }
 function openWosHeroesModal(gameId) {
     const modal = document.getElementById('wos-heroes-modal');
