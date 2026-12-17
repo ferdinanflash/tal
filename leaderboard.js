@@ -254,6 +254,12 @@ function wosFurnaceCellHtml(value) {
     return '<span class="wos-furnace-icon-wrap" title="Furnace ' + numericLevel + ' · FC' + fcLevel + '">' +
         '<img class="wos-furnace-icon" src="' + iconUrl + '" alt="FC' + fcLevel + '" width="30" height="30" loading="lazy" decoding="async"></span>';
 }
+function wosPersonalProfileForGameId(gameId) {
+    if (!wosPowerSnapshot || !gameId) return null;
+    const id = String(gameId).trim();
+    return (wosPowerSnapshot.personalPower || []).find(p =>
+        String(p.chiefId || p.chief_id || '').trim() === id) || null;
+}
 function wosPersonalPowerForGameId(gameId) {
     if (!wosPowerSnapshot || !gameId) return 0;
     const id = String(gameId).trim();
@@ -1086,9 +1092,12 @@ function renderTable() {
             <td data-label="Heroes">${wosHeroesButton(player.game_id)}</td>
             ${viewMode === 'ALLIANCE' ? (() => {
                 const statsMember = wosAllianceMemberForGameId(player.game_id);
-                const rankLabel = statsMember && statsMember.allianceRank ? String(statsMember.allianceRank) : '—';
+                const profileStats = wosPersonalProfileForGameId(player.game_id);
+                const furnaceLevel = statsMember?.furnaceLevel ?? statsMember?.furnace_level ?? profileStats?.furnaceLevel ?? profileStats?.furnace_level ?? null;
+                const rankValue = statsMember?.allianceRank ?? statsMember?.alliance_rank ?? profileStats?.allianceRank ?? profileStats?.alliance_rank;
+                const rankLabel = rankValue ? String(rankValue) : '—';
                 return '<td data-label="Player Power">' + wosAlliancePowerCell(player.game_id) + '</td>' +
-                    '<td data-label="Furnace" class="wos-furnace-cell">' + wosFurnaceCellHtml(statsMember && (statsMember.furnaceLevel ?? statsMember.furnace_level)) + '</td>' +
+                    '<td data-label="Furnace" class="wos-furnace-cell">' + wosFurnaceCellHtml(furnaceLevel) + '</td>' +
                     '<td data-label="Alliance Rank"><span class="wos-alliance-rank">' + escapeHtml(rankLabel) + '</span></td>';
             })() : ''}
             <td data-label="Troops Power">${canViewSensitive()
