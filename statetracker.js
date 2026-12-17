@@ -2364,15 +2364,39 @@ Member list unavailable || Daftar anggota tidak tersedia || 成员列表不可�
             const allianceBlock = (abbr || allianceName)
                 ? `<div class="st-api-alliance">${abbr ? `<span class="st-tag">${abbr}</span>` : ''}<span>${allianceName || (aid ? 'Alliance ' + aid : 'No alliance')}</span></div>`
                 : '<span class="st-muted">No alliance information</span>';
+            const calcHeroPortrait = (name) => {
+                const key = String(name || '').trim();
+                const calcPortraits = {
+                    Seigel: 'https://gacha-data.com/assets/img/whiteout-survival/50059.webp',
+                    Ursar: 'https://gacha-data.com/assets/img/whiteout-survival/50060.webp',
+                    Aisling: 'https://gacha-data.com/assets/img/whiteout-survival/50061.webp',
+                    Aiden: 'https://gacha-data.com/assets/img/whiteout-survival/50062.webp',
+                    Bertha: 'https://gacha-data.com/assets/img/whiteout-survival/50063.webp',
+                    Eleanor: 'https://gacha-data.com/assets/img/whiteout-survival/50064.webp',
+                    Jordan: 'https://gacha-data.com/assets/img/whiteout-survival/50065.webp',
+                    Nikola: 'https://raw.githubusercontent.com/ferdinanflash/calc/main/images/%E8%8B%B1%E9%9B%84%E5%A4%B4%E5%83%8Ficon%EF%BC%8818%E4%BB%A3%E7%9F%9B%E5%85%B5%EF%BC%89.png',
+                    Aisha: 'https://gacha-data.com/assets/img/whiteout-survival/ds/_roster/hero_bustpic_50067.webp'
+                };
+                if (calcPortraits[key]) return calcPortraits[key];
+                const slug = key.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+                return slug ? 'https://wostools.net/images/heroes/' + slug + '.webp' : '';
+            };
             const apiHeroHtml = heroes.length
                 ? `<section class="st-api-section"><div class="st-api-section-head"><h4>Heroes</h4><span class="st-api-count">${heroes.length} recorded</span></div><div class="st-api-heroes">${heroes.map((hero) => {
-                    const heroName = escapeHtml(String(hero && hero.name || 'Unknown Hero'));
+                    const rawName = String(hero && hero.name || 'Unknown Hero');
+                    const heroName = escapeHtml(rawName);
                     const heroLevel = Number(hero && hero.level) || 0;
                     const stars = Math.max(0, Math.min(5, Number(hero && (hero.stars || (Number(hero.star) / 6))) || 0));
                     const heroIcon = String(hero && hero.icon || '');
+                    const fallbackIcon = calcHeroPortrait(rawName);
+                    const safeHeroIcon = escapeHtml(heroIcon || fallbackIcon);
+                    const safeFallbackIcon = escapeHtml(fallbackIcon);
                     const gear = Array.isArray(hero && hero.gear) ? hero.gear : [];
                     const exclusiveLevel = Number(hero && (hero.exclusive_gear_level || (hero.exclusive_gear && hero.exclusive_gear.level))) || 0;
-                    return `<article class="st-api-hero">${heroIcon ? `<img src="${escapeHtml(heroIcon)}" alt="" loading="lazy">` : '<span class="st-api-hero-placeholder">✦</span>'}<div class="st-api-hero-info"><strong>${heroName}</strong><span>Lv. ${heroLevel || '-'} · ${stars ? '★'.repeat(stars) : 'No stars'}</span><small>${gear.length} gear pieces${exclusiveLevel ? ' · Exclusive Lv. ' + exclusiveLevel : ''}</small></div></article>`;
+                    const imageHtml = safeHeroIcon
+                        ? `<img src="${safeHeroIcon}" data-fallback-src="${safeFallbackIcon}" alt="${heroName}" loading="lazy" onerror="if(this.dataset.fallbackSrc && this.src!==this.dataset.fallbackSrc){this.src=this.dataset.fallbackSrc;}else{this.onerror=null;this.replaceWith(Object.assign(document.createElement('span'),{className:'st-api-hero-placeholder',textContent:'✦'}));}">`
+                        : '<span class="st-api-hero-placeholder">✦</span>';
+                    return `<article class="st-api-hero">${imageHtml}<div class="st-api-hero-info"><strong>${heroName}</strong><span>Lv. ${heroLevel || '-'} · ${stars ? '★'.repeat(stars) : 'No stars'}</span><small>${gear.length} gear pieces${exclusiveLevel ? ' · Exclusive Lv. ' + exclusiveLevel : ''}</small></div></article>`;
                 }).join('')}</div></section>`
                 : `<section class="st-api-section"><div class="st-api-section-head"><h4>Heroes</h4><span class="st-api-count">0 recorded</span></div><p class="st-muted">No Heroes data returned for this player.</p></section>`;
 
