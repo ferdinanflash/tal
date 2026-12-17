@@ -1239,3 +1239,76 @@ Save Changes ({0}) || Simpan Perubahan ({0}) || 保存更改 ({0}) || I-save ang
 Join Check saved for {0} ({1} player(s)). || Cek Join {0} tersimpan ({1} pemain). || {0} 参战确认已保存（{1} 名玩家）。 || Na-save ang Join Check ng {0} ({1} manlalaro). || Verifica salvata per {0} ({1} giocatori). || บันทึกการเช็กของ {0} แล้ว ({1} คน)
 Failed to save Join Check: {0} || Gagal menyimpan Cek Join: {0} || 保存参战确认失败：{0} || Hindi na-save ang Join Check: {0} || Salvataggio della verifica non riuscito: {0} || บันทึกการเช็กไม่สำเร็จ: {0}
 `);
+
+# UI coverage audit — December 2026
+I18N.addText(`
+Searching... || Mencari... || 正在搜索... || Naghahanap... || Ricerca... || กำลังค้นหา...
+3475 - Battle Events || 3475 - Battle Events || 3475 - 战斗活动 || 3475 - Mga Battle Event || 3475 - Eventi di battaglia || 3475 - กิจกรรมการต่อสู้
+State Tracker || Pelacak State || 州追踪器 || Tagasubaybay ng State || Tracciamento dello Stato || ตัวติดตาม State
+Tundra Arm League || Liga Tundra Arm || 苔原武装联盟 || Tundra Arm League || Lega Tundra Arm || Tundra Arm League
+Total Power · Loading || Total Power · Memuat || 总战力 · 加载中 || Kabuuang Power · Naglo-load || Potenza totale · Caricamento || พลังรวม · กำลังโหลด
+ALL LEADERBOARD · TROOPS + PLAYER POWER || SEMUA PERINGKAT · POWER PASUKAN + PEMAIN || 总排行榜 · 部队战力 + 玩家战力 || LAHAT NG LEADERBOARD · TROOPS + PLAYER POWER || CLASSIFICA COMPLETA · POTENZA TRUPPE + GIOCATORI || กระดานอันดับทั้งหมด · พลังทหาร + ผู้เล่น
+INTERACTIVE STATE MAP || PETA STATE INTERAKTIF || 州互动地图 || INTERAKTIBONG MAPA NG STATE || MAPPA INTERATTIVA DELLO STATO || แผนที่ State แบบโต้ตอบ
+Back to Alliances || Kembali ke Aliansi || 返回联盟 || Bumalik sa mga Alliance || Torna alle alleanze || กลับไปยังพันธมิตร
+Select IDN Troops Power or Foundry Battle Roster || Pilih Power Pasukan IDN atau Roster Pertempuran Foundry || 选择 IDN 部队战力或熔炉战斗名单 || Pumili ng IDN Troops Power o Foundry Battle Roster || Seleziona Potenza truppe IDN o roster battaglia Fonderia || เลือกพลังทหาร IDN หรือรายชื่อการรบ Foundry
+Open Full Map ↗ || Buka Peta Penuh ↗ || 打开完整地图 ↗ || Buksan ang Buong Mapa ↗ || Apri mappa completa ↗ || เปิดแผนที่เต็ม ↗
+Reload Map || Muat Ulang Peta || 重新加载地图 || I-reload ang Mapa || Ricarica mappa || โหลดแผนที่ใหม่
+Can Join || Bisa Ikut || 可以参加 || Puwedeng Sumali || Può partecipare || เข้าร่วมได้
+Cannot Join || Tidak Bisa Ikut || 无法参加 || Hindi Makakasali || Non può partecipare || เข้าร่วมไม่ได้
+View as Chart || Lihat sebagai Grafik || 以图表查看 || Tingnan bilang Tsart || Visualizza come grafico || ดูเป็นกราฟ
+Export Can Join || Ekspor Daftar yang Bisa Ikut || 导出可参战名单 || I-export ang Puwedeng Sumali || Esporta partecipanti idonei || ส่งออกรายชื่อผู้เข้าร่วมได้
+Import Can Join || Impor Daftar yang Bisa Ikut || 导入可参战名单 || I-import ang Puwedeng Sumali || Importa partecipanti idonei || นำเข้ารายชื่อผู้เข้าร่วมได้
+Real Time Status || Status Waktu Nyata || 实时状态 || Real-time na Status || Stato in tempo reale || สถานะแบบเรียลไทม์
+Save schedule || Simpan jadwal || 保存日程 || I-save ang iskedyul || Salva programma || บันทึกกำหนดการ
+Reset Roster || Atur Ulang Roster || 重置名单 || I-reset ang Roster || Reimposta roster || รีเซ็ตรายชื่อ
+Auto-assign Dragonite || Tetapkan Dragonite Otomatis || 自动分配龙晶 || Awtomatikong italaga ang Dragonite || Assegna Dragonite automaticamente || กำหนด Dragonite อัตโนมัติ
+Auto-assign Strategy || Tetapkan Strategi Otomatis || 自动分配策略 || Awtomatikong italaga ang Strategy || Assegna strategia automaticamente || กำหนดกลยุทธ์อัตโนมัติ
+Removed Player (0) || Pemain Dihapus (0) || 已移除玩家 (0) || Inalis na Player (0) || Giocatori rimossi (0) || ผู้เล่นที่ถูกนำออก (0)
+Admin phase checklist || Daftar Periksa Fase Admin || 管理员阶段检查清单 || Checklist ng Admin Phase || Checklist fase amministratore || รายการตรวจสอบช่วงผู้ดูแล
+Before Battlefield opens || Sebelum Battlefield Dibuka || 战场开启前 || Bago Magbukas ang Battlefield || Prima dell'apertura del campo di battaglia || ก่อน Battlefield เปิด
+Confirm exactly one Tyrant Candidate || Pastikan tepat satu Kandidat Tyrant || 确认仅有一名暴君候选人 || Tiyaking iisa lang ang Tyrant Candidate || Conferma un solo candidato Tyrant || ยืนยันผู้สมัคร Tyrant เพียงหนึ่งคน
+Assign Rally Captains and Capital Reinforcers || Tetapkan Kapten Rally dan Penguat Capital || 分配集结队长和首都增援者 || Magtalaga ng Rally Captain at Capital Reinforcer || Assegna capitani di rally e rinforzi della Capitale || มอบหมายหัวหน้ารวมพลและกำลังเสริม Capital
+Assign Spire teams (Life / Shield / Dragonbane / Blade) || Tetapkan tim Spire (Life / Shield / Dragonbane / Blade) || 分配尖塔队伍（生命 / 护盾 / 屠龙 / 利刃） || Magtalaga ng mga Spire team (Life / Shield / Dragonbane / Blade) || Assegna squadre Spire (Vita / Scudo / Dragonbane / Lama) || มอบหมายทีม Spire (Life / Shield / Dragonbane / Blade)
+Share Dragonite collection routes and refresh timing || Bagikan rute pengumpulan Dragonite dan waktu penyegaran || 分享龙晶采集路线和刷新时间 || Ibahagi ang mga ruta ng pagkuha ng Dragonite at oras ng refresh || Condividi percorsi di raccolta Dragonite e tempi di aggiornamento || แชร์เส้นทางเก็บ Dragonite และเวลาเกิดใหม่
+Rotate Spire assignments every 30 minutes || Rotasi penugasan Spire setiap 30 menit || 每 30 分钟轮换尖塔分配 || Palitan ang mga assignment sa Spire kada 30 minuto || Ruota gli incarichi Spire ogni 30 minuti || สลับหน้าที่ Spire ทุก 30 นาที
+STATE POWER GAIN · 7D || KENAIKAN POWER STATE · 7 HARI || 州战力增长 · 7天 || PAGTAAS NG STATE POWER · 7 ARAW || CRESCITA POTENZA STATO · 7G || การเพิ่มพลัง State · 7 วัน
+PLAYER POWER || POWER PEMAIN || 玩家战力 || PLAYER POWER || POTENZA GIOCATORE || พลังผู้เล่น
+FURNACE || TUNGKU || 熔炉 || FURNACE || FORNACE || เตาหลอม
+ALLIANCE RANK || PERINGKAT ALIANSI || 联盟排名 || RANGGO NG ALLIANCE || POSIZIONE ALLEANZA || อันดับพันธมิตร
+PREFERRED TIME || WAKTU PILIHAN || 首选时间 || PREFERRED TIME || ORARIO PREFERITO || เวลาที่ต้องการ
+FROSTDRAGON TASK || TUGAS FROSTDRAGON || 冰霜巨龙任务 || FROSTDRAGON TASK || INCARICO FROSTDRAGON || ภารกิจ FROSTDRAGON
+Prev || Sebelumnya || 上一页 || Nakaraan || Precedente || ก่อนหน้า
+Page 1 of 1 || Halaman 1 dari 1 || 第 1 页，共 1 页 || Pahina 1 ng 1 || Pagina 1 di 1 || หน้า 1 จาก 1
+Set Match Schedule || Atur Jadwal Pertandingan || 设置比赛日程 || Itakda ang Iskedyul ng Laban || Imposta programma partita || ตั้งกำหนดการแข่งขัน
+Match Day || Hari Pertandingan || 比赛日期 || Araw ng Laban || Giorno della partita || วันแข่งขัน
+-- Select Day -- || -- Pilih Hari -- || -- 选择日期 -- || -- Pumili ng Araw -- || -- Seleziona giorno -- || -- เลือกวัน --
+Match Time (UTC) || Waktu Pertandingan (UTC) || 比赛时间（UTC） || Oras ng Laban (UTC) || Orario partita (UTC) || เวลาแข่งขัน (UTC)
+-- Select Match Time -- || -- Pilih Waktu Pertandingan -- || -- 选择比赛时间 -- || -- Pumili ng Oras ng Laban -- || -- Seleziona orario partita -- || -- เลือกเวลาแข่งขัน --
+Battlefield Open (UTC) || Battlefield Dibuka (UTC) || 战场开启时间（UTC） || Pagbubukas ng Battlefield (UTC) || Apertura Battlefield (UTC) || เวลาเปิด Battlefield (UTC)
+Add Troops Power || Tambah Power Pasukan || 添加部队战力 || Magdagdag ng Troops Power || Aggiungi potenza truppe || เพิ่มพลังทหาร
+In-Game Nickname || Nama Dalam Game || 游戏昵称 || Nickname sa Laro || Nickname nel gioco || ชื่อในเกม
+In-Game ID || ID Dalam Game || 游戏 ID || ID sa Laro || ID nel gioco || ID ในเกม
+Troops Power Amount || Jumlah Power Pasukan || 部队战力数值 || Halaga ng Troops Power || Valore potenza truppe || จำนวนพลังทหาร
+Preferred Time (UTC) || Waktu Pilihan (UTC) || 首选时间（UTC） || Preferred Time (UTC) || Orario preferito (UTC) || เวลาที่ต้องการ (UTC)
+-- Select Preferred Time -- || -- Pilih Waktu Pilihan -- || -- 选择首选时间 -- || -- Pumili ng Preferred Time -- || -- Seleziona orario preferito -- || -- เลือกเวลาที่ต้องการ --
+Uncheck if this member cannot join battle rosters (filterable in roster views). || Hapus centang jika anggota ini tidak dapat masuk roster pertempuran (dapat difilter pada tampilan roster). || 如果该成员无法参加战斗名单，请取消勾选（可在名单视图中过滤）。 || Alisin ang check kung hindi makakasali ang miyembrong ito sa battle roster (maaaring i-filter sa roster view). || Deseleziona se questo membro non può partecipare ai roster di battaglia (filtrabile nelle viste roster). || ยกเลิกเครื่องหมายหากสมาชิกนี้ไม่สามารถเข้าร่วมรายชื่อรบได้ (กรองได้ในมุมมองรายชื่อ)
+Submit Data || Kirim Data || 提交数据 || Isumite ang Data || Invia dati || ส่งข้อมูล
+Battle theme || Tema Pertempuran || 战斗主题 || Battle theme || Tema battaglia || ธีมการต่อสู้
+Save TAG || Simpan TAG || 保存标签 || I-save ang TAG || Salva TAG || บันทึก TAG
+Enable Alliance C || Aktifkan Aliansi C || 启用联盟 C || I-enable ang Alliance C || Abilita Alleanza C || เปิดใช้พันธมิตร C
+Disabled || Nonaktif || 已禁用 || Naka-disable || Disabilitato || ปิดใช้งาน
+Enabled || Aktif || 已启用 || Naka-enable || Abilitato || เปิดใช้งาน
+All players || Semua pemain || 所有玩家 || Lahat ng player || Tutti i giocatori || ผู้เล่นทั้งหมด
+Can Join only || Hanya yang Bisa Ikut || 仅显示可参加 || Mga Puwedeng Sumali lamang || Solo partecipanti idonei || เฉพาะผู้เข้าร่วมได้
+Cannot Join only || Hanya yang Tidak Bisa Ikut || 仅显示无法参加 || Mga Hindi Makakasali lamang || Solo non partecipanti || เฉพาะผู้เข้าร่วมไม่ได้
+Battle (Main Players - Max 30) || Battle (Pemain Utama - Maks. 30) || 战斗（主力玩家 - 最多 30） || Battle (Pangunahing Player - Max 30) || Battaglia (giocatori principali - max 30) || Battle (ผู้เล่นหลัก - สูงสุด 30)
+Substitute (Reserve Players - Max 20) || Substitute (Pemain Cadangan - Maks. 20) || 替补（预备玩家 - 最多 20） || Substitute (Mga Reserve Player - Max 20) || Sostituti (giocatori di riserva - max 20) || Substitute (ผู้เล่นสำรอง - สูงสุด 20)
+Task for all selected || Tugas untuk semua yang dipilih || 为所有选中项设置任务 || Task para sa lahat ng napili || Attività per tutti i selezionati || งานสำหรับรายการที่เลือกทั้งหมด
+(optional, can pick several) || (opsional, dapat memilih beberapa) || （可选，可多选） || (opsyonal, maaaring pumili ng ilan) || (facoltativo, puoi sceglierne più di uno) || (ไม่บังคับ เลือกได้หลายรายการ)
+Add to each player's existing tasks || Tambahkan ke tugas pemain yang sudah ada || 添加到每位玩家现有任务 || Idagdag sa kasalukuyang task ng bawat player || Aggiungi alle attività esistenti di ogni giocatore || เพิ่มในภารกิจเดิมของผู้เล่นแต่ละคน
+Replace each player's existing tasks || Ganti tugas pemain yang sudah ada || 替换每位玩家现有任务 || Palitan ang kasalukuyang task ng bawat player || Sostituisci le attività esistenti di ogni giocatore || แทนที่ภารกิจเดิมของผู้เล่นแต่ละคน
+Choose which group to clear from the current legion roster. || Pilih grup yang akan dikosongkan dari roster Legion saat ini. || 选择要从当前军团名单中清除的组。 || Piliin kung aling grupo ang aalisin sa kasalukuyang Legion roster. || Scegli quale gruppo svuotare dal roster Legion corrente. || เลือกกลุ่มที่จะล้างออกจากรายชื่อ Legion ปัจจุบัน
+Clear Battle || Kosongkan Battle || 清空战斗组 || I-clear ang Battle || Svuota battaglia || ล้าง Battle
+Clear Substitute || Kosongkan Substitute || 清空替补组 || I-clear ang Substitute || Svuota sostituti || ล้าง Substitute
+Select players currently on the roster to remove them. || Pilih pemain yang ada di roster saat ini untuk menghapusnya. || 选择当前名单中的玩家以将其移除。 || Piliin ang mga player na nasa roster para alisin sila. || Seleziona i giocatori attualmente nel roster da rimuovere. || เลือกผู้เล่นในรายชื่อปัจจุบันเพื่อนำออก
+`);
