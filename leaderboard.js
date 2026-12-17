@@ -344,7 +344,11 @@ function showTableLoadingSkeleton() {
 
 function updateLastUpdatedDisplay() {
     const el = document.getElementById('last-updated-text');
-    if (!el || !lastUpdatedAt) return;
+    if (!el) return;
+    if (!lastUpdatedAt) {
+        el.innerText = 'Last updated: —';
+        return;
+    }
     const h = String(lastUpdatedAt.getHours()).padStart(2, '0');
     const m = String(lastUpdatedAt.getMinutes()).padStart(2, '0');
     const s = String(lastUpdatedAt.getSeconds()).padStart(2, '0');
@@ -420,7 +424,14 @@ async function fetchData() {
         isTableLoading = false;
         const tableContainer = document.querySelector('.table-container');
         if (tableContainer) tableContainer.removeAttribute('aria-busy');
-        lastUpdatedAt = new Date();
+        // Display the newest persisted row timestamp, not the time this page
+        // happened to fetch the data. Reopening the menu must not look like a sync.
+        const persistedUpdateTimes = loadedTroopsData
+            .map(player => Date.parse(player.updated_at || ''))
+            .filter(timestamp => Number.isFinite(timestamp));
+        lastUpdatedAt = persistedUpdateTimes.length
+            ? new Date(Math.max(...persistedUpdateTimes))
+            : null;
         renderTable();
         updateLastUpdatedDisplay();
     } catch (err) {
