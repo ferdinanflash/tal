@@ -15,13 +15,16 @@ Live: <https://tal.3475.web.id>
 | Area | Feature |
 |---|---|
 | **Leaderboard** | Troops Power per alliance (ARX, IDN, VNX, ZXC, CAT) with search, sorting and pagination |
+| **State Tracker** | Browse State summaries and details, compare State rankings, and search player profiles by numeric Chief/Game ID |
+| **Player profile** | Load player details and recorded Heroes through the server-side Supabase lookup function; hero portraits use the API image first with Calc-compatible fallback assets |
 | **Players** | Add, edit and delete players (nickname, Game ID, power, preferred time) |
 | **Legion roster** | Assign players to Legion 1 / 2 as Battle or Substitute, plus legion match schedules |
 | **FDT roster** | Assign players to the FDT roster with per-player tasks (Rally Captain, Tyrant Candidate, Capital Reinforcer, Capital Defense, Spire Life/Shield/Dragonbane/Blade, Dragonite Collector, Alliance A/B) |
 | **Bulk Assign / Bulk Remove** | Select many players at once to add to or remove from a roster. In FDT, tasks can be added to or replaced on all selected players |
 | **FDT tools** | Auto-assign Dragonite Collectors, roster summary, Battlefield schedule (UTC) with countdown, deadline, roster lock, admin phase checklist, FDT Guide |
 | **Homepage schedule** | In Frostdragon mode, the homepage Set Schedule uses the same Battlefield Open date/time (UTC) setting as the FDT roster; other themes retain the regular legion schedule |
-| **Automatic updates** | Service worker checks for updated app files on page load and when the tab returns online/focus; new worker versions activate and reload the page once, while cached assets remain available offline |
+| **Automatic updates** | Service worker checks for updated app files on page load and when the tab returns online/focus; new worker versions activate and reload the page once |
+| **Image caching** | Cache-first image cache for same-origin and external image URLs (including hero/CDN assets); once an image is cached, repeat visits reuse it without downloading it again, and cached images remain available offline |
 | **Roster Chart** | Interactive chart and downloadable PNG of the FDT roster, with *Live Edit* directly on the chart |
 | **Export** | CSV export of the roster |
 | **Redeem Code** | Gift code redeem popup (uses a Supabase edge function shared with the 3475.web.id site) |
@@ -56,6 +59,7 @@ style.css             All styling
 core.js               Supabase client, auth, roles, shared UI helpers, initialization
 navigation.js         Alliance / legion navigation
 leaderboard.js        Data loading, search, sorting, pagination, table rendering
+statetracker.js       State Tracker, player ID lookup, player profile and Heroes UI
 player.js             Add / edit / delete players
 legion.js             Assign, roles, Bulk Assign, Bulk Remove
 frostdragon.js        FDT tools: tasks, summary, chart, schedule, lock
@@ -70,7 +74,7 @@ fdt_alliance_AB_list.md  FDT roster list for Alliance A and B
 MODULES.md            Module architecture notes
 ```
 
-Script load order is defined in `index.html` (`frostdragon.js` loads last). When you change a JS or CSS file, bump the `?v=` number on its tag. The service worker is versioned in `sw.js` and registered from `index.html`; bump both the `SW_VERSION` value and the `sw.js?v=` URL when changing its caching behavior. The worker checks for updates automatically, uses network-first requests for same-origin static assets (with a cache fallback when offline), fetches page navigations from the network first, and removes older TAL service-worker caches after activation.
+Script load order is defined in `index.html` (`frostdragon.js` loads last). When you change a JS or CSS file, bump the `?v=` number on its tag. The service worker is versioned in `sw.js` and registered from `index.html`; bump both the `SW_VERSION` value and the `sw.js?v=` URL when changing its caching behavior. The worker checks for updates automatically, uses network-first requests for same-origin static assets (with a cache fallback when offline), and fetches page navigations from the network first. Image requests use a separate persistent cache named `tal-images-v1` and a cache-first strategy across origins, including opaque cross-origin image responses. This image cache is intentionally retained when the app-shell service-worker version changes; the browser may still evict cached data under storage pressure. To publish a changed image at the same URL, use a new versioned URL or clear the site's stored image cache.
 
 ## Data model
 
