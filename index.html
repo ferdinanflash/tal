@@ -53,7 +53,7 @@
 					<script src="effects.js?v=24" defer></script>
 					<script src="president-panel.js?v=18" defer></script>
 					<script src="redeem.js?v=4" defer></script>
-					<script src="statetracker.js?v=38" defer></script>
+					<script src="statetracker.js?v=39" defer></script>
 					<script src="3475-map.js?v=2" defer></script>
 				</head>
 	<body>
@@ -1450,7 +1450,7 @@
 
 	    window.addEventListener('load', async () => {
 	      try {
-	        const registration = await navigator.serviceWorker.register('./sw.js?v=84', { updateViaCache: 'none' });
+	        const registration = await navigator.serviceWorker.register('./sw.js?v=85', { updateViaCache: 'none' });
 	        // Check immediately on every visit, then again when the tab returns online/visible.
 	        await registration.update();
 	        const refreshWorker = () => {
