@@ -157,6 +157,69 @@ function wosExpeditionCellForGameId(gameId) {
     const item = map && map[String(gameId || '').trim()];
     return wosExpeditionDetailsHtml(item && item.troops, item && item.checkedAt);
 }
+function wosHeroesForGameId(gameId) {
+    const map = wosPowerSnapshot && wosPowerSnapshot.heroesByChiefId;
+    const heroes = map && map[String(gameId || '').trim()];
+    return Array.isArray(heroes) ? heroes : [];
+}
+function wosHeroesButton(gameId) {
+    const count = wosHeroesForGameId(gameId).length;
+    return '<button type="button" class="wos-heroes-btn" onclick="openWosHeroesModal(\'' +
+        wosPowerEscape(String(gameId || '')) + '\')" ' + (count ? '' : 'disabled title="Heroes data not recorded yet"') +
+        '>Heroes' + (count ? ' · ' + count : '') + '</button>';
+}
+function openWosHeroesModal(gameId) {
+    const modal = document.getElementById('wos-heroes-modal');
+    const body = document.getElementById('wos-heroes-body');
+    const title = document.getElementById('wos-heroes-title');
+    const subtitle = document.getElementById('wos-heroes-subtitle');
+    if (!modal || !body) return;
+    const id = String(gameId || '').trim();
+    const heroes = wosHeroesForGameId(id);
+    const player = loadedTroopsData.find(p => String(p.game_id || '').trim() === id);
+    if (title) title.textContent = 'Heroes · ' + (player?.nickname || id);
+    if (subtitle) subtitle.textContent = heroes.length + ' recorded · Game ID ' + id;
+    if (!heroes.length) {
+        body.innerHTML = '<div class="wos-heroes-empty">No Heroes data recorded for this player yet. It will appear after the API sync worker processes this profile.</div>';
+    } else {
+        body.innerHTML = heroes.map(function(hero) {
+            const name = wosPowerEscape(hero.name || 'Unknown Hero');
+            const level = Number(hero.level) || 0;
+            const stars = Number(hero.stars != null ? hero.stars : hero.star) || 0;
+            const starLabel = wosPowerEscape(hero.star_label || (stars ? stars + ' Stars' : '—'));
+            const iconPath = String(hero.icon || '');
+            const iconUrl = iconPath.indexOf('/assets/') === 0 ? 'https://api.whiteoutstats.com' + iconPath : '';
+            const gear = Array.isArray(hero.gear) ? hero.gear : [];
+            const skills = Array.isArray(hero.skill_levels) ? hero.skill_levels : [];
+            const exclusive = hero.exclusive_gear && typeof hero.exclusive_gear === 'object' ? hero.exclusive_gear : null;
+            const gearHtml = gear.length ? '<div class="wos-hero-gear">' + gear.map(function(item) {
+                return '<div><span>' + wosPowerEscape(item.slot || item.name || 'Gear') + '</span><strong>' +
+                    wosPowerEscape(item.quality_label || item.quality_key || '—') + ' · +' +
+                    (Number(item.enhancement_level != null ? item.enhancement_level : item.gear_level) || 0) + '</strong>' +
+                    (Number(item.refine_level) > 0 ? '<small>Refine ' + Number(item.refine_level) + '</small>' : '') + '</div>';
+            }).join('') + '</div>' : '<div class="wos-hero-muted">No equipped hero gear recorded</div>';
+            const skillsHtml = skills.length ? '<div class="wos-hero-skills">' + skills.map(function(skill) {
+                return '<span>Skill ' + wosPowerEscape(String(skill.id || '').slice(-1) || '—') +
+                    ' <b>Lv.' + (Number(skill.level) || 0) + '</b></span>';
+            }).join('') + '</div>' : '';
+            const exclusiveHtml = exclusive ? '<div class="wos-hero-exclusive"><span>Exclusive · ' +
+                wosPowerEscape(exclusive.name || 'Gear') + '</span><b>Lv.' +
+                (Number(exclusive.level != null ? exclusive.level : hero.exclusive_gear_level) || 0) + '</b></div>' : '';
+            return '<article class="wos-hero-card">' +
+                (iconUrl ? '<img class="wos-hero-icon" src="' + wosPowerEscape(iconUrl) + '" alt="' + name + '" loading="lazy">' : '<div class="wos-hero-icon wos-hero-icon-empty">✦</div>') +
+                '<div class="wos-hero-main"><div class="wos-hero-heading"><strong>' + name + '</strong><span>' + starLabel + '</span></div>' +
+                '<div class="wos-hero-meta">Level ' + level + ' · ' + stars + ' Stars</div>' +
+                skillsHtml + gearHtml + exclusiveHtml + '</div></article>';
+        }).join('');
+    }
+    modal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+}
+function closeWosHeroesModal() {
+    const modal = document.getElementById('wos-heroes-modal');
+    if (modal) modal.classList.add('hidden');
+    document.body.style.overflow = '';
+}
 
 function wosFurnaceDisplayLevel(value) {
     if (value === null || value === undefined || value === '') return '—';
@@ -1019,6 +1082,7 @@ function renderTable() {
                 ? `<span class="js-copy-gameid" style="cursor:pointer; color:#3b82f6; text-decoration:underline;" data-gameid="${safeGameId}">${safeGameId}</span>`
                 : `<span class="masked-value" title="Login to view">${MASKED_TEXT}</span>`}</td>
             <td data-label="Expedition Troops">${wosExpeditionCellForGameId(player.game_id)}</td>
+            <td data-label="Heroes">${wosHeroesButton(player.game_id)}</td>
             ${viewMode === 'ALLIANCE' ? (() => {
                 const statsMember = wosAllianceMemberForGameId(player.game_id);
                 const rankLabel = statsMember && statsMember.allianceRank ? String(statsMember.allianceRank) : '—';
