@@ -8,7 +8,7 @@ This folder contains the deployable source for the TAL Whiteout Stats API sync p
 |---|---|
 | `functions/wos-stats-sync` | Refreshes State 3475 core resources and alliance rosters, protects existing TAL alliance assignments, detects valid Chief IDs, and queues stale/missing Heroes profiles. |
 | `functions/wos-stats-sync-worker` | Processes up to 10 queued API resources per invocation, stores snapshots, and retries transient provider failures. |
-| `migrations/20261223000000_wos_stats_sync_cron.sql` | Recreates the daily full-sync and minute queue-worker schedules. |
+| `config.toml` | Supabase project and Edge Function deployment configuration. |
 
 ## Schedule (State 3475)
 
@@ -17,7 +17,7 @@ All schedules use UTC in pg_cron:
 - `tal-daily-full-sync-0700-wib`: `0 0 * * *` UTC = **07:00 WIB daily**. Calls `wos-stats-sync` for state `3475`, player UID `144877615`.
 - `wos-stats-sync-queue-worker`: `* * * * *` UTC = every minute. Calls `wos-stats-sync-worker` to drain queued resources in batches of 10.
 
-The separate `wos-expedition-sync-worker` job belongs to the Expedition sync pipeline and is intentionally not modified by this migration.
+The separate `wos-expedition-sync-worker` job belongs to the Expedition sync pipeline and is intentionally not modified by this sync pipeline.
 
 ## Live cron configuration
 
@@ -28,7 +28,7 @@ The production pg_cron jobs are managed in the Supabase project, not automatical
 Keep credentials outside Git:
 
 - Supabase runtime provides `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`.
-- Configure the provider API key expected by the Edge Function as a Supabase Function Secret.
+- Configure `WOS_STATS_API_KEY` as a Supabase Function Secret.
 - Supabase Vault must contain `wos_stats_sync_queue_secret`. Cron reads this secret at runtime to send the `x-wos-queue-secret` header.
 
 Never commit provider API keys, privileged database keys, queue secrets, or decrypted Vault values.
