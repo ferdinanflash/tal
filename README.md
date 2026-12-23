@@ -84,7 +84,6 @@ The server-side Whiteout Stats API sync is maintained in `supabase/`:
 - `supabase/functions/wos-stats-sync-worker/` — background queue processor for player and Heroes snapshots.
 - `supabase/config.toml` — Supabase project and Edge Function deployment configuration.
 - `supabase/README.md` — live pg_cron schedule, secret requirements, deployment, and verification notes.
-- `supabase/README.md` — deployment, required secrets, schedule, and verification instructions.
 
 The daily schedule is `0 0 * * *` UTC (07:00 WIB). The worker runs every minute. Function source is version-controlled here; credentials remain in Supabase Function Secrets and Vault. See [Supabase sync documentation](supabase/README.md) before deploying or changing schedules.
 
