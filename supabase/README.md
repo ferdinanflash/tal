@@ -19,6 +19,10 @@ All schedules use UTC in pg_cron:
 
 The separate `wos-expedition-sync-worker` job belongs to the Expedition sync pipeline and is intentionally not modified by this migration.
 
+## Live cron configuration
+
+The production pg_cron jobs are managed in the Supabase project, not automatically applied by a GitHub Pages deploy. The active jobs are `tal-daily-full-sync-0700-wib` (`0 0 * * *` UTC) and `wos-stats-sync-queue-worker` (`* * * * *` UTC). The SQL command for each job calls the matching Edge Function and reads its queue secret from Supabase Vault at runtime. Do not create a second job with the same purpose; inspect `cron.job` first when changing schedules. The separate `wos-expedition-sync-worker` is outside this pipeline.
+
 ## Required secrets
 
 Keep credentials outside Git:
