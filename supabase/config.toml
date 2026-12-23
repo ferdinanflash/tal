@@ -1,0 +1,7 @@
+project_id = "pwqkpeykjyujhnreleax"
+
+[functions.wos-stats-sync]
+verify_jwt = false
+
+[functions.wos-stats-sync-worker]
+verify_jwt = false
