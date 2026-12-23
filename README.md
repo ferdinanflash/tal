@@ -76,6 +76,17 @@ MODULES.md            Module architecture notes
 
 Script load order is defined in `index.html` (`frostdragon.js` loads last). When you change a JS or CSS file, bump the `?v=` number on its tag. The service worker is versioned in `sw.js` and registered from `index.html`; bump both the `SW_VERSION` value and the `sw.js?v=` URL when changing its caching behavior. The worker checks for updates automatically, uses network-first requests for same-origin static assets (with a cache fallback when offline), and fetches page navigations from the network first. Image requests use a separate persistent cache named `tal-images-v1` and a cache-first strategy across origins, including opaque cross-origin image responses. This image cache is intentionally retained when the app-shell service-worker version changes; the browser may still evict cached data under storage pressure. To publish a changed image at the same URL, use a new versioned URL or clear the site's stored image cache.
 
+## Supabase API sync
+
+The server-side Whiteout Stats API sync is maintained in `supabase/`:
+
+- `supabase/functions/wos-stats-sync/` — daily State 3475 + alliance roster refresh and Heroes queue creation.
+- `supabase/functions/wos-stats-sync-worker/` — background queue processor for player and Heroes snapshots.
+- `supabase/migrations/` — pg_cron schedule setup for the daily 07:00 WIB sync and the minute queue worker.
+- `supabase/README.md` — deployment, required secrets, schedule, and verification instructions.
+
+The daily schedule is `0 0 * * *` UTC (07:00 WIB). The worker runs every minute. Function source is version-controlled here; credentials remain in Supabase Function Secrets and Vault. See [Supabase sync documentation](supabase/README.md) before deploying or changing schedules.
+
 ## Data model
 
 Two tables are used:
